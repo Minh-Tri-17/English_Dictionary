@@ -58,12 +58,14 @@ function updateCloudAccountStatsUI() {
 
 function updateCloudAccountUI(user) {
   currentCloudUser = user || null;
-  const signInBtn = document.getElementById("open-auth-modal-btn");
+  const authGate = document.getElementById("auth-gate-screen");
+  const appContainer = document.getElementById("app-container");
   const userCard = document.getElementById("cloud-user-card");
   const emailEl = document.getElementById("cloud-user-email");
 
   if (currentCloudUser) {
-    if (signInBtn) signInBtn.style.display = "none";
+    if (authGate) authGate.style.display = "none";
+    if (appContainer) appContainer.style.display = "flex";
     if (userCard) userCard.style.display = "flex";
     if (emailEl) {
       emailEl.textContent = currentCloudUser.email || "Signed in";
@@ -72,8 +74,8 @@ function updateCloudAccountUI(user) {
     setCloudStatusUI("synced", "Cloud Synced");
     updateCloudAccountStatsUI();
   } else {
-    if (signInBtn) signInBtn.style.display = "flex";
-    if (userCard) userCard.style.display = "none";
+    if (appContainer) appContainer.style.display = "none";
+    if (authGate) authGate.style.display = "flex";
   }
 
   if (window.lucide) window.lucide.createIcons();
@@ -239,7 +241,7 @@ async function deleteTopicFromCloud(topicId) {
 }
 
 // ============================================================================
-// AUTH MODAL & SESSION LIFECYCLE
+// FULL-SCREEN AUTH GATE & SESSION LIFECYCLE
 // ============================================================================
 function showAuthAlert(message, type = "error") {
   const alertEl = document.getElementById("auth-alert");
@@ -254,65 +256,89 @@ function hideAuthAlert() {
   if (alertEl) alertEl.style.display = "none";
 }
 
-function openAuthModal(mode = "signin") {
-  const modal = document.getElementById("auth-modal");
-  if (!modal) return;
-  setAuthMode(mode);
-  hideAuthAlert();
-  modal.style.display = "flex";
-  const emailInput = document.getElementById("auth-email");
-  if (emailInput) setTimeout(() => emailInput.focus(), 50);
-}
-
-function closeAuthModal() {
-  const modal = document.getElementById("auth-modal");
-  if (modal) modal.style.display = "none";
-  hideAuthAlert();
-}
-
 function setAuthMode(mode) {
   authMode = mode === "signup" ? "signup" : "signin";
   const tabs = document.querySelectorAll("#auth-tabs .auth-tab-btn");
   tabs.forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-auth-mode") === authMode);
+    const isActive = btn.getAttribute("data-auth-mode") === authMode;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
   });
+
+  const titleEl = document.getElementById("auth-gate-title");
+  const subEl = document.getElementById("auth-gate-subtitle");
+  const confirmGroup = document.getElementById("auth-confirm-group");
+  const confirmInput = document.getElementById("auth-confirm-password");
   const submitBtn = document.getElementById("auth-submit-btn");
   const passwordInput = document.getElementById("auth-password");
-  if (submitBtn) {
-    submitBtn.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+  const switchText = document.getElementById("auth-switch-text");
+  const switchBtn = document.getElementById("auth-switch-btn");
+
+  if (authMode === "signup") {
+    if (titleEl) titleEl.textContent = "Create your account";
+    if (subEl) subEl.textContent = "Start building your private English vocabulary & sentences vault.";
+    if (confirmGroup) confirmGroup.style.display = "block";
+    if (confirmInput) confirmInput.required = true;
+    if (submitBtn) submitBtn.innerHTML = '<span>Create Account</span><i data-lucide="arrow-right"></i>';
+    if (passwordInput) passwordInput.autocomplete = "new-password";
+    if (switchText) switchText.textContent = "Already have an account?";
+    if (switchBtn) switchBtn.textContent = "Sign in";
+  } else {
+    if (titleEl) titleEl.textContent = "Welcome back";
+    if (subEl) subEl.textContent = "Sign in to open your LexiKeep workspace.";
+    if (confirmGroup) confirmGroup.style.display = "none";
+    if (confirmInput) {
+      confirmInput.required = false;
+      confirmInput.value = "";
+    }
+    if (submitBtn) submitBtn.innerHTML = '<span>Sign In</span><i data-lucide="arrow-right"></i>';
+    if (passwordInput) passwordInput.autocomplete = "current-password";
+    if (switchText) switchText.textContent = "Don't have an account yet?";
+    if (switchBtn) switchBtn.textContent = "Create one";
   }
-  if (passwordInput) {
-    passwordInput.autocomplete = authMode === "signup" ? "new-password" : "current-password";
-  }
+
   hideAuthAlert();
+  if (window.lucide) window.lucide.createIcons();
 }
 
 async function setupSupabaseAuthAndSync() {
   const client = initSupabaseClient();
-  if (!client) return;
+  if (!client) {
+    // Fallback if CDN failed to load
+    const appContainer = document.getElementById("app-container");
+    if (appContainer) appContainer.style.display = "flex";
+    return false;
+  }
 
-  // Bind UI buttons
-  const openBtn = document.getElementById("open-auth-modal-btn");
-  const closeBtn = document.getElementById("auth-modal-close-btn");
-  const cancelBtn = document.getElementById("auth-modal-cancel-btn");
-  const modal = document.getElementById("auth-modal");
   const authForm = document.getElementById("auth-form");
   const authTabs = document.getElementById("auth-tabs");
+  const switchBtn = document.getElementById("auth-switch-btn");
+  const pwToggleBtn = document.getElementById("auth-pw-toggle");
   const signOutBtn = document.getElementById("cloud-signout-btn");
   const syncNowBtn = document.getElementById("cloud-sync-now-btn");
 
-  if (openBtn) openBtn.addEventListener("click", () => openAuthModal("signin"));
-  if (closeBtn) closeBtn.addEventListener("click", closeAuthModal);
-  if (cancelBtn) cancelBtn.addEventListener("click", closeAuthModal);
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeAuthModal();
-    });
-  }
   if (authTabs) {
     authTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".auth-tab-btn");
       if (btn) setAuthMode(btn.getAttribute("data-auth-mode"));
+    });
+  }
+
+  if (switchBtn) {
+    switchBtn.addEventListener("click", () => {
+      setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+  }
+
+  if (pwToggleBtn) {
+    pwToggleBtn.addEventListener("click", () => {
+      const pwInput = document.getElementById("auth-password");
+      if (!pwInput) return;
+      const showing = pwInput.type === "text";
+      pwInput.type = showing ? "password" : "text";
+      pwToggleBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      pwToggleBtn.innerHTML = `<i data-lucide="${showing ? "eye" : "eye-off"}"></i>`;
+      if (window.lucide) window.lucide.createIcons();
     });
   }
 
@@ -322,12 +348,19 @@ async function setupSupabaseAuthAndSync() {
       hideAuthAlert();
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
+      const confirmPw = document.getElementById("auth-confirm-password")?.value || "";
       const submitBtn = document.getElementById("auth-submit-btn");
 
       if (!email || !password) return;
+
+      if (authMode === "signup" && password !== confirmPw) {
+        showAuthAlert("Passwords do not match. Please re-enter your password.", "error");
+        return;
+      }
+
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = authMode === "signup" ? "Creating..." : "Signing in...";
+        submitBtn.innerHTML = `<span>${authMode === "signup" ? "Creating account..." : "Signing in..."}</span>`;
       }
 
       try {
@@ -337,11 +370,16 @@ async function setupSupabaseAuthAndSync() {
             showAuthAlert(error.message, "error");
           } else if (data && data.session && data.user) {
             updateCloudAccountUI(data.user);
-            closeAuthModal();
             await pullTopicsFromCloud(false);
+            if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
           } else {
             showAuthAlert(
-              "Account created! Please check your email inbox to confirm, then sign in.",
+              "Account created! Please check your email inbox to confirm your account, then sign in.",
+              "success"
+            );
+            setAuthMode("signin");
+            showAuthAlert(
+              "Account created! Please check your email to confirm, then sign in below.",
               "success"
             );
           }
@@ -351,8 +389,8 @@ async function setupSupabaseAuthAndSync() {
             showAuthAlert(error.message, "error");
           } else if (data && data.user) {
             updateCloudAccountUI(data.user);
-            closeAuthModal();
             await pullTopicsFromCloud(false);
+            if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
           }
         }
       } catch (err) {
@@ -360,7 +398,8 @@ async function setupSupabaseAuthAndSync() {
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+          submitBtn.innerHTML = `<span>${authMode === "signup" ? "Create Account" : "Sign In"}</span><i data-lucide="arrow-right"></i>`;
+          if (window.lucide) window.lucide.createIcons();
         }
       }
     });
@@ -369,16 +408,18 @@ async function setupSupabaseAuthAndSync() {
   if (signOutBtn) {
     signOutBtn.addEventListener("click", async () => {
       await client.auth.signOut();
-      updateCloudAccountUI(null);
-      // Clear previous account's data from memory so next user starts completely isolated
       topics = [];
       if (typeof closeTopicDetail === "function") closeTopicDetail();
       if (typeof syncGlobalWordsAndSentences === "function") syncGlobalWordsAndSentences();
       if (typeof updateTopicStats === "function") updateTopicStats();
       if (typeof populateTopicSelectors === "function") populateTopicSelectors();
       if (typeof renderTopics === "function") renderTopics();
+      setAuthMode("signin");
+      const pwInput = document.getElementById("auth-password");
+      if (pwInput) pwInput.value = "";
+      updateCloudAccountUI(null);
       if (typeof showToastNotification === "function") {
-        showToastNotification("Signed out. Sign in with another account anytime.", "info");
+        showToastNotification("Signed out successfully.", "info");
       }
     });
   }
@@ -389,23 +430,17 @@ async function setupSupabaseAuthAndSync() {
     });
   }
 
-  // Restore existing session on load
+  // Check existing session on load
   const { data: sessionData } = await client.auth.getSession();
   if (sessionData && sessionData.session && sessionData.session.user) {
     updateCloudAccountUI(sessionData.session.user);
     await pullTopicsFromCloud(true);
+    return true;
   } else {
+    setAuthMode("signin");
     updateCloudAccountUI(null);
+    return false;
   }
-
-  // Listen for auth state changes across tabs
-  client.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      updateCloudAccountUI(null);
-    } else if (event === "TOKEN_REFRESHED" && session && session.user) {
-      updateCloudAccountUI(session.user);
-    }
-  });
 }
 
 // Expose helpers globally for app.js CRUD hooks

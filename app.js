@@ -705,16 +705,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupGrammarExplorer();
   fetchVideosData();
 
-  // 3. Setup Topic Hub (Primary) — await topics to ensure data is loaded
-  await fetchTopics();
-
-  // 3b. Initialize Supabase Auth & Cloud Sync (restores session & pulls cloud topics if signed in)
+  // 3. Initialize Supabase Auth Gate (gates access until signed in; pulls user's cloud topics)
   if (typeof window.setupSupabaseAuthAndSync === "function") {
-    await window.setupSupabaseAuthAndSync();
+    const signedIn = await window.setupSupabaseAuthAndSync();
+    if (signedIn) {
+      switchAppViewExtended("topics");
+    }
+  } else {
+    await fetchTopics();
+    switchAppViewExtended("topics");
   }
-
-  // 4. Default view: Topic Hub
-  switchAppViewExtended("topics");
   lucide.createIcons();
 });
 

@@ -517,6 +517,7 @@ const server = http.createServer(async (req, res) => {
     'style.css',
     'app.js',
     'supabase-sync.js',
+    'favicon.svg',
     'topics.json',
     'videos.json',
     'IPA.jpg',
