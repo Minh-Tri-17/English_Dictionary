@@ -365,7 +365,12 @@ async function setupSupabaseAuthAndSync() {
 
       try {
         if (authMode === "signup") {
-          const { data, error } = await client.auth.signUp({ email, password });
+          const redirectUrl = window.location.origin + window.location.pathname;
+          const { data, error } = await client.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: redirectUrl },
+          });
           if (error) {
             showAuthAlert(error.message, "error");
           } else if (data && data.session && data.user) {
@@ -430,9 +435,12 @@ async function setupSupabaseAuthAndSync() {
     });
   }
 
-  // Check existing session on load
+  // Check existing session on load (also picks up #access_token from email confirmation link)
   const { data: sessionData } = await client.auth.getSession();
   if (sessionData && sessionData.session && sessionData.session.user) {
+    if (window.location.hash && window.location.hash.includes("access_token=")) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     updateCloudAccountUI(sessionData.session.user);
     await pullTopicsFromCloud(true);
     return true;
