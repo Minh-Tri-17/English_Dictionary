@@ -7473,3 +7473,30 @@ body {
     padding: 0;
   }
 }
+
+
+/* Button Loading Spinner & Disabled State */
+.btn:disabled,
+.btn.is-loading {
+  opacity: 0.72;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
+}
+
+.btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: lexikeep-spin 0.65s linear infinite;
+}
+
+@keyframes lexikeep-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1924,8 +1924,33 @@ function closeTopicModal() {
   if (topicModal) topicModal.style.display = "none";
 }
 
+// Button loading spinner helper (prevents duplicate submissions while saving)
+function setButtonLoading(btn, isLoading, loadingText = "Saving...") {
+  if (!btn) return;
+  if (isLoading) {
+    if (!btn.dataset.originalHtml) {
+      btn.dataset.originalHtml = btn.innerHTML;
+    }
+    btn.dataset.loading = "true";
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${loadingText}</span>`;
+  } else {
+    btn.dataset.loading = "false";
+    btn.disabled = false;
+    btn.classList.remove("is-loading");
+    if (btn.dataset.originalHtml) {
+      btn.innerHTML = btn.dataset.originalHtml;
+      delete btn.dataset.originalHtml;
+    }
+  }
+}
+
 async function handleTopicFormSubmit(e) {
   e.preventDefault();
+  const submitBtn = document.getElementById("topic-modal-submit-btn");
+  if (submitBtn && submitBtn.dataset.loading === "true") return;
+
   const id = topicIdInput ? topicIdInput.value : "";
   const payload = {
     name: inputTopicName.value.trim(),
@@ -1942,59 +1967,64 @@ async function handleTopicFormSubmit(e) {
   const isEdit = id !== "";
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (useCloudOnly || isStaticMode) {
-    if (isEdit) {
-      const idx = topics.findIndex((t) => t.id === id);
-      if (idx !== -1) {
-        topics[idx] = { ...topics[idx], ...payload, updatedAt: new Date().toISOString() };
+  setButtonLoading(submitBtn, true, "Saving...");
+  try {
+    if (useCloudOnly || isStaticMode) {
+      if (isEdit) {
+        const idx = topics.findIndex((t) => t.id === id);
+        if (idx !== -1) {
+          topics[idx] = { ...topics[idx], ...payload, updatedAt: new Date().toISOString() };
+        }
+      } else {
+        const newTopic = {
+          id: "topic_" + Date.now(),
+          ...payload,
+          sentences: [],
+          words: [],
+          createdAt: new Date().toISOString(),
+        };
+        topics.unshift(newTopic);
       }
-    } else {
-      const newTopic = {
-        id: "topic_" + Date.now(),
-        ...payload,
-        sentences: [],
-        words: [],
-        createdAt: new Date().toISOString(),
-      };
-      topics.unshift(newTopic);
-    }
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-    const savedTopic = isEdit ? topics.find((t) => t.id === id) : topics[0];
-    if (savedTopic && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(savedTopic);
-    closeTopicModal();
-    showToastNotification(
-      isEdit ? "Topic updated successfully!" : "New topic created successfully!",
-      "success",
-    );
-    populateTopicSelectors();
-    updateTopicStats();
-    renderTopics();
-    if (activeTopicId && isEdit) openTopicDetail(activeTopicId);
-  } else {
-    const url = isEdit ? `/api/topics/${id}` : "/api/topics";
-    const method = isEdit ? "PUT" : "POST";
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("Could not save topic");
-      const savedData = await res.json().catch(() => null);
+      if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      const savedTopic = isEdit ? topics.find((t) => t.id === id) : topics[0];
+      if (savedTopic && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(savedTopic);
       closeTopicModal();
       showToastNotification(
         isEdit ? "Topic updated successfully!" : "New topic created successfully!",
         "success",
       );
-      await fetchTopics();
-      const cloudTarget =
-        (savedData && savedData.id && topics.find((t) => t.id === savedData.id)) ||
-        (isEdit ? topics.find((t) => t.id === id) : topics[0]);
-      if (cloudTarget && window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(cloudTarget);
-    } catch (err) {
-      console.error("Topic save error:", err);
-      showToastNotification("Unable to save topic.", "error");
+      populateTopicSelectors();
+      updateTopicStats();
+      renderTopics();
+      if (activeTopicId && isEdit) openTopicDetail(activeTopicId);
+    } else {
+      const url = isEdit ? `/api/topics/${id}` : "/api/topics";
+      const method = isEdit ? "PUT" : "POST";
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("Could not save topic");
+        const savedData = await res.json().catch(() => null);
+        closeTopicModal();
+        showToastNotification(
+          isEdit ? "Topic updated successfully!" : "New topic created successfully!",
+          "success",
+        );
+        await fetchTopics();
+        const cloudTarget =
+          (savedData && savedData.id && topics.find((t) => t.id === savedData.id)) ||
+          (isEdit ? topics.find((t) => t.id === id) : topics[0]);
+        if (cloudTarget && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(cloudTarget);
+      } catch (err) {
+        console.error("Topic save error:", err);
+        showToastNotification("Unable to save topic.", "error");
+      }
     }
+  } finally {
+    setButtonLoading(submitBtn, false);
   }
 }
 
@@ -2013,32 +2043,39 @@ function closeTopicDeleteDialog() {
 
 async function confirmDeleteTopic() {
   if (!topicDeleteTargetId) return;
+  const confirmBtn = document.getElementById("topic-delete-confirm-btn");
+  if (confirmBtn && confirmBtn.dataset.loading === "true") return;
 
   const id = topicDeleteTargetId;
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
-  if (useCloudOnly || isStaticMode) {
-    topics = topics.filter((t) => t.id !== id);
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-    if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
-    closeTopicDeleteDialog();
-    if (activeTopicId === id) closeTopicDetail();
-    showToastNotification("Topic deleted successfully!", "success");
-    populateTopicSelectors();
-    updateTopicStats();
-    renderTopics();
-  } else {
-    try {
-      const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Could not delete topic");
-      if (window.deleteTopicFromCloud) window.deleteTopicFromCloud(id);
+  setButtonLoading(confirmBtn, true, "Deleting...");
+  try {
+    if (useCloudOnly || isStaticMode) {
+      topics = topics.filter((t) => t.id !== id);
+      if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
       closeTopicDeleteDialog();
       if (activeTopicId === id) closeTopicDetail();
       showToastNotification("Topic deleted successfully!", "success");
-      await fetchTopics();
-    } catch (err) {
-      console.error("Topic delete error:", err);
-      showToastNotification("Unable to delete topic.", "error");
+      populateTopicSelectors();
+      updateTopicStats();
+      renderTopics();
+    } else {
+      try {
+        const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Could not delete topic");
+        if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
+        closeTopicDeleteDialog();
+        if (activeTopicId === id) closeTopicDetail();
+        showToastNotification("Topic deleted successfully!", "success");
+        await fetchTopics();
+      } catch (err) {
+        console.error("Topic delete error:", err);
+        showToastNotification("Unable to delete topic.", "error");
+      }
     }
+  } finally {
+    setButtonLoading(confirmBtn, false);
   }
 }
 
@@ -2550,90 +2587,98 @@ async function handleWordFormSubmit(e) {
     return;
   }
 
-  // If editing outside topic detail and topic was changed, remove from old topic
-  if (isEditMode) {
-    const oldWord = words.find((w) => w.id === id);
-    if (oldWord && oldWord.topicId && oldWord.topicId !== targetTopicId) {
-      const oldTopic = topics.find((t) => t.id === oldWord.topicId);
-      if (oldTopic && Array.isArray(oldTopic.words)) {
-        oldTopic.words = oldTopic.words.filter((w) => w.id !== id);
-        if (!isStaticMode && !useCloudWord) {
-          fetch(`/api/topics/${oldTopic.id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ words: oldTopic.words }),
-          }).catch(console.error);
+  const submitBtn = document.getElementById("modal-submit-btn");
+  if (submitBtn && submitBtn.dataset.loading === "true") return;
+  setButtonLoading(submitBtn, true, "Saving...");
+
+  try {
+    // If editing outside topic detail and topic was changed, remove from old topic
+    if (isEditMode) {
+      const oldWord = words.find((w) => w.id === id);
+      if (oldWord && oldWord.topicId && oldWord.topicId !== targetTopicId) {
+        const oldTopic = topics.find((t) => t.id === oldWord.topicId);
+        if (oldTopic && Array.isArray(oldTopic.words)) {
+          oldTopic.words = oldTopic.words.filter((w) => w.id !== id);
+          if (!isStaticMode && !useCloudWord) {
+            fetch(`/api/topics/${oldTopic.id}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ words: oldTopic.words }),
+            }).catch(console.error);
+          }
         }
       }
     }
-  }
 
-  // 1. Update/Add in target topic if selected
-  if (targetTopicId) {
-    const topic = topics.find((t) => t.id === targetTopicId);
-    if (topic) {
-      if (!Array.isArray(topic.words)) topic.words = [];
-      if (isEditMode) {
-        const wIdx = topic.words.findIndex((w) => w.id === id);
-        if (wIdx !== -1) {
-          topic.words[wIdx] = {
-            ...topic.words[wIdx],
-            ...payload,
-            updatedAt: new Date().toISOString(),
-          };
+    // 1. Update/Add in target topic if selected
+    if (targetTopicId) {
+      const topic = topics.find((t) => t.id === targetTopicId);
+      if (topic) {
+        if (!Array.isArray(topic.words)) topic.words = [];
+        if (isEditMode) {
+          const wIdx = topic.words.findIndex((w) => w.id === id);
+          if (wIdx !== -1) {
+            topic.words[wIdx] = {
+              ...topic.words[wIdx],
+              ...payload,
+              updatedAt: new Date().toISOString(),
+            };
+          } else {
+            topic.words.unshift({ id, ...payload, createdAt: new Date().toISOString() });
+          }
         } else {
-          topic.words.unshift({ id, ...payload, createdAt: new Date().toISOString() });
+          const newWordId = "w_" + Date.now();
+          topic.words.unshift({ id: newWordId, ...payload, createdAt: new Date().toISOString() });
+          payload.id = newWordId;
         }
-      } else {
-        const newWordId = "w_" + Date.now();
-        topic.words.unshift({ id: newWordId, ...payload, createdAt: new Date().toISOString() });
-        payload.id = newWordId;
-      }
 
-      if (!isStaticMode && !useCloudWord) {
-        try {
-          fetch(`/api/topics/${targetTopicId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ words: topic.words }),
-          }).catch(console.error);
-        } catch (e) {
-          console.error(e);
+        if (!isStaticMode && !useCloudWord) {
+          try {
+            await fetch(`/api/topics/${targetTopicId}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ words: topic.words }),
+            });
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
     }
-  }
 
-  // 2. Global words array sync
-  if (isEditMode) {
-    const idx = words.findIndex((w) => w.id === id);
-    if (idx !== -1) {
-      words[idx] = { ...words[idx], ...payload, updatedAt: new Date().toISOString() };
+    // 2. Global words array sync
+    if (isEditMode) {
+      const idx = words.findIndex((w) => w.id === id);
+      if (idx !== -1) {
+        words[idx] = { ...words[idx], ...payload, updatedAt: new Date().toISOString() };
+      }
+    } else {
+      words.unshift({
+        id: payload.id || Date.now().toString(),
+        ...payload,
+        createdAt: new Date().toISOString(),
+      });
     }
-  } else {
-    words.unshift({
-      id: payload.id || Date.now().toString(),
-      ...payload,
-      createdAt: new Date().toISOString(),
-    });
+
+    if (!useCloudWord) {
+      localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      localStorage.setItem("lexikeep_words", JSON.stringify(words));
+    }
+    if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
+
+    closeWordModal();
+    showToastNotification(
+      isEditMode
+        ? `Updated "${payload.word}" successfully!`
+        : `Added "${payload.word}" successfully!`,
+      "success",
+    );
+
+    updateTopicStats();
+    if (activeTopicId) renderTopicDetail();
+  } finally {
+    setButtonLoading(submitBtn, false);
   }
-
-  if (!useCloudWord) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-    localStorage.setItem("lexikeep_words", JSON.stringify(words));
-  }
-  if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
-
-  closeWordModal();
-  showToastNotification(
-    isEditMode
-      ? `Updated "${payload.word}" successfully!`
-      : `Added "${payload.word}" successfully!`,
-    "success",
-  );
-
-  updateTopicStats();
-  if (activeTopicId) renderTopicDetail();
 }
 
 // General Toast UI
@@ -3159,88 +3204,96 @@ async function handleSentenceFormSubmit(e) {
     return;
   }
 
-  // If editing outside topic detail and topic was changed, remove from old topic
-  if (isEdit) {
-    const oldSent = sentences.find((s) => s.id === id);
-    if (oldSent && oldSent.topicId && oldSent.topicId !== targetTopicId) {
-      const oldTopic = topics.find((t) => t.id === oldSent.topicId);
-      if (oldTopic && Array.isArray(oldTopic.sentences)) {
-        oldTopic.sentences = oldTopic.sentences.filter((s) => s.id !== id);
-        if (!isStaticMode && !useCloudSent) {
-          fetch(`/api/topics/${oldTopic.id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sentences: oldTopic.sentences }),
-          }).catch(console.error);
+  const submitBtn = document.getElementById("sent-modal-submit-btn");
+  if (submitBtn && submitBtn.dataset.loading === "true") return;
+  setButtonLoading(submitBtn, true, "Saving...");
+
+  try {
+    // If editing outside topic detail and topic was changed, remove from old topic
+    if (isEdit) {
+      const oldSent = sentences.find((s) => s.id === id);
+      if (oldSent && oldSent.topicId && oldSent.topicId !== targetTopicId) {
+        const oldTopic = topics.find((t) => t.id === oldSent.topicId);
+        if (oldTopic && Array.isArray(oldTopic.sentences)) {
+          oldTopic.sentences = oldTopic.sentences.filter((s) => s.id !== id);
+          if (!isStaticMode && !useCloudSent) {
+            fetch(`/api/topics/${oldTopic.id}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ sentences: oldTopic.sentences }),
+            }).catch(console.error);
+          }
         }
       }
     }
-  }
 
-  // 1. Update/Add in target topic if selected
-  if (targetTopicId) {
-    const topic = topics.find((t) => t.id === targetTopicId);
-    if (topic) {
-      if (!Array.isArray(topic.sentences)) topic.sentences = [];
-      if (isEdit) {
-        const sIdx = topic.sentences.findIndex((s) => s.id === id);
-        if (sIdx !== -1) {
-          topic.sentences[sIdx] = {
-            ...topic.sentences[sIdx],
-            ...payload,
-            updatedAt: new Date().toISOString(),
-          };
+    // 1. Update/Add in target topic if selected
+    if (targetTopicId) {
+      const topic = topics.find((t) => t.id === targetTopicId);
+      if (topic) {
+        if (!Array.isArray(topic.sentences)) topic.sentences = [];
+        if (isEdit) {
+          const sIdx = topic.sentences.findIndex((s) => s.id === id);
+          if (sIdx !== -1) {
+            topic.sentences[sIdx] = {
+              ...topic.sentences[sIdx],
+              ...payload,
+              updatedAt: new Date().toISOString(),
+            };
+          } else {
+            topic.sentences.unshift({ id, ...payload, createdAt: new Date().toISOString() });
+          }
         } else {
-          topic.sentences.unshift({ id, ...payload, createdAt: new Date().toISOString() });
+          const newSentId = "s_" + Date.now();
+          topic.sentences.unshift({ id: newSentId, ...payload, createdAt: new Date().toISOString() });
+          payload.id = newSentId;
         }
-      } else {
-        const newSentId = "s_" + Date.now();
-        topic.sentences.unshift({ id: newSentId, ...payload, createdAt: new Date().toISOString() });
-        payload.id = newSentId;
-      }
 
-      if (!isStaticMode && !useCloudSent) {
-        try {
-          fetch(`/api/topics/${targetTopicId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sentences: topic.sentences }),
-          }).catch(console.error);
-        } catch (e) {
-          console.error(e);
+        if (!isStaticMode && !useCloudSent) {
+          try {
+            await fetch(`/api/topics/${targetTopicId}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ sentences: topic.sentences }),
+            });
+          } catch (e) {
+            console.error(e);
+          }
         }
       }
     }
-  }
 
-  // 2. Global sentences array sync
-  if (isEdit) {
-    const idx = sentences.findIndex((s) => s.id === id);
-    if (idx !== -1) {
-      sentences[idx] = { ...sentences[idx], ...payload, updatedAt: new Date().toISOString() };
+    // 2. Global sentences array sync
+    if (isEdit) {
+      const idx = sentences.findIndex((s) => s.id === id);
+      if (idx !== -1) {
+        sentences[idx] = { ...sentences[idx], ...payload, updatedAt: new Date().toISOString() };
+      }
+    } else {
+      sentences.unshift({
+        id: payload.id || Date.now().toString(),
+        ...payload,
+        createdAt: new Date().toISOString(),
+      });
     }
-  } else {
-    sentences.unshift({
-      id: payload.id || Date.now().toString(),
-      ...payload,
-      createdAt: new Date().toISOString(),
-    });
+
+    if (!useCloudSent) {
+      localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      localStorage.setItem("lexikeep_sentences", JSON.stringify(sentences));
+    }
+    if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
+
+    closeSentenceModal();
+    showToastNotification(
+      isEdit ? "Sentence updated successfully!" : "Sentence added successfully!",
+      "success",
+    );
+
+    updateTopicStats();
+    if (activeTopicId) renderTopicDetail();
+  } finally {
+    setButtonLoading(submitBtn, false);
   }
-
-  if (!useCloudSent) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-    localStorage.setItem("lexikeep_sentences", JSON.stringify(sentences));
-  }
-  if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
-
-  closeSentenceModal();
-  showToastNotification(
-    isEdit ? "Sentence updated successfully!" : "Sentence added successfully!",
-    "success",
-  );
-
-  updateTopicStats();
-  if (activeTopicId) renderTopicDetail();
 }
 
 // Mobile Sidebar Drawer Helpers
