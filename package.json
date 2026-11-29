@@ -1,0 +1,25 @@
+{
+  "name": "english_dictionary",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Minh-Tri-17/English_Dictionary.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Minh-Tri-17/English_Dictionary/issues"
+  },
+  "homepage": "https://github.com/Minh-Tri-17/English_Dictionary#readme",
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  }
+}

@@ -2,6 +2,60 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+let MsEdgeTTS = null;
+let OUTPUT_FORMAT = null;
+try {
+  ({ MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts'));
+} catch (_) {
+  console.warn('msedge-tts not installed; /api/tts will fall back to browser TTS.');
+}
+
+// In-memory LRU cache for Neural TTS audio buffers (up to 300 entries)
+const TTS_CACHE = new Map();
+const TTS_CACHE_MAX = 300;
+const TTS_VOICES = {
+  us: 'en-US-AriaNeural',
+  uk: 'en-GB-SoniaNeural'
+};
+
+function synthesizeNeuralTTS(text, accent = 'us') {
+  return new Promise(async (resolve, reject) => {
+    if (!MsEdgeTTS || !OUTPUT_FORMAT) {
+      return reject(new Error('msedge-tts unavailable'));
+    }
+    const voice = TTS_VOICES[accent] || TTS_VOICES.us;
+    const cacheKey = `${voice}|${text}`;
+    if (TTS_CACHE.has(cacheKey)) {
+      return resolve(TTS_CACHE.get(cacheKey));
+    }
+
+    const tts = new MsEdgeTTS();
+    try {
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(text);
+      const chunks = [];
+      audioStream.on('data', (chunk) => chunks.push(chunk));
+      audioStream.on('end', () => {
+        tts.close();
+        const buffer = Buffer.concat(chunks);
+        if (TTS_CACHE.size >= TTS_CACHE_MAX) {
+          const firstKey = TTS_CACHE.keys().next().value;
+          TTS_CACHE.delete(firstKey);
+        }
+        TTS_CACHE.set(cacheKey, buffer);
+        resolve(buffer);
+      });
+      audioStream.on('error', (err) => {
+        tts.close();
+        reject(err);
+      });
+    } catch (err) {
+      try { tts.close(); } catch (_) {}
+      reject(err);
+    }
+  });
+}
+
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = __dirname;
 const TOPICS_FILE = path.join(__dirname, 'topics.json');
@@ -73,6 +127,34 @@ const server = http.createServer(async (req, res) => {
   const method = req.method;
 
   console.log(`${method} ${urlPath}`);
+
+  // 0. NEURAL TTS API ROUTE (GET /api/tts?text=...&accent=us|uk)
+  if (method === 'GET' && urlPath.startsWith('/api/tts')) {
+    try {
+      const parsed = new URL(urlPath, `http://localhost:${PORT}`);
+      const rawText = (parsed.searchParams.get('text') || '').trim();
+      const accent = (parsed.searchParams.get('accent') || 'us').toLowerCase() === 'uk' ? 'uk' : 'us';
+
+      if (!rawText) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ error: 'Missing text parameter' }));
+      }
+
+      const safeText = rawText.slice(0, 600);
+      const mp3Buffer = await synthesizeNeuralTTS(safeText, accent);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', mp3Buffer.length);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.end(mp3Buffer);
+    } catch (err) {
+      console.error('Neural TTS error:', err.message);
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ error: 'Neural TTS unavailable' }));
+    }
+  }
 
   // 1. TOPICS API ROUTES
   if (urlPath.startsWith('/api/topics')) {
@@ -434,6 +516,7 @@ const server = http.createServer(async (req, res) => {
     'index.html',
     'style.css',
     'app.js',
+    'supabase-sync.js',
     'topics.json',
     'videos.json',
     'IPA.jpg',

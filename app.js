@@ -25,6 +25,7 @@ const isStaticMode =
 
 // Video Vault State
 let videos = [];
+let activeVideoId = null;
 
 // IPA Symbols State
 let activeIpaFilter = "all";
@@ -707,12 +708,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 3. Setup Topic Hub (Primary) — await topics to ensure data is loaded
   await fetchTopics();
 
+  // 3b. Initialize Supabase Auth & Cloud Sync (restores session & pulls cloud topics if signed in)
+  if (typeof window.setupSupabaseAuthAndSync === "function") {
+    await window.setupSupabaseAuthAndSync();
+  }
+
   // 4. Default view: Topic Hub
   switchAppViewExtended("topics");
   lucide.createIcons();
-
-  // 5. Check scheduled auto-backup (runs in client-only static mode)
-  setTimeout(checkAutoBackup, 1500);
 });
 
 // Main App Event Listeners
@@ -757,21 +760,6 @@ function setupEventListeners() {
     sidebarBackdrop.addEventListener("click", closeSidebarMobile);
   }
 
-  // Data Backup & Restore Events
-  const backupExportBtn = document.getElementById("backup-export-btn");
-  const backupImportBtn = document.getElementById("backup-import-btn");
-  const backupFileInput = document.getElementById("backup-file-input");
-
-  if (backupExportBtn) {
-    backupExportBtn.addEventListener("click", () => exportData(false));
-  }
-  if (backupImportBtn) {
-    backupImportBtn.addEventListener("click", () => backupFileInput.click());
-  }
-  if (backupFileInput) {
-    backupFileInput.addEventListener("change", handleBackupImport);
-  }
-
   // Video Vault navigation switcher
   if (navVideosBtn) {
     navVideosBtn.addEventListener("click", () => switchAppViewExtended("videos"));
@@ -806,27 +794,334 @@ function setupEventListeners() {
       const videoId = card.getAttribute("data-video-id");
       const video = videos.find((v) => v.id === videoId);
       if (video) {
+        activeVideoId = video.id;
         playVideo(video.youtubeId, video.title, video.description);
+        videoGrid.querySelectorAll(".video-card").forEach((c) => {
+          c.classList.toggle("is-playing", c.getAttribute("data-video-id") === activeVideoId);
+        });
       }
+    });
+  }
+
+  // Close video player button
+  const closeVideoPlayerBtn = document.getElementById("close-video-player-btn");
+  if (closeVideoPlayerBtn) {
+    closeVideoPlayerBtn.addEventListener("click", () => {
+      activeVideoId = null;
+      if (mainYoutubePlayer) mainYoutubePlayer.src = "";
+      if (activeVideoPlayer) activeVideoPlayer.style.display = "none";
+      const splitLayout = document.getElementById("video-split-layout");
+      if (splitLayout) splitLayout.classList.remove("has-player");
+      if (videoGrid) {
+        videoGrid.querySelectorAll(".video-card.is-playing").forEach((c) => c.classList.remove("is-playing"));
+      }
+    });
+  }
+
+  // IPA Mode Toggle (Interactive Grid vs Reference Chart)
+  const ipaModeToggle = document.getElementById("ipa-mode-toggle");
+  const ipaInteractivePane = document.getElementById("ipa-interactive-pane");
+  const ipaChartPane = document.getElementById("ipa-chart-pane");
+  const ipaToolbar = document.getElementById("ipa-toolbar");
+  if (ipaModeToggle) {
+    ipaModeToggle.addEventListener("click", (e) => {
+      const btn = e.target.closest(".ipa-mode-btn");
+      if (!btn) return;
+      const mode = btn.getAttribute("data-ipa-mode");
+      ipaModeToggle.querySelectorAll(".ipa-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      if (mode === "chart") {
+        if (ipaInteractivePane) ipaInteractivePane.style.display = "none";
+        if (ipaToolbar) ipaToolbar.style.display = "none";
+        if (ipaChartPane) ipaChartPane.style.display = "block";
+      } else {
+        if (ipaChartPane) ipaChartPane.style.display = "none";
+        if (ipaToolbar) ipaToolbar.style.display = "flex";
+        if (ipaInteractivePane) ipaInteractivePane.style.display = "block";
+        filterAndRenderIpa();
+      }
+    });
+  }
+
+  // IPA Category Filter Pills
+  const ipaFilterPills = document.getElementById("ipa-filter-pills");
+  if (ipaFilterPills) {
+    ipaFilterPills.addEventListener("click", (e) => {
+      const pill = e.target.closest(".filter-pill");
+      if (!pill) return;
+      activeIpaFilter = pill.getAttribute("data-ipa-cat") || "all";
+      ipaFilterPills.querySelectorAll(".filter-pill").forEach((p) => p.classList.toggle("active", p === pill));
+      filterAndRenderIpa();
+    });
+  }
+
+  // IPA Search Input
+  if (ipaSearchInput) {
+    ipaSearchInput.addEventListener("input", () => {
+      clearTimeout(ipaSearchInput._debounce);
+      ipaSearchInput._debounce = setTimeout(filterAndRenderIpa, 120);
+    });
+  }
+  if (ipaClearSearchBtn) {
+    ipaClearSearchBtn.addEventListener("click", () => {
+      ipaSearchInput.value = "";
+      ipaClearSearchBtn.style.display = "none";
+      filterAndRenderIpa();
+    });
+  }
+
+  // IPA Card Click-to-Pronounce TTS
+  if (ipaGrid) {
+    ipaGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".ipa-card");
+      if (!card) return;
+      const word = card.getAttribute("data-tts-word");
+      if (word) {
+        speakEnglish(word);
+        card.classList.add("ipa-speaking");
+        setTimeout(() => card.classList.remove("ipa-speaking"), 450);
+      }
+    });
+  }
+  // Voice Accent Toggle (US / UK) in sidebar footer
+  const voiceAccentToggle = document.getElementById("voice-accent-toggle");
+  if (voiceAccentToggle) {
+    const syncAccentBtns = () => {
+      voiceAccentToggle.querySelectorAll(".voice-accent-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-accent") === ttsAccent);
+      });
+    };
+    syncAccentBtns();
+    voiceAccentToggle.addEventListener("click", (e) => {
+      const btn = e.target.closest(".voice-accent-btn");
+      if (!btn) return;
+      ttsAccent = btn.getAttribute("data-accent") === "uk" ? "uk" : "us";
+      localStorage.setItem("lexikeep_tts_accent", ttsAccent);
+      syncAccentBtns();
     });
   }
 }
 
 // ==========================================================================
-// TOPIC HUB — CONTROLLER & FUNCTIONS
+// 3-TIER NATURAL HUMAN-VOICE TTS ENGINE
+// Tier 1: Free Dictionary API (real human studio recordings for single words)
+// Tier 2: Local /api/tts Microsoft Neural Voice (AriaNeural / SoniaNeural)
+// Tier 3: Smart Browser SpeechSynthesis (auto-selects Natural/Online voices)
 // ==========================================================================
+let ttsAccent = localStorage.getItem("lexikeep_tts_accent") === "uk" ? "uk" : "us";
+let currentAudioPlayer = null;
+let currentSpeakingBtn = null;
+let ttsRequestCounter = 0;
+const dictAudioCache = new Map(); // word|accent -> mp3Url | null
+const neuralBlobCache = new Map(); // text|accent -> blobUrl
 
-function speakEnglish(text) {
-  if (!text || !("speechSynthesis" in window)) return;
+function stopAllSpeech() {
+  if (currentAudioPlayer) {
+    try {
+      currentAudioPlayer.pause();
+      currentAudioPlayer.currentTime = 0;
+    } catch (_) {}
+    currentAudioPlayer = null;
+  }
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+  if (currentSpeakingBtn) {
+    currentSpeakingBtn.classList.remove("is-speaking");
+    currentSpeakingBtn = null;
+  }
+}
+
+function playAudioUrl(url, requestId, btnEl) {
+  return new Promise((resolve, reject) => {
+    if (requestId !== ttsRequestCounter) return resolve(true);
+    const audio = new Audio(url);
+    currentAudioPlayer = audio;
+    if (btnEl) {
+      currentSpeakingBtn = btnEl;
+      btnEl.classList.add("is-speaking");
+    }
+    audio.onended = () => {
+      if (currentAudioPlayer === audio) currentAudioPlayer = null;
+      if (btnEl) btnEl.classList.remove("is-speaking");
+      resolve(true);
+    };
+    audio.onerror = (err) => {
+      if (currentAudioPlayer === audio) currentAudioPlayer = null;
+      if (btnEl) btnEl.classList.remove("is-speaking");
+      reject(err);
+    };
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch((err) => {
+        if (currentAudioPlayer === audio) currentAudioPlayer = null;
+        if (btnEl) btnEl.classList.remove("is-speaking");
+        reject(err);
+      });
+    }
+  });
+}
+
+async function fetchDictionaryHumanAudio(word, accent) {
+  const cleanWord = word.trim().toLowerCase();
+  const key = `${cleanWord}|${accent}`;
+  if (dictAudioCache.has(key)) return dictAudioCache.get(key);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2200);
   try {
-    window.speechSynthesis.cancel();
+    const res = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) {
+      dictAudioCache.set(key, null);
+      return null;
+    }
+    const data = await res.json();
+    const audios = [];
+    if (Array.isArray(data)) {
+      for (const entry of data) {
+        if (Array.isArray(entry.phonetics)) {
+          for (const p of entry.phonetics) {
+            if (p.audio && p.audio.trim()) audios.push(p.audio.trim());
+          }
+        }
+      }
+    }
+    if (audios.length === 0) {
+      dictAudioCache.set(key, null);
+      return null;
+    }
+    const preferredSuffix = accent === "uk" ? "-uk." : "-us.";
+    const matched = audios.find((u) => u.toLowerCase().includes(preferredSuffix)) || audios[0];
+    dictAudioCache.set(key, matched);
+    return matched;
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function fetchNeuralServerAudio(text, accent) {
+  const key = `${text}|${accent}`;
+  if (neuralBlobCache.has(key)) return neuralBlobCache.get(key);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(
+      `/api/tts?text=${encodeURIComponent(text)}&accent=${encodeURIComponent(accent)}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob || blob.size < 100) return null;
+    const blobUrl = URL.createObjectURL(blob);
+    neuralBlobCache.set(key, blobUrl);
+    return blobUrl;
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+function selectBestBrowserVoice(accent) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (voices.length === 0) return null;
+  const targetLang = accent === "uk" ? "en-gb" : "en-us";
+  const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+
+  const scoreVoice = (v) => {
+    const name = (v.name || "").toLowerCase();
+    const lang = (v.lang || "").toLowerCase();
+    let score = 0;
+    if (lang.startsWith(targetLang)) score += 30;
+    else if (lang.startsWith("en")) score += 10;
+    if (name.includes("natural") || name.includes("neural")) score += 100;
+    if (name.includes("aria") || name.includes("jenny") || name.includes("sonia") || name.includes("andrew")) score += 40;
+    if (name.includes("online")) score += 25;
+    if (name.includes("google")) score += 35;
+    if (name.includes("samantha") || name.includes("daniel") || name.includes("karen")) score += 25;
+    return score;
+  };
+
+  enVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  return enVoices[0] || null;
+}
+
+function speakWithBrowserFallback(text, accent, btnEl) {
+  if (!("speechSynthesis" in window)) return;
+  try {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9;
+    utterance.lang = accent === "uk" ? "en-GB" : "en-US";
+    utterance.rate = 0.94;
+    const bestVoice = selectBestBrowserVoice(accent);
+    if (bestVoice) utterance.voice = bestVoice;
+
+    if (btnEl) {
+      currentSpeakingBtn = btnEl;
+      btnEl.classList.add("is-speaking");
+      utterance.onend = () => btnEl.classList.remove("is-speaking");
+      utterance.onerror = () => btnEl.classList.remove("is-speaking");
+    }
     window.speechSynthesis.speak(utterance);
   } catch (err) {
     console.error("Speech synthesis error:", err);
   }
+}
+
+// Preload browser voices list early (Chrome loads them asynchronously)
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+async function speakEnglish(text, btnEl = null) {
+  if (!text) return;
+  const cleanText = String(text).trim();
+  if (!cleanText) return;
+
+  stopAllSpeech();
+  const requestId = ++ttsRequestCounter;
+  const accent = ttsAccent;
+  const isSingleWord = /^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText);
+
+  // Tier 1: Single word -> Real human studio recording from Free Dictionary API
+  if (isSingleWord) {
+    const dictUrl = await fetchDictionaryHumanAudio(cleanText, accent);
+    if (requestId !== ttsRequestCounter) return;
+    if (dictUrl) {
+      try {
+        await playAudioUrl(dictUrl, requestId, btnEl);
+        return;
+      } catch (_) {
+        // Fall through to Tier 2
+      }
+    }
+  }
+
+  // Tier 2: Full sentence (or word without dict MP3) -> Local Microsoft Neural TTS (/api/tts)
+  if (!isStaticMode) {
+    const neuralUrl = await fetchNeuralServerAudio(cleanText, accent);
+    if (requestId !== ttsRequestCounter) return;
+    if (neuralUrl) {
+      try {
+        await playAudioUrl(neuralUrl, requestId, btnEl);
+        return;
+      } catch (_) {
+        // Fall through to Tier 3
+      }
+    }
+  }
+
+  // Tier 3: Smart Browser Natural/Neural Voice Fallback
+  if (requestId !== ttsRequestCounter) return;
+  speakWithBrowserFallback(cleanText, accent, btnEl);
 }
 
 async function fetchTopics() {
@@ -923,6 +1218,9 @@ function updateTopicStats() {
   if (statTopicsSentencesCount) statTopicsSentencesCount.textContent = totalSentences;
   if (statTopicsWordsCount) statTopicsWordsCount.textContent = totalWords;
   if (statTopicsLearnedCount) statTopicsLearnedCount.textContent = totalLearned;
+  if (typeof window.updateCloudAccountStatsUI === "function") {
+    window.updateCloudAccountStatsUI();
+  }
 
   if (sidebarTopicMiniList) {
     if (topics.length === 0) {
@@ -1052,10 +1350,8 @@ function openTopicDetail(topicId) {
 
   if (detailTopicDesc) detailTopicDesc.textContent = topic.description || "Study topic";
   if (detailTopicIconBox) {
-    detailTopicIconBox.style.background = topic.color || "#6366f1";
-  }
-  if (detailTopicIcon) {
-    detailTopicIcon.setAttribute("data-lucide", topic.icon || "folder");
+    detailTopicIconBox.style.background = topic.color || "#4f46e5";
+    detailTopicIconBox.innerHTML = `<i data-lucide="${topic.icon || "folder"}" id="detail-topic-icon"></i>`;
   }
 
   if (topicInnerSearchInput) {
@@ -1225,7 +1521,8 @@ function formatLinkingNoteHTML(val) {
   return `
     <div class="sentence-note-box linking">
       <div class="sentence-note-header">
-        <strong>🗣️ Connected Speech:</strong>
+        <i data-lucide="audio-waveform" style="width: 14px; height: 14px;"></i>
+        <strong>Connected Speech</strong>
       </div>
       <div class="sentence-note-lines">
         ${renderedLines}
@@ -1320,18 +1617,14 @@ function filterAndRenderTopicSentences() {
                     ${
                       s.learned
                         ? `
-                      <span class="card-learned-badge" title="Đã thuộc câu này">
+                      <span class="card-learned-badge" title="Mastered">
                         <i data-lucide="bookmark-check"></i>
-                        <span>Đã thuộc</span>
+                        <span>Mastered</span>
                       </span>
                     `
                         : ""
                     }
                   </div>
-                  <span class="card-flip-badge" title="Two-sided flashcard">
-                    <i data-lucide="sparkles"></i>
-                    <span>Flashcard</span>
-                  </span>
                 </div>
 
                 <div class="card-front-center">
@@ -1348,14 +1641,14 @@ function filterAndRenderTopicSentences() {
 
                 <div class="sentence-card-actions">
                   <div class="flip-hint-prompt">
-                    <i data-lucide="eye" style="width: 13px; height: 13px;"></i>
-                    <span>Click eye to view translation</span>
+                    <i data-lucide="repeat" style="width: 13px; height: 13px;"></i>
+                    <span>Click card to flip</span>
                   </div>
                   <div class="card-actions-right">
-                    <button class="action-btn bookmark-btn bookmark-topic-sent-btn ${s.learned ? "bookmarked active" : ""}" data-id="${s.id}" title="${s.learned ? "Đã thuộc (Bấm để bỏ đánh dấu)" : "Đánh dấu đã thuộc"}">
+                    <button class="action-btn bookmark-btn bookmark-topic-sent-btn ${s.learned ? "bookmarked active" : ""}" data-id="${s.id}" title="${s.learned ? "Mastered (click to unmark)" : "Mark as mastered"}">
                       <i data-lucide="${s.learned ? "bookmark-check" : "bookmark"}"></i>
                     </button>
-                    <button class="action-btn toggle-detail-btn" data-id="${s.id}" title="View details">
+                    <button class="action-btn toggle-detail-btn" data-id="${s.id}" title="Flip card">
                       <i data-lucide="eye"></i>
                     </button>
                     <button class="action-btn edit-topic-sent-btn" data-id="${s.id}" title="Edit sentence">
@@ -1380,9 +1673,9 @@ function filterAndRenderTopicSentences() {
                   ${
                     s.learned
                       ? `
-                    <span class="card-learned-badge" title="Đã thuộc câu này">
+                    <span class="card-learned-badge" title="Mastered">
                       <i data-lucide="bookmark-check"></i>
-                      <span>Đã thuộc</span>
+                      <span>Mastered</span>
                     </span>
                   `
                       : ""
@@ -1398,10 +1691,10 @@ function filterAndRenderTopicSentences() {
                 <div class="sentence-card-actions">
                   <div class="flip-hint-prompt">
                     <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
-                    <span>Click eye to flip to front</span>
+                    <span>Click card to flip back</span>
                   </div>
                   <div class="card-actions-right">
-                    <button class="action-btn bookmark-btn bookmark-topic-sent-btn ${s.learned ? "bookmarked active" : ""}" data-id="${s.id}" title="${s.learned ? "Đã thuộc (Bấm để bỏ đánh dấu)" : "Đánh dấu đã thuộc"}">
+                    <button class="action-btn bookmark-btn bookmark-topic-sent-btn ${s.learned ? "bookmarked active" : ""}" data-id="${s.id}" title="${s.learned ? "Mastered (click to unmark)" : "Mark as mastered"}">
                       <i data-lucide="${s.learned ? "bookmark-check" : "bookmark"}"></i>
                     </button>
                     <button class="action-btn toggle-detail-btn active" data-id="${s.id}" title="Flip to front">
@@ -1493,25 +1786,18 @@ function filterAndRenderTopicWords() {
               <div class="card-face card-face-front">
                 <div class="card-front-top-row">
                   <div class="card-top-left-badges">
-                    <span class="card-type-chip word-chip">
-                      <i data-lucide="book-open"></i>
-                      <span>Vocabulary</span>
-                    </span>
+                    <div class="word-pos-badges">${posBadgesHtml}</div>
                     ${
                       w.learned
                         ? `
-                      <span class="card-learned-badge" title="Đã thuộc từ này">
+                      <span class="card-learned-badge" title="Mastered">
                         <i data-lucide="bookmark-check"></i>
-                        <span>Đã thuộc</span>
+                        <span>Mastered</span>
                       </span>
                     `
                         : ""
                     }
                   </div>
-                  <span class="card-flip-badge" title="Two-sided flashcard">
-                    <i data-lucide="sparkles"></i>
-                    <span>Flashcard</span>
-                  </span>
                 </div>
 
                 <div class="card-front-center">
@@ -1526,14 +1812,14 @@ function filterAndRenderTopicWords() {
 
                 <div class="sentence-card-actions">
                   <div class="flip-hint-prompt">
-                    <i data-lucide="eye" style="width: 13px; height: 13px;"></i>
-                    <span>Click eye to view definition & IPA</span>
+                    <i data-lucide="repeat" style="width: 13px; height: 13px;"></i>
+                    <span>Click card to flip</span>
                   </div>
                   <div class="card-actions-right">
-                    <button class="action-btn bookmark-btn bookmark-topic-word-btn ${w.learned ? "bookmarked active" : ""}" data-id="${w.id}" title="${w.learned ? "Đã thuộc (Bấm để bỏ đánh dấu)" : "Đánh dấu đã thuộc"}">
+                    <button class="action-btn bookmark-btn bookmark-topic-word-btn ${w.learned ? "bookmarked active" : ""}" data-id="${w.id}" title="${w.learned ? "Mastered (click to unmark)" : "Mark as mastered"}">
                       <i data-lucide="${w.learned ? "bookmark-check" : "bookmark"}"></i>
                     </button>
-                    <button class="action-btn toggle-detail-btn" data-id="${w.id}" title="View details">
+                    <button class="action-btn toggle-detail-btn" data-id="${w.id}" title="Flip card">
                       <i data-lucide="eye"></i>
                     </button>
                     <button class="action-btn edit-topic-word-btn" data-id="${w.id}" title="Edit word">
@@ -1558,9 +1844,9 @@ function filterAndRenderTopicWords() {
                     ${
                       w.learned
                         ? `
-                      <span class="card-learned-badge" title="Đã thuộc từ này">
+                      <span class="card-learned-badge" title="Mastered">
                         <i data-lucide="bookmark-check"></i>
-                        <span>Đã thuộc</span>
+                        <span>Mastered</span>
                       </span>
                     `
                         : ""
@@ -1577,7 +1863,8 @@ function filterAndRenderTopicWords() {
                   w.note
                     ? `
                 <div class="word-note-box">
-                  <strong>📌 Note:</strong> ${escapeHTMLElements(w.note)}
+                  <i data-lucide="sticky-note" style="width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px;"></i>
+                  <span><strong>Note:</strong> ${escapeHTMLElements(w.note)}</span>
                 </div>`
                     : ""
                 }
@@ -1585,10 +1872,10 @@ function filterAndRenderTopicWords() {
                 <div class="sentence-card-actions">
                   <div class="flip-hint-prompt">
                     <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
-                    <span>Click eye to flip to front</span>
+                    <span>Click card to flip back</span>
                   </div>
                   <div class="card-actions-right">
-                    <button class="action-btn bookmark-btn bookmark-topic-word-btn ${w.learned ? "bookmarked active" : ""}" data-id="${w.id}" title="${w.learned ? "Đã thuộc (Bấm để bỏ đánh dấu)" : "Đánh dấu đã thuộc"}">
+                    <button class="action-btn bookmark-btn bookmark-topic-word-btn ${w.learned ? "bookmarked active" : ""}" data-id="${w.id}" title="${w.learned ? "Mastered (click to unmark)" : "Mark as mastered"}">
                       <i data-lucide="${w.learned ? "bookmark-check" : "bookmark"}"></i>
                     </button>
                     <button class="action-btn toggle-detail-btn active" data-id="${w.id}" title="Flip to front">
@@ -1653,8 +1940,9 @@ async function handleTopicFormSubmit(e) {
   }
 
   const isEdit = id !== "";
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (isStaticMode) {
+  if (useCloudOnly || isStaticMode) {
     if (isEdit) {
       const idx = topics.findIndex((t) => t.id === id);
       if (idx !== -1) {
@@ -1670,7 +1958,9 @@ async function handleTopicFormSubmit(e) {
       };
       topics.unshift(newTopic);
     }
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    const savedTopic = isEdit ? topics.find((t) => t.id === id) : topics[0];
+    if (savedTopic && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(savedTopic);
     closeTopicModal();
     showToastNotification(
       isEdit ? "Topic updated successfully!" : "New topic created successfully!",
@@ -1690,12 +1980,17 @@ async function handleTopicFormSubmit(e) {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Could not save topic");
+      const savedData = await res.json().catch(() => null);
       closeTopicModal();
       showToastNotification(
         isEdit ? "Topic updated successfully!" : "New topic created successfully!",
         "success",
       );
       await fetchTopics();
+      const cloudTarget =
+        (savedData && savedData.id && topics.find((t) => t.id === savedData.id)) ||
+        (isEdit ? topics.find((t) => t.id === id) : topics[0]);
+      if (cloudTarget && window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(cloudTarget);
     } catch (err) {
       console.error("Topic save error:", err);
       showToastNotification("Unable to save topic.", "error");
@@ -1720,9 +2015,11 @@ async function confirmDeleteTopic() {
   if (!topicDeleteTargetId) return;
 
   const id = topicDeleteTargetId;
-  if (isStaticMode) {
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
+  if (useCloudOnly || isStaticMode) {
     topics = topics.filter((t) => t.id !== id);
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
     closeTopicDeleteDialog();
     if (activeTopicId === id) closeTopicDetail();
     showToastNotification("Topic deleted successfully!", "success");
@@ -1733,6 +2030,7 @@ async function confirmDeleteTopic() {
     try {
       const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Could not delete topic");
+      if (window.deleteTopicFromCloud) window.deleteTopicFromCloud(id);
       closeTopicDeleteDialog();
       if (activeTopicId === id) closeTopicDetail();
       showToastNotification("Topic deleted successfully!", "success");
@@ -1749,9 +2047,11 @@ async function deleteSentenceFromTopic(topicId, sentenceId) {
   if (!topic || !Array.isArray(topic.sentences)) return;
 
   topic.sentences = topic.sentences.filter((s) => s.id !== sentenceId);
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (isStaticMode) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+  if (useCloudOnly || isStaticMode) {
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
     renderTopicDetail();
@@ -1762,6 +2062,7 @@ async function deleteSentenceFromTopic(topicId, sentenceId) {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Could not delete sentence");
+      if (window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(topic);
       syncGlobalWordsAndSentences();
       updateTopicStats();
       renderTopicDetail();
@@ -1778,9 +2079,11 @@ async function deleteWordFromTopic(topicId, wordId) {
   if (!topic || !Array.isArray(topic.words)) return;
 
   topic.words = topic.words.filter((w) => w.id !== wordId);
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (isStaticMode) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+  if (useCloudOnly || isStaticMode) {
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
     renderTopicDetail();
@@ -1789,6 +2092,7 @@ async function deleteWordFromTopic(topicId, wordId) {
     try {
       const res = await fetch(`/api/topics/${topicId}/words/${wordId}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Could not delete word");
+      if (window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(topic);
       syncGlobalWordsAndSentences();
       updateTopicStats();
       renderTopicDetail();
@@ -1809,9 +2113,11 @@ async function toggleSentenceLearned(topicId, sentenceId) {
 
   sent.learned = !sent.learned;
   sent.updatedAt = new Date().toISOString();
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (isStaticMode) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+  if (useCloudOnly || isStaticMode) {
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
     renderTopicDetail();
@@ -1827,6 +2133,7 @@ async function toggleSentenceLearned(topicId, sentenceId) {
         body: JSON.stringify({ sentences: topic.sentences }),
       });
       if (!res.ok) throw new Error("Could not update sentence");
+      if (window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(topic);
       syncGlobalWordsAndSentences();
       updateTopicStats();
       renderTopicDetail();
@@ -1850,9 +2157,11 @@ async function toggleWordLearned(topicId, wordId) {
 
   word.learned = !word.learned;
   word.updatedAt = new Date().toISOString();
+  const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
-  if (isStaticMode) {
-    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+  if (useCloudOnly || isStaticMode) {
+    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
     renderTopicDetail();
@@ -1868,6 +2177,7 @@ async function toggleWordLearned(topicId, wordId) {
         body: JSON.stringify({ words: topic.words }),
       });
       if (!res.ok) throw new Error("Could not update word");
+      if (window.pushSingleTopicToCloud) window.pushSingleTopicToCloud(topic);
       syncGlobalWordsAndSentences();
       updateTopicStats();
       renderTopicDetail();
@@ -2025,7 +2335,7 @@ function setupTopicEventListeners() {
       if (ttsBtn) {
         e.stopPropagation();
         const text = ttsBtn.getAttribute("data-tts");
-        speakEnglish(text);
+        speakEnglish(text, ttsBtn);
       } else if (bookmarkBtn) {
         e.stopPropagation();
         const sid = bookmarkBtn.getAttribute("data-id");
@@ -2052,6 +2362,12 @@ function setupTopicEventListeners() {
         if (confirm("Are you sure you want to delete this sentence from this topic?")) {
           deleteSentenceFromTopic(activeTopicId, sid);
         }
+      } else {
+        // Allow clicking anywhere on the card surface (not buttons/links) to flip
+        const card = e.target.closest(".sentence-detail-card");
+        if (card && !e.target.closest("button") && !window.getSelection().toString()) {
+          card.classList.toggle("is-flipped");
+        }
       }
     });
   }
@@ -2068,7 +2384,7 @@ function setupTopicEventListeners() {
       if (ttsBtn) {
         e.stopPropagation();
         const text = ttsBtn.getAttribute("data-tts");
-        speakEnglish(text);
+        speakEnglish(text, ttsBtn);
       } else if (bookmarkBtn) {
         e.stopPropagation();
         const wid = bookmarkBtn.getAttribute("data-id");
@@ -2094,6 +2410,12 @@ function setupTopicEventListeners() {
         const wid = deleteBtn.getAttribute("data-id");
         if (confirm("Are you sure you want to delete this word from this topic?")) {
           deleteWordFromTopic(activeTopicId, wid);
+        }
+      } else {
+        // Allow clicking anywhere on the card surface (not buttons/links) to flip
+        const card = e.target.closest(".word-detail-card");
+        if (card && !e.target.closest("button") && !window.getSelection().toString()) {
+          card.classList.toggle("is-flipped");
         }
       }
     });
@@ -2221,6 +2543,7 @@ async function handleWordFormSubmit(e) {
   };
 
   const isEditMode = id !== "";
+  const useCloudWord = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (!payload.word || !payload.definition) {
     showToastNotification("Word and definition are required", "error");
@@ -2234,7 +2557,7 @@ async function handleWordFormSubmit(e) {
       const oldTopic = topics.find((t) => t.id === oldWord.topicId);
       if (oldTopic && Array.isArray(oldTopic.words)) {
         oldTopic.words = oldTopic.words.filter((w) => w.id !== id);
-        if (!isStaticMode) {
+        if (!isStaticMode && !useCloudWord) {
           fetch(`/api/topics/${oldTopic.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -2267,7 +2590,7 @@ async function handleWordFormSubmit(e) {
         payload.id = newWordId;
       }
 
-      if (!isStaticMode) {
+      if (!isStaticMode && !useCloudWord) {
         try {
           fetch(`/api/topics/${targetTopicId}`, {
             method: "PUT",
@@ -2295,8 +2618,11 @@ async function handleWordFormSubmit(e) {
     });
   }
 
-  localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-  localStorage.setItem("lexikeep_words", JSON.stringify(words));
+  if (!useCloudWord) {
+    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    localStorage.setItem("lexikeep_words", JSON.stringify(words));
+  }
+  if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
   closeWordModal();
   showToastNotification(
@@ -2442,7 +2768,8 @@ function renderGrammarTenses(group = "all") {
 
           <div class="tense-tip-box">
             <div class="tense-tip-title">
-              📝 Conjugation Notes & Tips
+              <i data-lucide="lightbulb" style="width: 13px; height: 13px;"></i>
+              <span>Conjugation Tip</span>
             </div>
             <p>${escapeHTMLElements(t.tip)}</p>
           </div>
@@ -2456,6 +2783,7 @@ function renderGrammarTenses(group = "all") {
     `;
     })
     .join("");
+  lucide.createIcons();
 }
 
 // Click to select/highlight a specific tense formula (Affirmative/Negative/Question)
@@ -2548,15 +2876,15 @@ function initGrammarChart() {
 
   // Color mapping based on theme
   const backgroundColors = labels.map((label) => {
-    if (label.includes("Present")) return "rgba(22, 163, 74, 0.4)"; // green
-    if (label.includes("Past")) return "rgba(217, 119, 6, 0.4)"; // amber
-    return "rgba(147, 51, 234, 0.4)"; // purple
+    if (label.includes("Present")) return "rgba(16, 185, 129, 0.22)"; // emerald
+    if (label.includes("Past")) return "rgba(245, 158, 11, 0.22)"; // amber
+    return "rgba(99, 102, 241, 0.22)"; // indigo
   });
 
   const borderColors = labels.map((label) => {
-    if (label.includes("Present")) return "#16a34a";
+    if (label.includes("Present")) return "#059669";
     if (label.includes("Past")) return "#d97706";
-    return "#9333ea";
+    return "#4f46e5";
   });
 
   complexityChartInstance = new Chart(ctx, {
@@ -2612,7 +2940,7 @@ function initGrammarChart() {
         y: {
           beginAtZero: true,
           grid: {
-            color: "#e6dfd3",
+            color: "#e2e8f0",
           },
           ticks: {
             stepSize: 1,
@@ -2703,6 +3031,11 @@ function switchAppViewExtended(view) {
   if (activeVideoPlayer) {
     activeVideoPlayer.style.display = "none";
   }
+  const videoSplitLayout = document.getElementById("video-split-layout");
+  if (videoSplitLayout) {
+    videoSplitLayout.classList.remove("has-player");
+  }
+  activeVideoId = null;
 
   if (view === "topics") {
     if (topicsView) topicsView.style.display = "flex";
@@ -2714,6 +3047,7 @@ function switchAppViewExtended(view) {
   } else if (view === "videos") {
     if (videosView) videosView.style.display = "flex";
     if (navVideosBtn) navVideosBtn.classList.add("active");
+    filterAndRenderVideos();
     lucide.createIcons();
   } else if (view === "grammar") {
     if (grammarView) grammarView.style.display = "flex";
@@ -2726,6 +3060,7 @@ function switchAppViewExtended(view) {
   } else if (view === "ipa") {
     if (ipaView) ipaView.style.display = "flex";
     if (navIpaBtn) navIpaBtn.classList.add("active");
+    filterAndRenderIpa();
     lucide.createIcons();
   }
 }
@@ -2817,6 +3152,7 @@ async function handleSentenceFormSubmit(e) {
   };
 
   const isEdit = id !== "";
+  const useCloudSent = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (!payload.sentence || !payload.translation) {
     showToastNotification("Sentence and translation are required", "error");
@@ -2830,7 +3166,7 @@ async function handleSentenceFormSubmit(e) {
       const oldTopic = topics.find((t) => t.id === oldSent.topicId);
       if (oldTopic && Array.isArray(oldTopic.sentences)) {
         oldTopic.sentences = oldTopic.sentences.filter((s) => s.id !== id);
-        if (!isStaticMode) {
+        if (!isStaticMode && !useCloudSent) {
           fetch(`/api/topics/${oldTopic.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -2863,7 +3199,7 @@ async function handleSentenceFormSubmit(e) {
         payload.id = newSentId;
       }
 
-      if (!isStaticMode) {
+      if (!isStaticMode && !useCloudSent) {
         try {
           fetch(`/api/topics/${targetTopicId}`, {
             method: "PUT",
@@ -2891,8 +3227,11 @@ async function handleSentenceFormSubmit(e) {
     });
   }
 
-  localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-  localStorage.setItem("lexikeep_sentences", JSON.stringify(sentences));
+  if (!useCloudSent) {
+    localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    localStorage.setItem("lexikeep_sentences", JSON.stringify(sentences));
+  }
+  if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
   closeSentenceModal();
   showToastNotification(
@@ -2917,166 +3256,6 @@ function closeSidebarMobile() {
   const backdrop = document.getElementById("sidebar-backdrop");
   if (sidebar) sidebar.classList.remove("open");
   if (backdrop) backdrop.classList.remove("show");
-}
-
-// ==========================================================================
-// 12. DATA BACKUP (EXPORT) & RESTORE (IMPORT) LOGIC
-// ==========================================================================
-
-function exportData(isAuto = false) {
-  try {
-    let currentWords = [];
-    let currentSentences = [];
-    let currentTopics = [];
-
-    if (isStaticMode) {
-      let storedWords = localStorage.getItem("lexikeep_words");
-      if (storedWords) currentWords = JSON.parse(storedWords);
-      let storedSentences = localStorage.getItem("lexikeep_sentences");
-      if (storedSentences) currentSentences = JSON.parse(storedSentences);
-      let storedTopics = localStorage.getItem("lexikeep_topics");
-      if (storedTopics) currentTopics = JSON.parse(storedTopics);
-    } else {
-      currentWords = words;
-      currentSentences = sentences;
-      currentTopics = topics;
-    }
-
-    const backupData = {
-      version: "2.0",
-      timestamp: new Date().toISOString(),
-      topics: currentTopics,
-      words: currentWords,
-      sentences: currentSentences,
-    };
-
-    const dataStr =
-      "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
-    const downloadAnchor = document.createElement("a");
-
-    const dateStr = new Date().toISOString().split("T")[0];
-    const filename = isAuto
-      ? `lexikeep_auto_backup_${dateStr}.json`
-      : `lexikeep_backup_${dateStr}.json`;
-
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", filename);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-
-    if (isAuto) {
-      localStorage.setItem("lexikeep_last_backup", Date.now().toString());
-      showToastNotification("Backup file downloaded!", "success");
-    } else {
-      showToastNotification("Backup exported successfully!", "success");
-    }
-  } catch (error) {
-    console.error("Error exporting backup:", error);
-    showToastNotification("Failed to export backup.", "error");
-  }
-}
-
-function handleBackupImport(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = async function (event) {
-    try {
-      const importedData = JSON.parse(event.target.result);
-
-      if (
-        !importedData ||
-        (!Array.isArray(importedData.topics) &&
-          !Array.isArray(importedData.words) &&
-          !Array.isArray(importedData.sentences))
-      ) {
-        throw new Error("Invalid backup file structure.");
-      }
-
-      let importedTopicsCount = 0;
-      let importedWordsCount = 0;
-      let importedSentencesCount = 0;
-
-      if (Array.isArray(importedData.topics)) {
-        if (isStaticMode) {
-          localStorage.setItem("lexikeep_topics", JSON.stringify(importedData.topics));
-        } else {
-          try {
-            await fetch("/api/topics", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(importedData.topics),
-            });
-          } catch (e) {
-            console.error("Error saving imported topics to server:", e);
-          }
-        }
-        topics = importedData.topics;
-        importedTopicsCount = importedData.topics.length;
-        populateTopicSelectors();
-        updateTopicStats();
-        renderTopics();
-      }
-
-      if (Array.isArray(importedData.words)) {
-        if (isStaticMode) {
-          localStorage.setItem("lexikeep_words", JSON.stringify(importedData.words));
-        }
-        words = importedData.words;
-        importedWordsCount = importedData.words.length;
-      }
-
-      if (Array.isArray(importedData.sentences)) {
-        if (isStaticMode) {
-          localStorage.setItem("lexikeep_sentences", JSON.stringify(importedData.sentences));
-        }
-        sentences = importedData.sentences;
-        importedSentencesCount = importedData.sentences.length;
-      }
-
-      syncGlobalWordsAndSentences();
-      updateTopicStats();
-      renderTopics();
-      if (activeTopicId) renderTopicDetail();
-
-      showToastNotification(
-        `Imported ${importedTopicsCount} topics, ${importedWordsCount} words and ${importedSentencesCount} sentences!`,
-        "success",
-      );
-    } catch (err) {
-      console.error("Import backup error:", err);
-      showToastNotification("Failed to import backup file. Check file format.", "error");
-    } finally {
-      e.target.value = "";
-    }
-  };
-  reader.readAsText(file);
-}
-
-function checkAutoBackup() {
-  if (!isStaticMode) return;
-
-  const lastBackupStr = localStorage.getItem("lexikeep_last_backup");
-  const now = Date.now();
-  const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
-
-  if (!lastBackupStr) {
-    localStorage.setItem("lexikeep_last_backup", now.toString());
-    return;
-  }
-
-  const lastBackup = parseInt(lastBackupStr, 10);
-  if (isNaN(lastBackup)) {
-    localStorage.setItem("lexikeep_last_backup", now.toString());
-    return;
-  }
-
-  if (now - lastBackup >= fourteenDaysMs) {
-    console.log("Triggering scheduled 14-day auto-backup...");
-    exportData(true);
-  }
 }
 
 // ==========================================================================
@@ -3219,7 +3398,7 @@ function filterAndRenderVideos() {
         const thumbnailUri = `https://img.youtube.com/vi/${v.youtubeId}/mqdefault.jpg`;
 
         return `
-        <article class="video-card" data-video-id="${v.id}">
+        <article class="video-card ${activeVideoId === v.id ? "is-playing" : ""}" data-video-id="${v.id}">
           <div class="video-thumbnail-container">
             <img class="video-thumbnail" src="${thumbnailUri}" alt="${escapedTitle}" loading="lazy" />
             <div class="play-overlay-btn">
@@ -3227,6 +3406,7 @@ function filterAndRenderVideos() {
                 <i data-lucide="play"></i>
               </div>
             </div>
+            <span class="video-playing-pill"><i data-lucide="volume-2"></i> Playing</span>
           </div>
           <div class="video-card-info">
             <h4 class="video-card-title">${escapedTitle}</h4>
@@ -3251,8 +3431,11 @@ function playVideo(youtubeId, title, description) {
   playerVideoTitle.textContent = title;
   playerVideoDesc.textContent = description;
 
-  // Display the player
+  // Display the player & enable split layout
   activeVideoPlayer.style.display = "block";
+  const splitLayout = document.getElementById("video-split-layout");
+  if (splitLayout) splitLayout.classList.add("has-player");
+  lucide.createIcons();
 
   // Smooth scroll up to the player on mobile devices only
   if (window.innerWidth <= 768) {
@@ -3284,8 +3467,8 @@ function updateIpaStats() {
 }
 
 function filterAndRenderIpa() {
-  const query = ipaSearchInput.value.trim().toLowerCase();
-  ipaClearSearchBtn.style.display = query.length > 0 ? "flex" : "none";
+  const query = ipaSearchInput ? ipaSearchInput.value.trim().toLowerCase() : "";
+  if (ipaClearSearchBtn) ipaClearSearchBtn.style.display = query.length > 0 ? "flex" : "none";
 
   let filtered = grammarData.ipaSymbols;
 
@@ -3299,7 +3482,7 @@ function filterAndRenderIpa() {
     filtered = filtered.filter(
       (s) =>
         s.symbol.toLowerCase().includes(query) ||
-        s.name.toLowerCase().includes(query) ||
+        (s.name && s.name.toLowerCase().includes(query)) ||
         (s.example && s.example.toLowerCase().includes(query)) ||
         (s.note && s.note.toLowerCase().includes(query)),
     );
@@ -3308,14 +3491,9 @@ function filterAndRenderIpa() {
   // Update stats on first load
   updateIpaStats();
 
-  // Update headers
-  let filterLabel =
-    activeIpaFilter === "all"
-      ? "All IPA Symbols"
-      : activeIpaFilter.charAt(0).toUpperCase() + activeIpaFilter.slice(1);
-  if (ipaSectionHeading) ipaSectionHeading.textContent = query ? "Search Results" : filterLabel;
-  if (ipaResultsCount)
+  if (ipaResultsCount) {
     ipaResultsCount.textContent = `Showing ${filtered.length} symbol${filtered.length !== 1 ? "s" : ""}`;
+  }
 
   if (!ipaGrid) return;
 
@@ -3334,22 +3512,24 @@ function filterAndRenderIpa() {
             ? "ipa-badge-consonant"
             : "ipa-badge-diphthong";
       const firstExample = s.example ? s.example.split(",")[0].trim() : "";
-      // Voiceless sound (voiced: false) → add class to dim
       const voicingClass =
         s.category === "consonants" && s.voiced === false ? "voiceless-card" : "";
 
       return `
-      <article class="ipa-card ${catClass} ${voicingClass}">
+      <article class="ipa-card ${catClass} ${voicingClass}" data-tts-word="${escapeHTMLElements(firstExample)}" title="Click to pronounce '${escapeHTMLElements(firstExample)}'">
         <div class="ipa-top-row">
           <div class="ipa-symbol-area">
-            <div class="ipa-symbol">${escapeHTMLElements(s.symbol)}</div>
-            ${firstExample ? `<div class="ipa-example-row"><span class="ipa-example-inline">${escapeHTMLElements(firstExample)}</span></div>` : ""}
+            <div class="ipa-symbol">/${escapeHTMLElements(s.symbol)}/</div>
+            ${firstExample ? `<span class="ipa-example-inline">${escapeHTMLElements(firstExample)}</span>` : ""}
           </div>
-          <span class="ipa-cat-badge ${badgeClass}">${s.category}</span>
+          <div class="ipa-top-right">
+            <span class="ipa-cat-badge ${badgeClass}">${s.category === "consonants" && s.voiced === false ? "voiceless" : s.category}</span>
+            <span class="ipa-speak-icon" aria-hidden="true"><i data-lucide="volume-2"></i></span>
+          </div>
         </div>
         <div class="ipa-details">
-          ${s.example ? `<p class="ipa-example"><em>Ex:</em> ${escapeHTMLElements(s.example)}</p>` : ""}
-          ${s.note ? `<p class="ipa-note"><em>Note:</em> ${escapeHTMLElements(s.note)}</p>` : ""}
+          ${s.example ? `<p class="ipa-example">${escapeHTMLElements(s.example)}</p>` : ""}
+          ${s.note ? `<p class="ipa-note">${escapeHTMLElements(s.note)}</p>` : ""}
         </div>
       </article>
     `;

@@ -1,0 +1,8 @@
+# Local agent skills & tooling
+.agent/
+.agents/
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db
