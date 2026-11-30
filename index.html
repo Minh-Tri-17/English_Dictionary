@@ -36,104 +36,89 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
   <body>
-    <!-- Full-Screen Auth Gate (Login & Register required before entering LexiKeep) -->
+    <!-- Full-Screen Auth Gate (Clean Centered Login & Register Form) -->
     <section class="auth-gate-screen" id="auth-gate-screen" style="display: none" aria-label="Sign in or create an account">
-      <div class="auth-gate-shell">
-        <!-- Left Brand Showcase -->
-        <div class="auth-gate-brand">
-          <div class="auth-brand-logo">
-            <div class="logo-icon">
-              <i data-lucide="book-open"></i>
-            </div>
-            <div>
-              <span class="auth-brand-name">LexiKeep</span>
-              <span class="auth-brand-sub">Vocabulary · Sentences · Grammar</span>
-            </div>
+      <div class="auth-center-stage">
+        <div class="auth-top-brand">
+          <div class="logo-icon">
+            <i data-lucide="book-open"></i>
           </div>
-
-          <div class="auth-brand-copy">
-            <h2>Master English with your personal cloud vault.</h2>
-            <p>Save everyday communication phrases, vocabulary flashcards, and mastery progress synced automatically across every device.</p>
-          </div>
-
-          <ul class="auth-feature-list">
-            <li>
-              <span class="auth-feature-icon"><i data-lucide="layers"></i></span>
-              <div>
-                <strong>Topic-Based Flashcards</strong>
-                <span>Practice sentences with connected speech notes and flip-to-review cards.</span>
-              </div>
-            </li>
-            <li>
-              <span class="auth-feature-icon"><i data-lucide="volume-2"></i></span>
-              <div>
-                <strong>Natural Human Pronunciation</strong>
-                <span>Studio US &amp; UK recordings plus Neural AI voices for full sentences.</span>
-              </div>
-            </li>
-            <li>
-              <span class="auth-feature-icon"><i data-lucide="cloud-check"></i></span>
-              <div>
-                <strong>Private Cloud Sync</strong>
-                <span>Every account keeps its own isolated topics, words, and learning stats.</span>
-              </div>
-            </li>
-          </ul>
+          <span class="auth-top-brand-name">LexiKeep</span>
         </div>
 
-        <!-- Right Auth Card -->
-        <div class="auth-gate-card-wrap">
-          <div class="auth-gate-card">
-            <div class="auth-card-header">
+        <div class="auth-gate-card" id="auth-gate-card" data-mode="signin">
+          <div class="auth-card-top-accent" aria-hidden="true"></div>
+
+          <!-- Animated Mode Header -->
+          <div class="auth-card-header" id="auth-card-header">
+            <div class="auth-mode-badge" id="auth-mode-badge">
+              <i data-lucide="log-in"></i>
+            </div>
+            <div class="auth-header-copy" id="auth-header-copy">
               <h1 id="auth-gate-title">Welcome back</h1>
               <p id="auth-gate-subtitle">Sign in to open your LexiKeep workspace.</p>
             </div>
+          </div>
 
-            <div class="auth-tabs" id="auth-tabs" role="tablist">
-              <button type="button" class="auth-tab-btn active" data-auth-mode="signin" role="tab" aria-selected="true">Sign In</button>
-              <button type="button" class="auth-tab-btn" data-auth-mode="signup" role="tab" aria-selected="false">Create Account</button>
+          <!-- Sliding Pill Segmented Tabs -->
+          <div class="auth-tabs" id="auth-tabs" role="tablist">
+            <div class="auth-tab-slider" aria-hidden="true"></div>
+            <button type="button" class="auth-tab-btn active" data-auth-mode="signin" role="tab" aria-selected="true">Sign In</button>
+            <button type="button" class="auth-tab-btn" data-auth-mode="signup" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <form id="auth-form" class="auth-gate-form">
+            <div class="auth-alert" id="auth-alert" style="display: none" role="alert"></div>
+
+            <div class="form-group">
+              <label for="auth-email">Email address</label>
+              <div class="auth-input-wrap">
+                <i data-lucide="mail" class="auth-input-icon"></i>
+                <input type="email" id="auth-email" placeholder="you@example.com" required autocomplete="email" />
+              </div>
             </div>
 
-            <form id="auth-form" class="auth-gate-form">
-              <div class="auth-alert" id="auth-alert" style="display: none" role="alert"></div>
-
-              <div class="form-group">
-                <label for="auth-email">Email address</label>
-                <div class="auth-input-wrap">
-                  <i data-lucide="mail" class="auth-input-icon"></i>
-                  <input type="email" id="auth-email" placeholder="you@example.com" required autocomplete="email" />
-                </div>
+            <div class="form-group">
+              <label for="auth-password">Password</label>
+              <div class="auth-input-wrap">
+                <i data-lucide="lock" class="auth-input-icon"></i>
+                <input type="password" id="auth-password" placeholder="At least 6 characters" minlength="6" required autocomplete="current-password" />
+                <button type="button" class="auth-pw-toggle" id="auth-pw-toggle" aria-label="Show password">
+                  <i data-lucide="eye"></i>
+                </button>
               </div>
-
-              <div class="form-group">
-                <label for="auth-password">Password</label>
-                <div class="auth-input-wrap">
-                  <i data-lucide="lock" class="auth-input-icon"></i>
-                  <input type="password" id="auth-password" placeholder="At least 6 characters" minlength="6" required autocomplete="current-password" />
-                  <button type="button" class="auth-pw-toggle" id="auth-pw-toggle" aria-label="Show password">
-                    <i data-lucide="eye"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="form-group" id="auth-confirm-group" style="display: none">
-                <label for="auth-confirm-password">Confirm password</label>
-                <div class="auth-input-wrap">
-                  <i data-lucide="shield-check" class="auth-input-icon"></i>
-                  <input type="password" id="auth-confirm-password" placeholder="Re-enter your password" minlength="6" autocomplete="new-password" />
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary auth-submit-full" id="auth-submit-btn">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right"></i>
-              </button>
-            </form>
-
-            <div class="auth-switch-footer">
-              <span id="auth-switch-text">Don't have an account yet?</span>
-              <button type="button" class="auth-switch-link" id="auth-switch-btn">Create one</button>
             </div>
+
+            <!-- Smooth Collapsible Confirm Password Field (Register Mode) -->
+            <div class="auth-confirm-collapse" id="auth-confirm-collapse" aria-hidden="true">
+              <div class="auth-confirm-inner">
+                <div class="form-group" id="auth-confirm-group">
+                  <div class="auth-label-row">
+                    <label for="auth-confirm-password">Confirm password</label>
+                    <span class="auth-match-hint" id="auth-match-hint"></span>
+                  </div>
+                  <div class="auth-input-wrap">
+                    <i data-lucide="shield-check" class="auth-input-icon"></i>
+                    <input type="password" id="auth-confirm-password" placeholder="Re-enter your password" minlength="6" autocomplete="new-password" tabindex="-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit-full" id="auth-submit-btn">
+              <span>Sign In</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </form>
+
+          <div class="auth-switch-footer">
+            <span id="auth-switch-text">Don't have an account yet?</span>
+            <button type="button" class="auth-switch-link" id="auth-switch-btn">Create one</button>
+          </div>
+
+          <div class="auth-trust-note">
+            <i data-lucide="shield-check"></i>
+            <span>Private workspace · Synced securely via Supabase</span>
           </div>
         </div>
       </div>

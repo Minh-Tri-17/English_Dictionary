@@ -256,8 +256,33 @@ function hideAuthAlert() {
   if (alertEl) alertEl.style.display = "none";
 }
 
-function setAuthMode(mode) {
-  authMode = mode === "signup" ? "signup" : "signin";
+function updatePasswordMatchHint() {
+  const hint = document.getElementById("auth-match-hint");
+  const pw = document.getElementById("auth-password")?.value || "";
+  const confirmPw = document.getElementById("auth-confirm-password")?.value || "";
+  if (!hint) return;
+  if (authMode !== "signup" || !confirmPw) {
+    hint.textContent = "";
+    hint.className = "auth-match-hint";
+    return;
+  }
+  if (pw === confirmPw) {
+    hint.textContent = "Passwords match";
+    hint.className = "auth-match-hint match";
+  } else {
+    hint.textContent = "Doesn't match";
+    hint.className = "auth-match-hint mismatch";
+  }
+}
+
+function setAuthMode(mode, animate = true) {
+  const nextMode = mode === "signup" ? "signup" : "signin";
+  const changed = nextMode !== authMode;
+  authMode = nextMode;
+
+  const card = document.getElementById("auth-gate-card");
+  if (card) card.setAttribute("data-mode", authMode);
+
   const tabs = document.querySelectorAll("#auth-tabs .auth-tab-btn");
   tabs.forEach((btn) => {
     const isActive = btn.getAttribute("data-auth-mode") === authMode;
@@ -265,20 +290,39 @@ function setAuthMode(mode) {
     btn.setAttribute("aria-selected", isActive ? "true" : "false");
   });
 
+  const headerCopy = document.getElementById("auth-header-copy");
+  const modeBadge = document.getElementById("auth-mode-badge");
   const titleEl = document.getElementById("auth-gate-title");
   const subEl = document.getElementById("auth-gate-subtitle");
-  const confirmGroup = document.getElementById("auth-confirm-group");
+  const confirmCollapse = document.getElementById("auth-confirm-collapse");
   const confirmInput = document.getElementById("auth-confirm-password");
   const submitBtn = document.getElementById("auth-submit-btn");
   const passwordInput = document.getElementById("auth-password");
   const switchText = document.getElementById("auth-switch-text");
   const switchBtn = document.getElementById("auth-switch-btn");
 
+  if (animate && changed && headerCopy) {
+    headerCopy.classList.remove("slide-from-right", "slide-from-left");
+    void headerCopy.offsetWidth; // trigger reflow for smooth replay
+    headerCopy.classList.add(authMode === "signup" ? "slide-from-right" : "slide-from-left");
+  }
+
+  if (modeBadge) {
+    if (animate && changed) {
+      modeBadge.classList.add("pop");
+      setTimeout(() => modeBadge.classList.remove("pop"), 160);
+    }
+    modeBadge.innerHTML = `<i data-lucide="${authMode === "signup" ? "user-plus" : "log-in"}"></i>`;
+  }
+
   if (authMode === "signup") {
     if (titleEl) titleEl.textContent = "Create your account";
-    if (subEl) subEl.textContent = "Start building your private English vocabulary & sentences vault.";
-    if (confirmGroup) confirmGroup.style.display = "block";
-    if (confirmInput) confirmInput.required = true;
+    if (subEl) subEl.textContent = "Start building your private English cloud vault.";
+    if (confirmCollapse) confirmCollapse.setAttribute("aria-hidden", "false");
+    if (confirmInput) {
+      confirmInput.required = true;
+      confirmInput.tabIndex = 0;
+    }
     if (submitBtn) submitBtn.innerHTML = '<span>Create Account</span><i data-lucide="arrow-right"></i>';
     if (passwordInput) passwordInput.autocomplete = "new-password";
     if (switchText) switchText.textContent = "Already have an account?";
@@ -286,9 +330,10 @@ function setAuthMode(mode) {
   } else {
     if (titleEl) titleEl.textContent = "Welcome back";
     if (subEl) subEl.textContent = "Sign in to open your LexiKeep workspace.";
-    if (confirmGroup) confirmGroup.style.display = "none";
+    if (confirmCollapse) confirmCollapse.setAttribute("aria-hidden", "true");
     if (confirmInput) {
       confirmInput.required = false;
+      confirmInput.tabIndex = -1;
       confirmInput.value = "";
     }
     if (submitBtn) submitBtn.innerHTML = '<span>Sign In</span><i data-lucide="arrow-right"></i>';
@@ -297,6 +342,7 @@ function setAuthMode(mode) {
     if (switchBtn) switchBtn.textContent = "Create one";
   }
 
+  updatePasswordMatchHint();
   hideAuthAlert();
   if (window.lucide) window.lucide.createIcons();
 }
@@ -333,14 +379,22 @@ async function setupSupabaseAuthAndSync() {
   if (pwToggleBtn) {
     pwToggleBtn.addEventListener("click", () => {
       const pwInput = document.getElementById("auth-password");
+      const confirmPwInput = document.getElementById("auth-confirm-password");
       if (!pwInput) return;
       const showing = pwInput.type === "text";
       pwInput.type = showing ? "password" : "text";
+      if (confirmPwInput) confirmPwInput.type = showing ? "password" : "text";
       pwToggleBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
       pwToggleBtn.innerHTML = `<i data-lucide="${showing ? "eye" : "eye-off"}"></i>`;
       if (window.lucide) window.lucide.createIcons();
     });
   }
+
+  // Live password match hint while typing in Register mode
+  const pwInputEl = document.getElementById("auth-password");
+  const confirmPwInputEl = document.getElementById("auth-confirm-password");
+  if (pwInputEl) pwInputEl.addEventListener("input", updatePasswordMatchHint);
+  if (confirmPwInputEl) confirmPwInputEl.addEventListener("input", updatePasswordMatchHint);
 
   if (authForm) {
     authForm.addEventListener("submit", async (e) => {
