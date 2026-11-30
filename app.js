@@ -558,9 +558,7 @@ const topicsResultsCount = document.getElementById("topics-results-count");
 const topicDetailSubview = document.getElementById("topic-detail-subview");
 const topicBackBtn = document.getElementById("topic-back-btn");
 const detailTopicIconBox = document.getElementById("detail-topic-icon-box");
-const detailTopicIcon = document.getElementById("detail-topic-icon");
 const detailTopicTitle = document.getElementById("detail-topic-title");
-const detailTopicDesc = document.getElementById("detail-topic-desc");
 const topicActionAddItemBtn = document.getElementById("topic-action-add-item-btn");
 const topicActionAddLabel = document.getElementById("topic-action-add-label");
 const topicEditMetaBtn = document.getElementById("topic-edit-meta-btn");
@@ -580,8 +578,6 @@ const topicWordsGrid = document.getElementById("topic-words-grid");
 const topicSentencesEmpty = document.getElementById("topic-sentences-empty");
 const topicWordsEmpty = document.getElementById("topic-words-empty");
 const topicStatusFilterPills = document.getElementById("topic-status-filter-pills");
-const btnAddSentenceTab = document.getElementById("btn-add-sentence-tab");
-const btnAddWordTab = document.getElementById("btn-add-word-tab");
 const emptyAddSentenceTabBtn = document.getElementById("empty-add-sentence-tab-btn");
 const emptyAddWordTabBtn = document.getElementById("empty-add-word-tab-btn");
 
@@ -625,17 +621,14 @@ const videoResultsCount = document.getElementById("video-results-count");
 
 const navIpaBtn = document.getElementById("nav-ipa-btn");
 const ipaView = document.getElementById("ipa-view-container");
-const panelIpaCategories = document.getElementById("panel-ipa-categories");
 const ipaSearchInput = document.getElementById("ipa-search-input");
 const ipaClearSearchBtn = document.getElementById("ipa-clear-search");
 const ipaGrid = document.getElementById("ipa-grid");
-const ipaSectionHeading = document.getElementById("ipa-section-heading");
 const ipaResultsCount = document.getElementById("ipa-results-count");
 const ipaStatTotal = document.getElementById("ipa-stat-total");
 const ipaStatVowels = document.getElementById("ipa-stat-vowels");
 const ipaStatConsonants = document.getElementById("ipa-stat-consonants");
 const ipaStatDiphthongs = document.getElementById("ipa-stat-diphthongs");
-const ipaStatItems = document.querySelectorAll("#panel-ipa-categories .stat-item");
 
 const activeVideoPlayer = document.getElementById("active-video-player");
 const mainYoutubePlayer = document.getElementById("main-youtube-player");
@@ -1128,22 +1121,11 @@ async function fetchTopics() {
   try {
     if (isStaticMode) {
       const stored = localStorage.getItem("lexikeep_topics");
-      if (stored) {
-        topics = JSON.parse(stored);
-      } else {
-        const res = await fetch("./topics.json");
-        if (res.ok) {
-          topics = await res.json();
-          localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-        }
-      }
+      topics = stored ? JSON.parse(stored) : [];
     } else {
       const res = await fetch("/api/topics");
       if (res.ok) {
         topics = await res.json();
-      } else {
-        const fallbackRes = await fetch("./topics.json");
-        if (fallbackRes.ok) topics = await fallbackRes.json();
       }
     }
   } catch (err) {
@@ -1345,10 +1327,6 @@ function openTopicDetail(topicId) {
   if (topicDetailSubview) topicDetailSubview.style.display = "block";
 
   if (detailTopicTitle) detailTopicTitle.textContent = topic.name;
-  const breadcrumbEl = document.getElementById("breadcrumb-topic-name");
-  if (breadcrumbEl) breadcrumbEl.textContent = topic.name;
-
-  if (detailTopicDesc) detailTopicDesc.textContent = topic.description || "Study topic";
   if (detailTopicIconBox) {
     detailTopicIconBox.style.background = topic.color || "#4f46e5";
     detailTopicIconBox.innerHTML = `<i data-lucide="${topic.icon || "folder"}" id="detail-topic-icon"></i>`;
@@ -1441,32 +1419,24 @@ function renderTopicDetail() {
 }
 
 // --- Note Parsing & Multi-line Rendering Helpers ---
-function parseNoteItems(rawText, isLinking = false) {
+function parseNoteItems(rawText) {
   if (!rawText) return [];
   const normalized = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
   const rawLines = normalized.split("\n");
   const items = [];
+  const splitPattern = /(?<=[^\s])\s+(?=(?:["“'‘][^"”'’\n\r]{1,45}["”'’]\s*:|[•]\s+))/;
 
   for (const line of rawLines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    if (isLinking) {
-      // Split if multiple notes exist on one line, e.g.:
-      // "having a": ... "just a": ...
-      // or • item1 • item2
-      const splitPattern = /(?<=[^\s])\s+(?=(?:["“'‘][^"”'’\n\r]{1,45}["”'’]\s*:|[•]\s+))/;
-      const parts = trimmed.split(splitPattern);
-      for (const p of parts) {
-        const pTrimmed = p.trim().replace(/^;\s*/, "");
-        if (pTrimmed) items.push(pTrimmed);
-      }
-    } else {
-      const parts = trimmed.split(/(?<=[^\s])\s+(?=[•]\s+)/);
-      for (const p of parts) {
-        const pTrimmed = p.trim().replace(/^;\s*/, "");
-        if (pTrimmed) items.push(pTrimmed);
-      }
+    // Split if multiple notes exist on one line, e.g.:
+    // "having a": ... "just a": ...
+    // or • item1 • item2
+    const parts = trimmed.split(splitPattern);
+    for (const p of parts) {
+      const pTrimmed = p.trim().replace(/^;\s*/, "");
+      if (pTrimmed) items.push(pTrimmed);
     }
   }
 
@@ -1475,13 +1445,13 @@ function parseNoteItems(rawText, isLinking = false) {
 
 function normalizeLinkingNoteForTextarea(rawText) {
   if (!rawText) return "";
-  const items = parseNoteItems(rawText, true);
+  const items = parseNoteItems(rawText);
   return items.join("\n");
 }
 
 function formatLinkingNoteHTML(val) {
   if (!val || !val.trim()) return "";
-  const items = parseNoteItems(val, true);
+  const items = parseNoteItems(val);
   if (items.length === 0) return "";
 
   const renderedLines = items
@@ -1584,15 +1554,9 @@ function filterAndRenderTopicSentences() {
       if (activeLearnedFilter === "learned") {
         if (emptyTitle) emptyTitle.textContent = "Chưa có câu nào được đánh dấu đã học";
         if (emptyDesc) emptyDesc.textContent = "Hãy nhấn vào biểu tượng bookmark trên card để lưu các câu bạn đã thuộc vào đây nhé!";
-      } else if (activeLearnedFilter === "unlearned") {
+      } else {
         if (emptyTitle) emptyTitle.textContent = "Tuyệt vời! Bạn đã thuộc tất cả các câu";
         if (emptyDesc) emptyDesc.textContent = "Không còn câu nào chưa học trong chủ đề này. Hãy chuyển sang mục 'Đã học' để xem lại nhé!";
-      } else if (query.length > 0) {
-        if (emptyTitle) emptyTitle.textContent = "Không tìm thấy câu phù hợp";
-        if (emptyDesc) emptyDesc.textContent = "Thử tìm kiếm với từ khóa khác hoặc thêm câu mới.";
-      } else {
-        if (emptyTitle) emptyTitle.textContent = "No Sentences in This Topic Yet";
-        if (emptyDesc) emptyDesc.textContent = "Add common example sentences with usage context and connected speech notes to practice easily!";
       }
     }
   } else {
@@ -1753,15 +1717,9 @@ function filterAndRenderTopicWords() {
       if (activeLearnedFilter === "learned") {
         if (emptyTitle) emptyTitle.textContent = "Chưa có từ nào được đánh dấu đã học";
         if (emptyDesc) emptyDesc.textContent = "Hãy nhấn vào biểu tượng bookmark trên card để lưu các từ bạn đã thuộc vào đây nhé!";
-      } else if (activeLearnedFilter === "unlearned") {
+      } else {
         if (emptyTitle) emptyTitle.textContent = "Tuyệt vời! Bạn đã thuộc tất cả từ vựng";
         if (emptyDesc) emptyDesc.textContent = "Không còn từ nào chưa học trong chủ đề này. Hãy chuyển sang mục 'Đã học' để xem lại nhé!";
-      } else if (query.length > 0) {
-        if (emptyTitle) emptyTitle.textContent = "Không tìm thấy từ phù hợp";
-        if (emptyDesc) emptyDesc.textContent = "Thử tìm kiếm với từ khóa khác hoặc thêm từ mới.";
-      } else {
-        if (emptyTitle) emptyTitle.textContent = "No Vocabulary in This Topic Yet";
-        if (emptyDesc) emptyDesc.textContent = "Add new vocabulary related to this topic to learn systematically!";
       }
     }
   } else {
@@ -2260,14 +2218,8 @@ function setupTopicEventListeners() {
       else openWordModal(null, activeTopicId);
     });
   }
-  if (btnAddSentenceTab) {
-    btnAddSentenceTab.addEventListener("click", () => openSentenceModal(null, activeTopicId));
-  }
   if (emptyAddSentenceTabBtn) {
     emptyAddSentenceTabBtn.addEventListener("click", () => openSentenceModal(null, activeTopicId));
-  }
-  if (btnAddWordTab) {
-    btnAddWordTab.addEventListener("click", () => openWordModal(null, activeTopicId));
   }
   if (emptyAddWordTabBtn) {
     emptyAddWordTabBtn.addEventListener("click", () => openWordModal(null, activeTopicId));
@@ -3023,8 +2975,6 @@ const sentenceForm = document.getElementById("sentence-form");
 const sentIdInput = document.getElementById("sent-id");
 const sentenceInput = document.getElementById("input-sentence");
 const translationInput = document.getElementById("input-translation");
-const sentNoteInput = document.getElementById("input-sent-note");
-const sentUsageInput = document.getElementById("input-sent-usage");
 const sentLinkingInput = document.getElementById("input-sent-linking");
 const sentLearnedInput = document.getElementById("input-sent-learned");
 const sentModalCloseBtn = document.getElementById("sent-modal-close-btn");
@@ -3066,7 +3016,6 @@ function switchAppViewExtended(view) {
 
   // Reset IPA view & button
   if (ipaView) ipaView.style.display = "none";
-  if (panelIpaCategories) panelIpaCategories.style.display = "none";
   if (navIpaBtn) navIpaBtn.classList.remove("active");
 
   // Stop video playback when leaving section
@@ -3139,14 +3088,12 @@ function openSentenceModal(sentObj = null, topicId = null) {
     translationInput.value = sentObj.translation;
     if (sentLearnedInput) sentLearnedInput.checked = Boolean(sentObj.learned);
     const linkingVal = sentObj.linkingNote || sentObj.linking || "";
-    if (sentUsageInput) sentUsageInput.value = "";
     if (sentLinkingInput) sentLinkingInput.value = normalizeLinkingNoteForTextarea(linkingVal);
   } else {
     sentModalTitle.textContent = "Add New Sentence";
     sentenceForm.reset();
     sentIdInput.value = "";
     if (sentLearnedInput) sentLearnedInput.checked = false;
-    if (sentUsageInput) sentUsageInput.value = "";
     if (sentLinkingInput) sentLinkingInput.value = "";
   }
 
@@ -3500,9 +3447,6 @@ function playVideo(youtubeId, title, description) {
   }
 }
 
-// Expose playVideo globally
-window.playVideo = playVideo;
-
 // ==========================================================================
 // 14. IPA SYMBOLS — DATA, STATS & RENDER LOGIC
 // ==========================================================================
@@ -3535,7 +3479,6 @@ function filterAndRenderIpa() {
     filtered = filtered.filter(
       (s) =>
         s.symbol.toLowerCase().includes(query) ||
-        (s.name && s.name.toLowerCase().includes(query)) ||
         (s.example && s.example.toLowerCase().includes(query)) ||
         (s.note && s.note.toLowerCase().includes(query)),
     );

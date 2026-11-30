@@ -432,10 +432,6 @@ async function setupSupabaseAuthAndSync() {
             await pullTopicsFromCloud(false);
             if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
           } else {
-            showAuthAlert(
-              "Account created! Please check your email inbox to confirm your account, then sign in.",
-              "success"
-            );
             setAuthMode("signin");
             showAuthAlert(
               "Account created! Please check your email to confirm, then sign in below.",
@@ -511,5 +507,4 @@ window.isCloudLoggedIn = isCloudLoggedIn;
 window.pushSingleTopicToCloud = pushSingleTopicToCloud;
 window.pushAllTopicsToCloud = pushAllTopicsToCloud;
 window.deleteTopicFromCloud = deleteTopicFromCloud;
-window.pullTopicsFromCloud = pullTopicsFromCloud;
 window.updateCloudAccountStatsUI = updateCloudAccountStatsUI;

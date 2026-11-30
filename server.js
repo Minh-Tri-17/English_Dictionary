@@ -108,9 +108,6 @@ function getRequestBody(req) {
     });
     req.on('end', () => {
       try {
-        console.log('--- RECEIVED BODY ---');
-        console.log(JSON.stringify(body));
-        console.log('---------------------');
         resolve(JSON.parse(body || '{}'));
       } catch (e) {
         console.error('JSON parse error:', e);
@@ -169,25 +166,6 @@ const server = http.createServer(async (req, res) => {
       const db = readTopicsDB();
       res.statusCode = 200;
       return res.end(JSON.stringify(db));
-    }
-
-    // PUT /api/topics (bulk replace/restore topics)
-    if (method === 'PUT' && parts.length === 2) {
-      try {
-        const body = await getRequestBody(req);
-        if (Array.isArray(body)) {
-          if (writeTopicsDB(body)) {
-            res.statusCode = 200;
-            return res.end(JSON.stringify({ success: true, count: body.length }));
-          } else {
-            res.statusCode = 500;
-            return res.end(JSON.stringify({ error: 'Could not write topics database' }));
-          }
-        }
-      } catch (err) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-      }
     }
 
     // POST /api/topics
@@ -279,93 +257,6 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // POST /api/topics/:id/sentences
-    if (method === 'POST' && parts.length === 4 && parts[3] === 'sentences') {
-      const topicId = parts[2];
-      try {
-        const body = await getRequestBody(req);
-        if (!body.sentence || !body.translation) {
-          res.statusCode = 400;
-          return res.end(JSON.stringify({ error: 'Sentence and translation are required' }));
-        }
-
-        const db = readTopicsDB();
-        const topic = db.find(t => t.id === topicId);
-        if (!topic) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Topic not found' }));
-        }
-
-        if (!Array.isArray(topic.sentences)) topic.sentences = [];
-
-        const newSentence = {
-          id: body.id || ('s_' + Date.now()),
-          sentence: body.sentence.trim(),
-          pronunciation: (body.pronunciation || '').trim(),
-          translation: body.translation.trim(),
-          learned: Boolean(body.learned),
-          usageNote: (body.usageNote || body.note || '').trim(),
-          linkingNote: (body.linkingNote || body.linking || '').trim(),
-          createdAt: new Date().toISOString()
-        };
-
-        topic.sentences.unshift(newSentence);
-        if (writeTopicsDB(db)) {
-          res.statusCode = 201;
-          return res.end(JSON.stringify(newSentence));
-        } else {
-          res.statusCode = 500;
-          return res.end(JSON.stringify({ error: 'Could not save sentence to topic' }));
-        }
-      } catch (err) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-      }
-    }
-
-    // PUT /api/topics/:id/sentences/:sentId
-    if (method === 'PUT' && parts.length === 5 && parts[3] === 'sentences') {
-      const topicId = parts[2];
-      const sentId = parts[4];
-      try {
-        const body = await getRequestBody(req);
-        const db = readTopicsDB();
-        const topic = db.find(t => t.id === topicId);
-        if (!topic || !Array.isArray(topic.sentences)) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Topic not found' }));
-        }
-
-        const idx = topic.sentences.findIndex(s => s.id === sentId);
-        if (idx === -1) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Sentence not found in topic' }));
-        }
-
-        topic.sentences[idx] = {
-          ...topic.sentences[idx],
-          sentence: body.sentence !== undefined ? body.sentence.trim() : topic.sentences[idx].sentence,
-          pronunciation: body.pronunciation !== undefined ? body.pronunciation.trim() : topic.sentences[idx].pronunciation,
-          translation: body.translation !== undefined ? body.translation.trim() : topic.sentences[idx].translation,
-          learned: body.learned !== undefined ? Boolean(body.learned) : (topic.sentences[idx].learned || false),
-          usageNote: body.usageNote !== undefined ? body.usageNote.trim() : topic.sentences[idx].usageNote,
-          linkingNote: body.linkingNote !== undefined ? body.linkingNote.trim() : topic.sentences[idx].linkingNote,
-          updatedAt: new Date().toISOString()
-        };
-
-        if (writeTopicsDB(db)) {
-          res.statusCode = 200;
-          return res.end(JSON.stringify(topic.sentences[idx]));
-        } else {
-          res.statusCode = 500;
-          return res.end(JSON.stringify({ error: 'Could not update sentence in topic' }));
-        }
-      } catch (err) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-      }
-    }
-
     // DELETE /api/topics/:id/sentences/:sentId
     if (method === 'DELETE' && parts.length === 5 && parts[3] === 'sentences') {
       const topicId = parts[2];
@@ -390,93 +281,6 @@ const server = http.createServer(async (req, res) => {
       } else {
         res.statusCode = 500;
         return res.end(JSON.stringify({ error: 'Could not delete sentence' }));
-      }
-    }
-
-    // POST /api/topics/:id/words
-    if (method === 'POST' && parts.length === 4 && parts[3] === 'words') {
-      const topicId = parts[2];
-      try {
-        const body = await getRequestBody(req);
-        if (!body.word || !body.definition) {
-          res.statusCode = 400;
-          return res.end(JSON.stringify({ error: 'Word and definition are required' }));
-        }
-
-        const db = readTopicsDB();
-        const topic = db.find(t => t.id === topicId);
-        if (!topic) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Topic not found' }));
-        }
-
-        if (!Array.isArray(topic.words)) topic.words = [];
-
-        const newWord = {
-          id: body.id || ('w_' + Date.now()),
-          word: body.word.trim(),
-          pronunciation: (body.pronunciation || '').trim(),
-          definition: body.definition.trim(),
-          type: (body.type || 'noun').toLowerCase(),
-          learned: Boolean(body.learned),
-          note: (body.note || '').trim(),
-          createdAt: new Date().toISOString()
-        };
-
-        topic.words.unshift(newWord);
-        if (writeTopicsDB(db)) {
-          res.statusCode = 201;
-          return res.end(JSON.stringify(newWord));
-        } else {
-          res.statusCode = 500;
-          return res.end(JSON.stringify({ error: 'Could not save word to topic' }));
-        }
-      } catch (err) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-      }
-    }
-
-    // PUT /api/topics/:id/words/:wordId
-    if (method === 'PUT' && parts.length === 5 && parts[3] === 'words') {
-      const topicId = parts[2];
-      const wordId = parts[4];
-      try {
-        const body = await getRequestBody(req);
-        const db = readTopicsDB();
-        const topic = db.find(t => t.id === topicId);
-        if (!topic || !Array.isArray(topic.words)) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Topic not found' }));
-        }
-
-        const idx = topic.words.findIndex(w => w.id === wordId);
-        if (idx === -1) {
-          res.statusCode = 404;
-          return res.end(JSON.stringify({ error: 'Word not found in topic' }));
-        }
-
-        topic.words[idx] = {
-          ...topic.words[idx],
-          word: body.word !== undefined ? body.word.trim() : topic.words[idx].word,
-          pronunciation: body.pronunciation !== undefined ? body.pronunciation.trim() : topic.words[idx].pronunciation,
-          definition: body.definition !== undefined ? body.definition.trim() : topic.words[idx].definition,
-          type: body.type !== undefined ? (body.type || 'noun').toLowerCase() : topic.words[idx].type,
-          learned: body.learned !== undefined ? Boolean(body.learned) : (topic.words[idx].learned || false),
-          note: body.note !== undefined ? body.note.trim() : topic.words[idx].note,
-          updatedAt: new Date().toISOString()
-        };
-
-        if (writeTopicsDB(db)) {
-          res.statusCode = 200;
-          return res.end(JSON.stringify(topic.words[idx]));
-        } else {
-          res.statusCode = 500;
-          return res.end(JSON.stringify({ error: 'Could not update word in topic' }));
-        }
-      } catch (err) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
       }
     }
 
@@ -518,10 +322,8 @@ const server = http.createServer(async (req, res) => {
     'app.js',
     'supabase-sync.js',
     'favicon.svg',
-    'topics.json',
     'videos.json',
-    'IPA.jpg',
-    'ipa.jpg'
+    'IPA.jpg'
   ];
 
   const relativePath = urlPath === '/' ? 'index.html' : urlPath.substring(1);
