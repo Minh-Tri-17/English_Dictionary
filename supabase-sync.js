@@ -1,5 +1,5 @@
 // ============================================================================
-// LEXIKEEP — SUPABASE AUTH & CLOUD SYNC MODULE
+// OMNILEX — SUPABASE AUTH & CLOUD SYNC MODULE
 // ============================================================================
 const SUPABASE_URL = "https://anngrfoywhvcqvimxrdo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_K4h7N3IfZ4uQbhdmdjPKYQ_JQbXefl4";
@@ -329,7 +329,7 @@ function setAuthMode(mode, animate = true) {
     if (switchBtn) switchBtn.textContent = "Sign in";
   } else {
     if (titleEl) titleEl.textContent = "Welcome back";
-    if (subEl) subEl.textContent = "Sign in to open your LexiKeep workspace.";
+    if (subEl) subEl.textContent = "Sign in to open your OmniLex workspace.";
     if (confirmCollapse) confirmCollapse.setAttribute("aria-hidden", "true");
     if (confirmInput) {
       confirmInput.required = false;

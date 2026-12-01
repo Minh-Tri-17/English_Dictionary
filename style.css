@@ -4281,7 +4281,7 @@ form {
 }
 
 /* ==========================================================================
-   LEXIKEEP UI REDESIGN v2 — Modern Editorial & Swiss Minimalism
+   OMNILEX UI REDESIGN v2 — Modern Editorial & Swiss Minimalism
    Crafted with ui-ux-pro-max & ui-styling principles
    ========================================================================== */
 
@@ -6908,10 +6908,10 @@ body {
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
-  animation: lexikeep-spin 0.65s linear infinite;
+  animation: omnilex-spin 0.65s linear infinite;
 }
 
-@keyframes lexikeep-spin {
+@keyframes omnilex-spin {
   to {
     transform: rotate(360deg);
   }

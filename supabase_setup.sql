@@ -1,5 +1,5 @@
 -- ============================================================================
--- LexiKeep — Supabase Database Schema & Row Level Security (RLS)
+-- OmniLex — Supabase Database Schema & Row Level Security (RLS)
 -- Hướng dẫn: Copy toàn bộ nội dung file này -> Dán vào Supabase SQL Editor -> Run
 -- ============================================================================
 

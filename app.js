@@ -888,7 +888,7 @@ function setupEventListeners() {
       const btn = e.target.closest(".voice-accent-btn");
       if (!btn) return;
       ttsAccent = btn.getAttribute("data-accent") === "uk" ? "uk" : "us";
-      localStorage.setItem("lexikeep_tts_accent", ttsAccent);
+      localStorage.setItem("omnilex_tts_accent", ttsAccent);
       syncAccentBtns();
     });
   }
@@ -900,7 +900,7 @@ function setupEventListeners() {
 // Tier 2: Local /api/tts Microsoft Neural Voice (AriaNeural / SoniaNeural)
 // Tier 3: Smart Browser SpeechSynthesis (auto-selects Natural/Online voices)
 // ==========================================================================
-let ttsAccent = localStorage.getItem("lexikeep_tts_accent") === "uk" ? "uk" : "us";
+let ttsAccent = localStorage.getItem("omnilex_tts_accent") === "uk" ? "uk" : "us";
 let currentAudioPlayer = null;
 let currentSpeakingBtn = null;
 let ttsRequestCounter = 0;
@@ -1120,7 +1120,7 @@ async function speakEnglish(text, btnEl = null) {
 async function fetchTopics() {
   try {
     if (isStaticMode) {
-      const stored = localStorage.getItem("lexikeep_topics");
+      const stored = localStorage.getItem("omnilex_topics");
       topics = stored ? JSON.parse(stored) : [];
     } else {
       const res = await fetch("/api/topics");
@@ -1943,7 +1943,7 @@ async function handleTopicFormSubmit(e) {
         };
         topics.unshift(newTopic);
       }
-      if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
       const savedTopic = isEdit ? topics.find((t) => t.id === id) : topics[0];
       if (savedTopic && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(savedTopic);
       closeTopicModal();
@@ -2010,7 +2010,7 @@ async function confirmDeleteTopic() {
   try {
     if (useCloudOnly || isStaticMode) {
       topics = topics.filter((t) => t.id !== id);
-      if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+      if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
       if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
       closeTopicDeleteDialog();
       if (activeTopicId === id) closeTopicDetail();
@@ -2045,7 +2045,7 @@ async function deleteSentenceFromTopic(topicId, sentenceId) {
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (useCloudOnly || isStaticMode) {
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
     if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
@@ -2077,7 +2077,7 @@ async function deleteWordFromTopic(topicId, wordId) {
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (useCloudOnly || isStaticMode) {
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
     if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
@@ -2111,7 +2111,7 @@ async function toggleSentenceLearned(topicId, sentenceId) {
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (useCloudOnly || isStaticMode) {
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
     if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
@@ -2155,7 +2155,7 @@ async function toggleWordLearned(topicId, wordId) {
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
 
   if (useCloudOnly || isStaticMode) {
-    if (!useCloudOnly) localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
+    if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
     if (window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(topic);
     syncGlobalWordsAndSentences();
     updateTopicStats();
@@ -2613,8 +2613,8 @@ async function handleWordFormSubmit(e) {
     }
 
     if (!useCloudWord) {
-      localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-      localStorage.setItem("lexikeep_words", JSON.stringify(words));
+      localStorage.setItem("omnilex_topics", JSON.stringify(topics));
+      localStorage.setItem("omnilex_words", JSON.stringify(words));
     }
     if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
@@ -3225,8 +3225,8 @@ async function handleSentenceFormSubmit(e) {
     }
 
     if (!useCloudSent) {
-      localStorage.setItem("lexikeep_topics", JSON.stringify(topics));
-      localStorage.setItem("lexikeep_sentences", JSON.stringify(sentences));
+      localStorage.setItem("omnilex_topics", JSON.stringify(topics));
+      localStorage.setItem("omnilex_sentences", JSON.stringify(sentences));
     }
     if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
