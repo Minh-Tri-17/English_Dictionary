@@ -174,6 +174,10 @@
               <i data-lucide="audio-lines"></i>
               <span>IPA Symbols</span>
             </button>
+            <button id="nav-game-btn" class="nav-main-item">
+              <i data-lucide="gamepad-2"></i>
+              <span>Sentence Game</span>
+            </button>
           </nav>
         </div>
 
@@ -884,6 +888,480 @@
           <div class="ipa-display-wrapper" id="ipa-chart-pane" style="display: none">
             <div class="ipa-img-viewport">
               <img src="IPA.jpg" alt="International Phonetic Alphabet (IPA) Chart" class="ipa-full-image" id="ipa-chart-image" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW: SENTENCE SURVIVAL GAME ==================== -->
+        <div id="game-view-container" class="app-view" style="display: none">
+          <!-- SUB-SCREEN 1: GAME LOBBY -->
+          <div id="game-lobby-screen" class="game-screen">
+            <div class="sticky-view-header">
+              <div class="page-intro">
+                <div class="page-intro-text">
+                  <h2 class="page-title">Sentence Survival Game</h2>
+                  <p class="page-subtitle">Translate Vietnamese sentences into English before monsters reach your gate — a wrong answer or timeout costs 1 heart!</p>
+                </div>
+                <div class="game-header-meta">
+                  <div class="game-highscore-pill" title="Best Score">
+                    <i data-lucide="trophy"></i>
+                    <span>Best: <strong id="game-lobby-highscore">0</strong></span>
+                  </div>
+                  <button type="button" id="game-lobby-sfx-toggle" class="btn btn-secondary game-sfx-btn" title="Toggle Sound Effects">
+                    <i data-lucide="volume-2"></i>
+                    <span>Sound</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="game-lobby-grid">
+              <!-- Left: Topic Bank Selector -->
+              <section class="game-lobby-card game-topics-panel">
+                <div class="game-panel-header">
+                  <div>
+                    <h3 class="game-panel-title">
+                      <i data-lucide="layers"></i>
+                      <span>Topic Sentence Bank</span>
+                    </h3>
+                    <p class="game-panel-desc">Choose one or more topics from your Topic Hub to practice.</p>
+                  </div>
+                  <div class="game-select-actions">
+                    <button type="button" id="game-select-all-topics" class="game-text-btn">Select all</button>
+                    <span class="game-action-sep">·</span>
+                    <button type="button" id="game-clear-topics" class="game-text-btn">Clear</button>
+                  </div>
+                </div>
+
+                <!-- Sentence status filter -->
+                <div class="game-status-filter" id="game-status-filter" role="group" aria-label="Filter sentences by status">
+                  <button type="button" class="filter-pill active" data-game-filter="all">All Sentences</button>
+                  <button type="button" class="filter-pill" data-game-filter="unlearned">Unlearned</button>
+                  <button type="button" class="filter-pill" data-game-filter="learned">Mastered</button>
+                </div>
+
+                <!-- Demo Banner (shown only when using built-in sample bank) -->
+                <div class="game-demo-banner" id="game-demo-banner" style="display: none">
+                  <div class="game-demo-banner-info">
+                    <i data-lucide="sparkles"></i>
+                    <span>Using <strong>Sample Sentence Pack</strong> (your Topic Hub has no sentences yet).</span>
+                  </div>
+                  <button type="button" id="game-exit-demo-btn" class="game-text-btn">Exit Demo</button>
+                </div>
+
+                <!-- Topic Cards Grid -->
+                <div class="game-topic-grid" id="game-topic-grid">
+                  <!-- Populated dynamically by JS -->
+                </div>
+
+                <!-- Empty state when user has no sentences -->
+                <div class="game-empty-state" id="game-empty-topics" style="display: none">
+                  <div class="game-empty-icon">
+                    <i data-lucide="book-open"></i>
+                  </div>
+                  <h4>No sentences in your Topic Hub yet</h4>
+                  <p>Add sentences to your topics in Topic Hub, or jump right in with our built-in sample pack.</p>
+                  <div class="game-empty-actions">
+                    <button type="button" id="game-goto-topics-btn" class="btn btn-secondary">
+                      <i data-lucide="layers"></i>
+                      <span>Go to Topic Hub</span>
+                    </button>
+                    <button type="button" id="game-use-demo-btn" class="btn btn-primary">
+                      <i data-lucide="sparkles"></i>
+                      <span>Play Demo Pack</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right: Settings & Launch Panel -->
+              <aside class="game-lobby-card game-settings-panel">
+                <h3 class="game-panel-title">
+                  <i data-lucide="sliders-horizontal"></i>
+                  <span>Match Settings</span>
+                </h3>
+
+                <!-- Game Mode (2-Way Direction) -->
+                <div class="game-setting-group">
+                  <label class="game-setting-label">Game Mode</label>
+                  <div class="game-option-pills game-mode-pills" id="game-mode-pills">
+                    <button type="button" class="game-option-pill active" data-mode="mixed">
+                      <span class="pill-main">Mixed</span>
+                      <span class="pill-sub">VI ↔ EN</span>
+                    </button>
+                    <button type="button" class="game-option-pill" data-mode="vi-en">
+                      <span class="pill-main">VI → EN</span>
+                      <span class="pill-sub">Type EN</span>
+                    </button>
+                    <button type="button" class="game-option-pill" data-mode="en-vi">
+                      <span class="pill-main">EN → VI</span>
+                      <span class="pill-sub">3 Choices</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Difficulty / Time per sentence -->
+                <div class="game-setting-group">
+                  <label class="game-setting-label">Time per Wave</label>
+                  <div class="game-option-pills" id="game-difficulty-pills">
+                    <button type="button" class="game-option-pill" data-seconds="35">
+                      <span class="pill-main">Easy</span>
+                      <span class="pill-sub">35 sec</span>
+                    </button>
+                    <button type="button" class="game-option-pill active" data-seconds="25">
+                      <span class="pill-main">Normal</span>
+                      <span class="pill-sub">25 sec</span>
+                    </button>
+                    <button type="button" class="game-option-pill" data-seconds="15">
+                      <span class="pill-main">Hard</span>
+                      <span class="pill-sub">15 sec</span>
+                    </button>
+                    <button type="button" class="game-option-pill" data-seconds="10">
+                      <span class="pill-main">Blitz</span>
+                      <span class="pill-sub">10 sec</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Question count -->
+                <div class="game-setting-group">
+                  <label class="game-setting-label">Sentences per Run</label>
+                  <div class="game-option-pills game-count-pills" id="game-count-pills">
+                    <button type="button" class="game-option-pill" data-count="5">5</button>
+                    <button type="button" class="game-option-pill" data-count="10">10</button>
+                    <button type="button" class="game-option-pill" data-count="15">15</button>
+                    <button type="button" class="game-option-pill active" data-count="all">All</button>
+                  </div>
+                </div>
+
+                <!-- Smart options -->
+                <div class="game-setting-group game-toggles-group">
+                  <label class="game-toggle-row">
+                    <input type="checkbox" id="game-ignore-punct" checked />
+                    <span>Ignore punctuation (. , ? !) when grading</span>
+                  </label>
+                  <label class="game-toggle-row">
+                    <input type="checkbox" id="game-auto-tts" checked />
+                    <span>Auto-pronounce English answer after each wave</span>
+                  </label>
+                </div>
+
+                <!-- Selection Summary -->
+                <div class="game-selection-summary" id="game-selection-summary">
+                  <div class="summary-stat">
+                    <span class="summary-val" id="game-selected-topics-count">0</span>
+                    <span class="summary-lbl">Topics</span>
+                  </div>
+                  <div class="summary-divider"></div>
+                  <div class="summary-stat">
+                    <span class="summary-val" id="game-available-sentences-count">0</span>
+                    <span class="summary-lbl" id="game-available-sentences-label">Waves (2×)</span>
+                  </div>
+                  <div class="summary-divider"></div>
+                  <div class="summary-stat">
+                    <span class="summary-val text-danger">3 ❤️</span>
+                    <span class="summary-lbl">Health</span>
+                  </div>
+                </div>
+
+                <!-- Launch Button -->
+                <button type="button" id="game-start-btn" class="btn btn-primary game-start-btn" disabled>
+                  <i data-lucide="crosshair"></i>
+                  <span>Start Battle</span>
+                </button>
+
+                <!-- Quick Rules Box -->
+                <div class="game-rules-box">
+                  <div class="game-rule-item">
+                    <i data-lucide="heart" class="rule-icon-red"></i>
+                    <span>You have <strong>3 hearts</strong>. A wrong answer or timeout gets you hit for <strong>-1 heart</strong>.</span>
+                  </div>
+                  <div class="game-rule-item">
+                    <i data-lucide="flame" class="rule-icon-amber"></i>
+                    <span>Build a <strong>Combo Streak</strong> to unlock <strong>Shield 🛡️</strong> (3x) and <strong>Freeze ❄️</strong> (4x).</span>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- SUB-SCREEN 2: ACTIVE GAMEPLAY -->
+          <div id="game-play-screen" class="game-screen game-play-screen" style="display: none">
+            <!-- Full-viewport Red Damage Vignette Overlay -->
+            <div class="game-screen-vignette" id="game-screen-vignette" aria-hidden="true"></div>
+
+            <!-- Compact Top HUD -->
+            <div class="game-hud">
+              <div class="game-hud-left">
+                <button type="button" id="game-quit-btn" class="btn btn-secondary game-hud-back" title="Back to Lobby">
+                  <i data-lucide="arrow-left"></i>
+                  <span>Exit</span>
+                </button>
+                <div class="game-progress-pill" id="game-progress-pill">Wave 1 / 10</div>
+                <div class="game-topic-badge" id="game-current-topic-badge">
+                  <span class="topic-dot" id="game-current-topic-dot"></span>
+                  <span id="game-current-topic-name">Topic</span>
+                </div>
+              </div>
+
+              <!-- Center: Compact 3-Heart Health Bar -->
+              <div class="game-health-widget" id="game-health-widget" aria-label="3-Heart Health Bar">
+                <div class="game-hearts-row" id="game-hearts-row">
+                  <span class="game-heart alive" data-heart="1" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  </span>
+                  <span class="game-heart alive" data-heart="2" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  </span>
+                  <span class="game-heart alive" data-heart="3" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  </span>
+                </div>
+                <div class="game-hp-meta">
+                  <div class="game-hp-bar-track">
+                    <div class="game-hp-bar-fill" id="game-hp-bar-fill" style="width: 100%"></div>
+                  </div>
+                  <span class="game-hp-label" id="game-hp-label">3 / 3 HP</span>
+                </div>
+              </div>
+
+              <div class="game-hud-right">
+                <div class="game-stat-chip game-shield-chip" id="game-shield-chip" title="Energy Shield (earned at 3x Combo — blocks 1 hit)">
+                  <i data-lucide="shield"></i>
+                  <span id="game-shield-val">0</span>
+                </div>
+                <div class="game-stat-chip game-streak-chip" id="game-streak-chip" title="Combo Streak">
+                  <i data-lucide="flame"></i>
+                  <span id="game-streak-val">0</span>
+                </div>
+                <div class="game-stat-chip game-score-chip" title="Current Score">
+                  <i data-lucide="star"></i>
+                  <span id="game-score-val">0</span>
+                </div>
+                <button type="button" id="game-play-sfx-toggle" class="game-icon-btn" title="Toggle Sound Effects" aria-label="Toggle sound">
+                  <i data-lucide="volume-2"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Unified Full-Stage 60fps Canvas Battlefield -->
+            <div class="game-unified-stage" id="game-arena">
+              <!-- Integrated Top Timer Strip -->
+              <div class="stage-timer-strip" id="game-timer-wrapper">
+                <div class="game-timer-fill" id="game-timer-fill" style="width: 100%"></div>
+              </div>
+
+              <!-- 60fps Monster Wave Canvas -->
+              <canvas id="game-canvas" class="game-canvas" width="960" height="440" aria-label="Monster Wave Survival Arena"></canvas>
+              <div class="game-hit-flash" id="game-hit-flash" aria-hidden="true"></div>
+              <div class="game-arena-banner" id="game-arena-banner" aria-hidden="true"></div>
+
+              <!-- Top Overlay Badges (Monster, Timer Readout, Weapon) -->
+              <div class="canvas-overlay-top">
+                <span class="canvas-monster-badge" id="canvas-monster-badge">
+                  <i data-lucide="skull"></i>
+                  <span id="canvas-monster-name">Neon Slime</span>
+                </span>
+                <div class="stage-timer-pill" id="game-timer-readout">
+                  <i data-lucide="clock"></i>
+                  <span id="game-timer-text">25.0s</span>
+                </div>
+                <span class="canvas-weapon-badge" id="canvas-weapon-badge">
+                  <i data-lucide="zap"></i>
+                  <span id="canvas-weapon-name">Energy Bolt</span>
+                </span>
+              </div>
+
+              <!-- Fixed Sky Cloud Target Card (connected to moving Monster via glowing Canvas tether) -->
+              <div class="monster-target-card monster-cloud-card" id="monster-target-card">
+                <div class="target-card-header">
+                  <span class="target-card-eyebrow" id="target-card-eyebrow">TARGET · VI → EN</span>
+                  <div class="target-card-tools">
+                    <button type="button" id="target-cloud-listen-btn" class="cloud-listen-btn" style="display: none" title="Listen to English sentence">
+                      <i data-lucide="volume-2"></i>
+                      <span>Listen</span>
+                    </button>
+                    <div class="game-charge-meter" id="game-charge-meter" title="Weapon charge progress per matched word">
+                      <i data-lucide="zap"></i>
+                      <span class="charge-label" id="game-charge-label">0%</span>
+                      <div class="charge-bar-track">
+                        <div class="charge-bar-fill" id="game-charge-fill" style="width: 0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="game-vi-sentence" id="game-vi-sentence">...</div>
+                <!-- Live color-coded typed words inside the cloud -->
+                <div class="monster-live-typed" id="monster-live-typed" aria-live="polite"></div>
+                <!-- Progressive Hint inside cloud -->
+                <div class="game-hint-box" id="game-hint-box" style="display: none">
+                  <i data-lucide="lightbulb"></i>
+                  <code id="game-hint-text"></code>
+                </div>
+              </div>
+
+              <!-- Quick Auto-Advance Correct Banner (floating inside stage) -->
+              <div class="game-quick-correct-bar" id="game-quick-correct-bar" style="display: none">
+                <i data-lucide="check-circle"></i>
+                <span id="game-quick-correct-text">Correct!</span>
+                <span class="quick-correct-en" id="game-quick-correct-en"></span>
+              </div>
+
+              <!-- Bottom Glass Command HUD (Docked seamlessly at bottom of battlefield) -->
+              <div class="stage-glass-hud" id="game-prompt-card">
+                <form id="game-answer-form" class="glass-answer-form" autocomplete="off">
+                  <div class="glass-input-row">
+                    <div class="glass-input-wrap">
+                      <i data-lucide="terminal" class="glass-input-icon"></i>
+                      <input
+                        type="text"
+                        id="game-en-input"
+                        class="glass-en-input"
+                        aria-label="Type the matching English sentence"
+                        placeholder="Type the English sentence to fire... (Press Enter)"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                      />
+                    </div>
+                    <button type="submit" id="game-submit-btn" class="btn btn-primary glass-fire-btn">
+                      <i data-lucide="crosshair"></i>
+                      <span>Fire!</span>
+                    </button>
+                  </div>
+                  <div class="glass-actions-row">
+                    <button type="button" id="game-freeze-btn" class="glass-skill-btn glass-freeze-btn" title="Freeze monster & timer for 6 seconds">
+                      <i data-lucide="snowflake"></i>
+                      <span>Freeze (<strong id="game-freeze-count">1</strong>)</span>
+                    </button>
+                    <button type="button" id="game-hint-btn" class="glass-skill-btn" title="Reveal word hint">
+                      <i data-lucide="lightbulb"></i>
+                      <span>Hint</span>
+                    </button>
+                    <button type="button" id="game-skip-btn" class="glass-skill-btn glass-skip-btn" title="Skipping triggers a monster attack (-1 heart)">
+                      <i data-lucide="skip-forward"></i>
+                      <span>Skip (-1 ❤️)</span>
+                    </button>
+                  </div>
+                </form>
+
+                <!-- 3-Choice Vietnamese Selection Panel (Used for EN -> VI waves) -->
+                <div class="glass-choice-panel" id="game-choice-panel" style="display: none">
+                  <div class="glass-choice-grid" id="game-choice-grid" role="group" aria-label="Choose the matching Vietnamese sentence">
+                    <!-- Populated dynamically with 3 choice buttons -->
+                  </div>
+                  <div class="glass-actions-row glass-choice-footer">
+                    <button type="button" id="game-choice-freeze-btn" class="glass-skill-btn glass-freeze-btn" title="Freeze monster & timer for 6 seconds">
+                      <i data-lucide="snowflake"></i>
+                      <span>Freeze (<strong id="game-choice-freeze-count">1</strong>)</span>
+                    </button>
+                    <button type="button" id="game-choice-skip-btn" class="glass-skill-btn glass-skip-btn" title="Skipping triggers a monster attack (-1 heart)">
+                      <i data-lucide="skip-forward"></i>
+                      <span>Skip (-1 ❤️)</span>
+                    </button>
+                    <span class="glass-hotkey-hint">Tip: Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to fire!</span>
+                  </div>
+                </div>
+
+                <!-- Compact Glass Feedback Overlay (replaces form inside stage on wrong/timeout) -->
+                <div class="game-feedback-panel glass-feedback-panel" id="game-feedback-panel" style="display: none">
+                  <div class="game-feedback-banner" id="game-feedback-banner">
+                    <span class="game-feedback-icon-wrap" id="game-feedback-icon-wrap">
+                      <i data-lucide="check-circle"></i>
+                    </span>
+                    <span id="game-feedback-title">Missed!</span>
+                    <span class="game-feedback-delta" id="game-feedback-delta">-1 ❤️</span>
+                  </div>
+
+                  <div class="game-feedback-grid">
+                    <div class="game-diff-section" id="game-diff-section" style="display: none">
+                      <div class="game-diff-label">Your answer comparison:</div>
+                      <div class="game-diff-output" id="game-diff-output"></div>
+                    </div>
+
+                    <div class="game-correct-box">
+                      <div class="game-correct-content">
+                        <span class="game-correct-label">Correct Answer:</span>
+                        <p class="game-correct-text" id="game-correct-text"></p>
+                        <p class="game-correct-linking" id="game-correct-linking" style="display: none"></p>
+                      </div>
+                      <button type="button" id="game-listen-btn" class="glass-skill-btn" title="Listen to pronunciation">
+                        <i data-lucide="volume-2"></i>
+                        <span>Listen</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="game-feedback-footer">
+                    <button type="button" id="game-next-btn" class="btn btn-primary game-next-btn">
+                      <span id="game-next-btn-label">Next Wave (Enter)</span>
+                      <i data-lucide="arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-SCREEN 3: RESULT SUMMARY -->
+          <div id="game-result-screen" class="game-screen" style="display: none">
+            <div class="game-result-hero" id="game-result-hero">
+              <div class="game-result-icon" id="game-result-icon">
+                <i data-lucide="trophy"></i>
+              </div>
+              <div class="game-result-copy">
+                <div class="game-new-record-badge" id="game-new-record-badge" style="display: none">
+                  <i data-lucide="sparkles"></i>
+                  <span>New High Score!</span>
+                </div>
+                <h2 id="game-result-title">Victory!</h2>
+                <p id="game-result-subtitle">You successfully defended the fortress.</p>
+              </div>
+            </div>
+
+            <div class="game-result-stats">
+              <div class="game-result-stat-card">
+                <span class="r-stat-label">Total Score</span>
+                <span class="r-stat-val" id="res-score">0</span>
+              </div>
+              <div class="game-result-stat-card">
+                <span class="r-stat-label">Accuracy</span>
+                <span class="r-stat-val" id="res-accuracy">0%</span>
+              </div>
+              <div class="game-result-stat-card">
+                <span class="r-stat-label">Hearts Left</span>
+                <span class="r-stat-val text-danger" id="res-hearts">3 / 3</span>
+              </div>
+              <div class="game-result-stat-card">
+                <span class="r-stat-label">Best Streak</span>
+                <span class="r-stat-val" id="res-streak">0</span>
+              </div>
+            </div>
+
+            <div class="game-result-actions">
+              <button type="button" id="game-replay-btn" class="btn btn-primary">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Play Again</span>
+              </button>
+              <button type="button" id="game-retry-missed-btn" class="btn btn-secondary" style="display: none">
+                <i data-lucide="target"></i>
+                <span id="game-retry-missed-label">Retry Missed</span>
+              </button>
+              <button type="button" id="game-back-lobby-btn" class="btn btn-secondary">
+                <i data-lucide="layers"></i>
+                <span>Change Topics</span>
+              </button>
+            </div>
+
+            <div class="game-review-card">
+              <h3 class="game-panel-title">
+                <i data-lucide="list-checks"></i>
+                <span>Wave Review</span>
+              </h3>
+              <div class="game-review-list" id="game-review-list">
+                <!-- Populated dynamically -->
+              </div>
             </div>
           </div>
         </div>

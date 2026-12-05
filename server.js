@@ -326,7 +326,8 @@ const server = http.createServer(async (req, res) => {
     'IPA.jpg'
   ];
 
-  const relativePath = urlPath === '/' ? 'index.html' : urlPath.substring(1);
+  const cleanStaticUrl = urlPath.split('?')[0];
+  const relativePath = cleanStaticUrl === '/' ? 'index.html' : cleanStaticUrl.substring(1);
   if (!ALLOWED_STATIC_FILES.includes(relativePath)) {
     res.statusCode = 403;
     res.setHeader('Content-Type', 'text/plain');
