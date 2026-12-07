@@ -1562,11 +1562,11 @@ function filterAndRenderTopicSentences() {
       const emptyTitle = topicSentencesEmpty.querySelector("h3");
       const emptyDesc = topicSentencesEmpty.querySelector("p");
       if (activeLearnedFilter === "learned") {
-        if (emptyTitle) emptyTitle.textContent = "Chưa có câu nào được đánh dấu đã học";
-        if (emptyDesc) emptyDesc.textContent = "Hãy nhấn vào biểu tượng bookmark trên card để lưu các câu bạn đã thuộc vào đây nhé!";
+        if (emptyTitle) emptyTitle.textContent = "No mastered sentences yet";
+        if (emptyDesc) emptyDesc.textContent = "Click the bookmark icon on a card to save sentences you've mastered here.";
       } else {
-        if (emptyTitle) emptyTitle.textContent = "Tuyệt vời! Bạn đã thuộc tất cả các câu";
-        if (emptyDesc) emptyDesc.textContent = "Không còn câu nào chưa học trong chủ đề này. Hãy chuyển sang mục 'Đã học' để xem lại nhé!";
+        if (emptyTitle) emptyTitle.textContent = "Great job! You've mastered all sentences";
+        if (emptyDesc) emptyDesc.textContent = "No unlearned sentences left in this topic. Switch to the 'Mastered' tab to review them!";
       }
     }
   } else {
@@ -1725,11 +1725,11 @@ function filterAndRenderTopicWords() {
       const emptyTitle = topicWordsEmpty.querySelector("h3");
       const emptyDesc = topicWordsEmpty.querySelector("p");
       if (activeLearnedFilter === "learned") {
-        if (emptyTitle) emptyTitle.textContent = "Chưa có từ nào được đánh dấu đã học";
-        if (emptyDesc) emptyDesc.textContent = "Hãy nhấn vào biểu tượng bookmark trên card để lưu các từ bạn đã thuộc vào đây nhé!";
+        if (emptyTitle) emptyTitle.textContent = "No mastered words yet";
+        if (emptyDesc) emptyDesc.textContent = "Click the bookmark icon on a card to save words you've mastered here.";
       } else {
-        if (emptyTitle) emptyTitle.textContent = "Tuyệt vời! Bạn đã thuộc tất cả từ vựng";
-        if (emptyDesc) emptyDesc.textContent = "Không còn từ nào chưa học trong chủ đề này. Hãy chuyển sang mục 'Đã học' để xem lại nhé!";
+        if (emptyTitle) emptyTitle.textContent = "Great job! You've mastered all vocabulary";
+        if (emptyDesc) emptyDesc.textContent = "No unlearned words left in this topic. Switch to the 'Mastered' tab to review them!";
       }
     }
   } else {
@@ -2127,7 +2127,7 @@ async function toggleSentenceLearned(topicId, sentenceId) {
     updateTopicStats();
     renderTopicDetail();
     showToastNotification(
-      sent.learned ? "Đã đánh dấu đã thuộc câu!" : "Đã bỏ đánh dấu thuộc câu.",
+      sent.learned ? "Sentence marked as mastered!" : "Removed sentence from mastered.",
       "success"
     );
   } else {
@@ -2143,7 +2143,7 @@ async function toggleSentenceLearned(topicId, sentenceId) {
       updateTopicStats();
       renderTopicDetail();
       showToastNotification(
-        sent.learned ? "Đã đánh dấu đã thuộc câu!" : "Đã bỏ đánh dấu thuộc câu.",
+        sent.learned ? "Sentence marked as mastered!" : "Removed sentence from mastered.",
         "success"
       );
     } catch (err) {
@@ -2171,7 +2171,7 @@ async function toggleWordLearned(topicId, wordId) {
     updateTopicStats();
     renderTopicDetail();
     showToastNotification(
-      word.learned ? "Đã đánh dấu đã thuộc từ!" : "Đã bỏ đánh dấu thuộc từ.",
+      word.learned ? "Word marked as mastered!" : "Removed word from mastered.",
       "success"
     );
   } else {
@@ -2187,7 +2187,7 @@ async function toggleWordLearned(topicId, wordId) {
       updateTopicStats();
       renderTopicDetail();
       showToastNotification(
-        word.learned ? "Đã đánh dấu đã thuộc từ!" : "Đã bỏ đánh dấu thuộc từ.",
+        word.learned ? "Word marked as mastered!" : "Removed word from mastered.",
         "success"
       );
     } catch (err) {

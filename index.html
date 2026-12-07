@@ -1492,7 +1492,7 @@
           </div>
 
           <div class="form-group">
-            <label for="input-sentence">English Sentence * <span class="label-hint">(chèn dấu | để ngắt câu)</span></label>
+            <label for="input-sentence">English Sentence * <span class="label-hint">(use | to mark pauses)</span></label>
             <textarea id="input-sentence" rows="3" placeholder="Enter the English sentence here... (e.g. But I still don't | understand.)" required></textarea>
           </div>
 
@@ -1507,13 +1507,17 @@
           </div>
 
           <div class="form-group mb-2">
-            <div class="custom-checkbox-wrapper">
+            <label for="input-sent-learned" class="custom-checkbox-wrapper">
               <input type="checkbox" id="input-sent-learned" class="styled-checkbox" />
-              <label for="input-sent-learned" class="checkbox-label">
+              <span class="checkbox-icon-badge">
                 <i data-lucide="bookmark-check" class="checkbox-icon"></i>
-                <span>Đã thuộc câu này (Bookmark)</span>
-              </label>
-            </div>
+              </span>
+              <span class="checkbox-content">
+                <span class="checkbox-title">Mark as Mastered</span>
+                <span class="checkbox-desc">Bookmark this sentence to your mastered list</span>
+              </span>
+              <span class="checkbox-switch" aria-hidden="true"></span>
+            </label>
           </div>
 
           <div class="custom-modal-footer">
@@ -1605,13 +1609,17 @@
           </div>
 
           <div class="form-group mb-2">
-            <div class="custom-checkbox-wrapper">
+            <label for="input-word-learned" class="custom-checkbox-wrapper">
               <input type="checkbox" id="input-word-learned" class="styled-checkbox" />
-              <label for="input-word-learned" class="checkbox-label">
+              <span class="checkbox-icon-badge">
                 <i data-lucide="bookmark-check" class="checkbox-icon"></i>
-                <span>Đã thuộc từ này (Bookmark)</span>
-              </label>
-            </div>
+              </span>
+              <span class="checkbox-content">
+                <span class="checkbox-title">Mark as Mastered</span>
+                <span class="checkbox-desc">Bookmark this word to your mastered list</span>
+              </span>
+              <span class="checkbox-switch" aria-hidden="true"></span>
+            </label>
           </div>
 
           <div class="custom-modal-footer">
