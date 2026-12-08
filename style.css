@@ -9637,3 +9637,428 @@ body {
   border-color: #38bdf8;
   background: linear-gradient(180deg, rgba(30, 45, 78, 0.96) 0%, rgba(18, 28, 52, 0.98) 100%);
 }
+
+
+/* ==========================================================================
+   SAKUGA VFX THEME & INTEGRATION
+   Harmonizes <sakuga-*> Web Components with OmniLex's Indigo/Slate palette
+   ========================================================================== */
+:root {
+  --sk-card: #ffffff;
+  --sk-ink: #1e1b4b;
+  --sk-dim: #64748b;
+  --sk-soft: #c7d2fe;
+  --sk-pri: #4f46e5;
+  --sk-pri-ink: #ffffff;
+  --sk-acc: #ec4899;
+  --sk-track: #cbd5e1;
+  --sk-r: 12px;
+  --sk-bw: 2px;
+  --sk-sh: 3px 4px 0 var(--sk-soft);
+  --sk-btn-sh: 3px 4px 0 var(--sk-soft);
+  --sk-btn-line: var(--sk-ink);
+  --sk-alt-sh: 2px 3px 0 #e2e8f0;
+  --sk-alt-line: #475569;
+  --sk-tick: #4f46e5;
+  --sk-fill: #4f46e5;
+  --sk-on-pri: #ffffff;
+}
+
+/* Reset host-level background/border/padding inherited from legacy class names */
+sakuga-button.auth-submit-full,
+sakuga-button.auth-submit-full:hover,
+sakuga-button.glass-fire-btn,
+sakuga-button.glass-fire-btn:hover,
+sakuga-button.game-start-btn,
+sakuga-button.game-next-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  height: auto;
+  transform: none;
+  filter: none;
+}
+
+sakuga-button {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+sakuga-button::part(button) {
+  font-family: var(--font-main);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  border-color: #312e81;
+  box-shadow: 3px 4px 0 #c7d2fe;
+}
+
+sakuga-button[variant="secondary"]::part(button) {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: #94a3b8;
+  box-shadow: 2px 3px 0 #e2e8f0;
+}
+
+sakuga-button.sk-btn-full {
+  display: block;
+  width: 100%;
+}
+
+sakuga-button.sk-btn-full::part(button) {
+  width: 100%;
+  padding: 12px 20px;
+}
+
+sakuga-button.sk-btn-compact::part(button) {
+  padding: 8px 15px;
+  font-size: 0.875rem;
+}
+
+sakuga-button.sk-btn-danger::part(button) {
+  background: #dc2626;
+  border-color: #7f1d1d;
+  color: #ffffff;
+  box-shadow: 3px 4px 0 #fecaca;
+}
+
+sakuga-button.glass-fire-btn::part(button) {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 3px 4px 0 rgba(56, 189, 248, 0.35);
+}
+
+sakuga-button i,
+sakuga-button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Sakuga Tabs */
+sakuga-tabs {
+  font-family: var(--font-main);
+}
+
+sakuga-tabs.auth-sakuga-tabs {
+  margin-bottom: 18px;
+}
+
+sakuga-tabs.sk-tabs-compact::part(tab) {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-family: var(--font-main);
+}
+
+sakuga-tabs.sk-tabs-xs {
+  margin-top: 6px;
+}
+
+sakuga-tabs.sk-tabs-xs::part(tab) {
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-family: var(--font-main);
+}
+
+sakuga-tabs.sk-tabs-full {
+  display: block;
+  width: 100%;
+}
+
+sakuga-tabs.sk-tabs-full::part(tabs) {
+  width: 100%;
+}
+
+sakuga-tabs.sk-tabs-full::part(tab) {
+  flex: 1;
+  text-align: center;
+}
+
+/* Ensure raised tab indicator isn't clipped by tight headers */
+.page-intro,
+.gm-card-header,
+.voice-accent-row,
+.game-setting-group {
+  overflow: visible;
+}
+
+/* Sakuga Checkbox */
+sakuga-checkbox {
+  font-family: var(--font-main);
+}
+
+sakuga-checkbox::part(box) {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border-width: 2px;
+  box-shadow: 2px 3px 0 var(--sk-soft);
+}
+
+sakuga-checkbox.sk-checkbox-compact {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+sakuga-checkbox.sk-checkbox-card {
+  display: block;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Fix Auth Gate input padding specificity so left icons never overlap placeholders */
+.auth-gate-form .form-group .auth-input-wrap input {
+  padding: 10px 42px 10px 40px;
+  height: 46px;
+}
+
+/* Sakuga Input (Search, Modals, Game) */
+.search-wrapper .search-icon,
+.search-wrapper .clear-btn,
+.glass-input-wrap .glass-input-icon {
+  z-index: 2;
+}
+
+/* Reset legacy ID/wrapper rules (#topics-search-input, #video-search-input, #ipa-search-input, etc.) applied to the host */
+sakuga-input#topics-search-input,
+sakuga-input#topic-inner-search-input,
+sakuga-input#video-search-input,
+sakuga-input#ipa-search-input,
+sakuga-input.sk-search-input,
+sakuga-input.sk-modal-input,
+sakuga-input.sk-game-input {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  --sk-input-width: 100%;
+}
+
+sakuga-input.sk-search-input::part(input) {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 9px 38px 9px 40px;
+  font-size: 0.9rem;
+  font-family: var(--font-main);
+  font-weight: 500;
+  border-width: 1.8px;
+  box-shadow: 2px 3px 0 #e0e7ff;
+}
+
+sakuga-input.sk-modal-input::part(input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font-size: 0.94rem;
+  font-family: var(--font-main);
+  font-weight: 500;
+  border-width: 1.8px;
+  box-shadow: 2px 3px 0 #e0e7ff;
+}
+
+sakuga-input.sk-game-input::part(input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px 12px 42px;
+  font-size: 0.96rem;
+  font-family: var(--font-main);
+  font-weight: 500;
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  border-color: rgba(129, 140, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25), 3px 4px 0 rgba(79, 70, 229, 0.35);
+  caret-color: #f472b6;
+}
+
+/* Sakuga Toast (Top-Right) */
+sakuga-toast#toast {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  left: auto;
+  bottom: auto;
+  z-index: 9999;
+  pointer-events: none;
+  width: 0;
+  height: 56px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  transform: none;
+  opacity: 1;
+}
+
+sakuga-toast#toast::part(toast) {
+  position: absolute;
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: auto;
+  pointer-events: auto;
+  width: auto;
+  min-width: 260px;
+  max-width: min(420px, calc(100vw - 48px));
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  sakuga-toast#toast {
+    top: 12px;
+    right: 12px;
+    left: auto;
+    bottom: auto;
+  }
+  sakuga-toast#toast::part(toast) {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* Sakuga Tooltip */
+sakuga-tooltip.sk-tooltip-inline {
+  margin-top: 0;
+  margin-left: 6px;
+  vertical-align: middle;
+  z-index: 20;
+}
+
+sakuga-tooltip.sk-tooltip-inline::part(button) {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  border-width: 1.8px;
+  box-shadow: 2px 2px 0 var(--sk-soft);
+}
+
+sakuga-tooltip.sk-tooltip-inline::part(tip) {
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  max-width: 240px;
+  text-align: left;
+}
+
+/* Modal Rounded Scrollbar Fix (header fixed, form body scrolls cleanly inside rounded corners) */
+.custom-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.custom-modal-header {
+  flex-shrink: 0;
+  padding: 24px 28px 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.custom-modal > form {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 28px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.custom-modal > form::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-modal > form::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 10px 0;
+}
+
+.custom-modal > form::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.custom-modal > form::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .custom-modal {
+    padding: 0;
+  }
+  .custom-modal-header {
+    padding: 18px 20px 14px;
+  }
+  .custom-modal > form {
+    padding: 16px 20px 20px;
+  }
+}
+
+/* Modal Bookmark Toggle Card (<sakuga-toggle>) */
+.sk-toggle-card {
+  overflow: visible;
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]) {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1);
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]):hover {
+  background: #d1fae5;
+  border-color: #34d399;
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]) .checkbox-icon-badge {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+  transform: scale(1.03);
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]) .checkbox-title {
+  color: #065f46;
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]) .checkbox-desc {
+  color: #047857;
+}
+
+sakuga-toggle.sk-modal-toggle {
+  margin: 0;
+  width: 84px;
+  height: 42px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+}
+
+sakuga-toggle.sk-modal-toggle::part(switch) {
+  transform: scale(0.76);
+  transform-origin: right center;
+}

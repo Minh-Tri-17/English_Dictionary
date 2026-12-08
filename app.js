@@ -721,13 +721,35 @@ function setupEventListeners() {
 
   // Word Modal Events (Used by Topic Hub & Detail)
   if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeWordModal);
-  if (modalCancelBtn) modalCancelBtn.addEventListener("click", closeWordModal);
+  if (modalCancelBtn) {
+    modalCancelBtn.addEventListener("click", () => runAfterSakuga(modalCancelBtn, closeWordModal));
+  }
+
+  // Click anywhere on modal bookmark toggle card (outside the <sakuga-toggle> itself) to flip
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".sk-toggle-card");
+    if (!card || e.target.closest("sakuga-toggle")) return;
+    const tog = document.getElementById(card.dataset.toggleTarget || "");
+    if (tog && typeof tog.flip === "function") tog.flip();
+  });
   if (wordModal) {
     wordModal.addEventListener("click", (e) => {
       if (e.target === wordModal) closeWordModal();
     });
   }
-  if (wordForm) wordForm.addEventListener("submit", handleWordFormSubmit);
+  if (wordForm) {
+    wordForm.addEventListener("submit", handleWordFormSubmit);
+    [wordInput, pronInput].forEach((inp) => {
+      if (inp) {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            wordForm.requestSubmit();
+          }
+        });
+      }
+    });
+  }
 
   // Grammar subviews navigation clicks
   grammarNavItems.forEach((item) => {
@@ -807,14 +829,16 @@ function setupEventListeners() {
   const closeVideoPlayerBtn = document.getElementById("close-video-player-btn");
   if (closeVideoPlayerBtn) {
     closeVideoPlayerBtn.addEventListener("click", () => {
-      activeVideoId = null;
-      if (mainYoutubePlayer) mainYoutubePlayer.src = "";
-      if (activeVideoPlayer) activeVideoPlayer.style.display = "none";
-      const splitLayout = document.getElementById("video-split-layout");
-      if (splitLayout) splitLayout.classList.remove("has-player");
-      if (videoGrid) {
-        videoGrid.querySelectorAll(".video-card.is-playing").forEach((c) => c.classList.remove("is-playing"));
-      }
+      runAfterSakuga(closeVideoPlayerBtn, () => {
+        activeVideoId = null;
+        if (mainYoutubePlayer) mainYoutubePlayer.src = "";
+        if (activeVideoPlayer) activeVideoPlayer.style.display = "none";
+        const splitLayout = document.getElementById("video-split-layout");
+        if (splitLayout) splitLayout.classList.remove("has-player");
+        if (videoGrid) {
+          videoGrid.querySelectorAll(".video-card.is-playing").forEach((c) => c.classList.remove("is-playing"));
+        }
+      });
     });
   }
 
@@ -824,11 +848,9 @@ function setupEventListeners() {
   const ipaChartPane = document.getElementById("ipa-chart-pane");
   const ipaToolbar = document.getElementById("ipa-toolbar");
   if (ipaModeToggle) {
-    ipaModeToggle.addEventListener("click", (e) => {
-      const btn = e.target.closest(".ipa-mode-btn");
-      if (!btn) return;
-      const mode = btn.getAttribute("data-ipa-mode");
-      ipaModeToggle.querySelectorAll(".ipa-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    ipaModeToggle.addEventListener("change", (e) => {
+      const mode = e.detail?.value;
+      if (!mode) return;
       if (mode === "chart") {
         if (ipaInteractivePane) ipaInteractivePane.style.display = "none";
         if (ipaToolbar) ipaToolbar.style.display = "none";
@@ -885,18 +907,19 @@ function setupEventListeners() {
   // Voice Accent Toggle (US / UK) in sidebar footer
   const voiceAccentToggle = document.getElementById("voice-accent-toggle");
   if (voiceAccentToggle) {
-    const syncAccentBtns = () => {
-      voiceAccentToggle.querySelectorAll(".voice-accent-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-accent") === ttsAccent);
-      });
+    const syncAccentTabs = () => {
+      if ("selected" in voiceAccentToggle) {
+        voiceAccentToggle.selected = ttsAccent === "uk" ? 1 : 0;
+      } else {
+        voiceAccentToggle.setAttribute("selected", ttsAccent === "uk" ? "1" : "0");
+      }
     };
-    syncAccentBtns();
-    voiceAccentToggle.addEventListener("click", (e) => {
-      const btn = e.target.closest(".voice-accent-btn");
-      if (!btn) return;
-      ttsAccent = btn.getAttribute("data-accent") === "uk" ? "uk" : "us";
+    syncAccentTabs();
+    voiceAccentToggle.addEventListener("change", (e) => {
+      const val = e.detail?.value;
+      if (!val) return;
+      ttsAccent = val === "uk" ? "uk" : "us";
       localStorage.setItem("omnilex_tts_accent", ttsAccent);
-      syncAccentBtns();
     });
   }
 }
@@ -1290,7 +1313,7 @@ function renderTopics() {
             <div class="topic-card-glow" style="background: radial-gradient(circle at 100% 0%, ${color} 0%, transparent 70%)"></div>
             
             <div class="topic-card-top">
-              <div class="topic-icon-chip" style="background: ${color}; box-shadow: 0 8px 18px -4px ${color}88, inset 0 1px 1px rgba(255, 255, 255, 0.45);">
+              <div class="topic-icon-chip" style="background: ${color};">
                 <i data-lucide="${icon}"></i>
               </div>
               <div class="topic-card-actions">
@@ -1880,6 +1903,7 @@ function openTopicModal(topicObj = null) {
   } else {
     if (topicModalTitle) topicModalTitle.textContent = "Add New Topic";
     if (topicForm) topicForm.reset();
+    if (inputTopicName) inputTopicName.value = "";
     if (topicIdInput) topicIdInput.value = "";
     if (inputTopicIcon) inputTopicIcon.value = "message-circle";
     if (inputTopicColor) inputTopicColor.value = "#3b82f6";
@@ -1891,6 +1915,38 @@ function openTopicModal(topicObj = null) {
 function closeTopicModal() {
   if (topicModal) topicModal.style.display = "none";
 }
+
+function getSakugaButtonDelay(btn) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  if (!btn || btn.tagName !== "SAKUGA-BUTTON") return 0;
+  return btn.getAttribute("variant") === "secondary" ? 260 : 420;
+}
+
+function runAfterSakuga(btn, fn) {
+  const delay = getSakugaButtonDelay(btn);
+  if (!delay) {
+    fn();
+    return;
+  }
+  if (btn.dataset.sakugaPending === "true") return;
+  btn.dataset.sakugaPending = "true";
+  setTimeout(() => {
+    delete btn.dataset.sakugaPending;
+    fn();
+  }, delay);
+}
+
+async function waitRemainingSakuga(btn, startedAt) {
+  const minDelay = getSakugaButtonDelay(btn);
+  if (!minDelay) return;
+  const remaining = minDelay - (performance.now() - startedAt);
+  if (remaining > 0) {
+    await new Promise((r) => setTimeout(r, remaining));
+  }
+}
+
+window.runAfterSakuga = runAfterSakuga;
+window.waitRemainingSakuga = waitRemainingSakuga;
 
 // Button loading spinner helper (prevents duplicate submissions while saving)
 function setButtonLoading(btn, isLoading, loadingText = "Saving...") {
@@ -1934,6 +1990,7 @@ async function handleTopicFormSubmit(e) {
 
   const isEdit = id !== "";
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
+  const startedAt = performance.now();
 
   setButtonLoading(submitBtn, true, "Saving...");
   try {
@@ -1956,6 +2013,7 @@ async function handleTopicFormSubmit(e) {
       if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
       const savedTopic = isEdit ? topics.find((t) => t.id === id) : topics[0];
       if (savedTopic && window.pushSingleTopicToCloud) await window.pushSingleTopicToCloud(savedTopic);
+      await waitRemainingSakuga(submitBtn, startedAt);
       closeTopicModal();
       showToastNotification(
         isEdit ? "Topic updated successfully!" : "New topic created successfully!",
@@ -1976,6 +2034,7 @@ async function handleTopicFormSubmit(e) {
         });
         if (!res.ok) throw new Error("Could not save topic");
         const savedData = await res.json().catch(() => null);
+        await waitRemainingSakuga(submitBtn, startedAt);
         closeTopicModal();
         showToastNotification(
           isEdit ? "Topic updated successfully!" : "New topic created successfully!",
@@ -2016,12 +2075,14 @@ async function confirmDeleteTopic() {
 
   const id = topicDeleteTargetId;
   const useCloudOnly = typeof window.isCloudLoggedIn === "function" && window.isCloudLoggedIn();
+  const startedAt = performance.now();
   setButtonLoading(confirmBtn, true, "Deleting...");
   try {
     if (useCloudOnly || isStaticMode) {
       topics = topics.filter((t) => t.id !== id);
       if (!useCloudOnly) localStorage.setItem("omnilex_topics", JSON.stringify(topics));
       if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
+      await waitRemainingSakuga(confirmBtn, startedAt);
       closeTopicDeleteDialog();
       if (activeTopicId === id) closeTopicDetail();
       showToastNotification("Topic deleted successfully!", "success");
@@ -2033,6 +2094,7 @@ async function confirmDeleteTopic() {
         const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
         if (!res.ok) throw new Error("Could not delete topic");
         if (window.deleteTopicFromCloud) await window.deleteTopicFromCloud(id);
+        await waitRemainingSakuga(confirmBtn, startedAt);
         closeTopicDeleteDialog();
         if (activeTopicId === id) closeTopicDetail();
         showToastNotification("Topic deleted successfully!", "success");
@@ -2205,10 +2267,10 @@ function setupTopicEventListeners() {
     });
   }
   if (addTopicBtn) {
-    addTopicBtn.addEventListener("click", () => openTopicModal());
+    addTopicBtn.addEventListener("click", () => runAfterSakuga(addTopicBtn, () => openTopicModal()));
   }
   if (emptyAddTopicBtn) {
-    emptyAddTopicBtn.addEventListener("click", () => openTopicModal());
+    emptyAddTopicBtn.addEventListener("click", () => runAfterSakuga(emptyAddTopicBtn, () => openTopicModal()));
   }
   if (sidebarAddTopicBtn) {
     sidebarAddTopicBtn.addEventListener("click", () => openTopicModal());
@@ -2224,15 +2286,21 @@ function setupTopicEventListeners() {
   }
   if (topicActionAddItemBtn) {
     topicActionAddItemBtn.addEventListener("click", () => {
-      if (activeTopicTab === "sentences") openSentenceModal(null, activeTopicId);
-      else openWordModal(null, activeTopicId);
+      runAfterSakuga(topicActionAddItemBtn, () => {
+        if (activeTopicTab === "sentences") openSentenceModal(null, activeTopicId);
+        else openWordModal(null, activeTopicId);
+      });
     });
   }
   if (emptyAddSentenceTabBtn) {
-    emptyAddSentenceTabBtn.addEventListener("click", () => openSentenceModal(null, activeTopicId));
+    emptyAddSentenceTabBtn.addEventListener("click", () => {
+      runAfterSakuga(emptyAddSentenceTabBtn, () => openSentenceModal(null, activeTopicId));
+    });
   }
   if (emptyAddWordTabBtn) {
-    emptyAddWordTabBtn.addEventListener("click", () => openWordModal(null, activeTopicId));
+    emptyAddWordTabBtn.addEventListener("click", () => {
+      runAfterSakuga(emptyAddWordTabBtn, () => openWordModal(null, activeTopicId));
+    });
   }
   if (topicEditMetaBtn) {
     topicEditMetaBtn.addEventListener("click", () => {
@@ -2443,16 +2511,30 @@ function setupTopicEventListeners() {
 
   // Topic Modal events
   if (topicModalCloseBtn) topicModalCloseBtn.addEventListener("click", closeTopicModal);
-  if (topicModalCancelBtn) topicModalCancelBtn.addEventListener("click", closeTopicModal);
+  if (topicModalCancelBtn) {
+    topicModalCancelBtn.addEventListener("click", () => runAfterSakuga(topicModalCancelBtn, closeTopicModal));
+  }
   if (topicModal) {
     topicModal.addEventListener("click", (e) => {
       if (e.target === topicModal) closeTopicModal();
     });
   }
-  if (topicForm) topicForm.addEventListener("submit", handleTopicFormSubmit);
+  if (topicForm) {
+    topicForm.addEventListener("submit", handleTopicFormSubmit);
+    if (inputTopicName) {
+      inputTopicName.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          topicForm.requestSubmit();
+        }
+      });
+    }
+  }
 
   // Topic Delete events
-  if (topicDeleteCancelBtn) topicDeleteCancelBtn.addEventListener("click", closeTopicDeleteDialog);
+  if (topicDeleteCancelBtn) {
+    topicDeleteCancelBtn.addEventListener("click", () => runAfterSakuga(topicDeleteCancelBtn, closeTopicDeleteDialog));
+  }
   if (topicDeleteConfirmBtn) topicDeleteConfirmBtn.addEventListener("click", confirmDeleteTopic);
 }
 
@@ -2485,6 +2567,8 @@ function openWordModal(wordObj = null, topicId = null) {
   } else {
     modalTitle.textContent = "Add New Word";
     wordForm.reset();
+    if (wordInput) wordInput.value = "";
+    if (pronInput) pronInput.value = "";
     wordIdInput.value = "";
     typeSelect.value = "noun";
     if (typeSelect2) typeSelect2.value = "";
@@ -2551,6 +2635,7 @@ async function handleWordFormSubmit(e) {
 
   const submitBtn = document.getElementById("modal-submit-btn");
   if (submitBtn && submitBtn.dataset.loading === "true") return;
+  const startedAt = performance.now();
   setButtonLoading(submitBtn, true, "Saving...");
 
   try {
@@ -2628,6 +2713,7 @@ async function handleWordFormSubmit(e) {
     }
     if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
+    await waitRemainingSakuga(submitBtn, startedAt);
     closeWordModal();
     showToastNotification(
       isEditMode
@@ -2645,19 +2731,21 @@ async function handleWordFormSubmit(e) {
 
 // General Toast UI
 function showToastNotification(message, type = "success") {
-  toastMessage.textContent = message;
-
-  if (type === "error") {
-    toastIcon.setAttribute("data-lucide", "alert-circle");
-    toast.style.borderLeft = "4px solid var(--danger-text)";
-  } else {
-    toastIcon.setAttribute("data-lucide", "check-circle");
-    toast.style.borderLeft = "none";
+  if (!toast) return;
+  if (typeof toast.show === "function") {
+    const colorMap = {
+      error: "#ef4444",
+      info: "#4f46e5",
+      success: "#10b981",
+    };
+    toast.style.setProperty("--sk-pri", colorMap[type] || "#10b981");
+    toast.show(message);
+    return;
   }
-
-  lucide.createIcons();
+  if (toastMessage) toastMessage.textContent = message;
+  if (toastIcon) toastIcon.setAttribute("data-lucide", type === "error" ? "alert-circle" : "check-circle");
+  if (window.lucide) lucide.createIcons();
   toast.classList.add("show");
-
   setTimeout(() => {
     toast.classList.remove("show");
   }, 3000);
@@ -2686,15 +2774,12 @@ function setupGrammarExplorer() {
   renderGrammarReportedSpeech();
 
   // Setup subtense filter buttons
-  const tenseFilters = tenseFilterContainer.querySelectorAll(".filter-pill");
-  tenseFilters.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      tenseFilters.forEach((b) => b.classList.remove("active"));
-      e.target.classList.add("active");
-      const group = e.target.getAttribute("data-group");
+  if (tenseFilterContainer) {
+    tenseFilterContainer.addEventListener("change", (e) => {
+      const group = e.detail?.value || "all";
       renderGrammarTenses(group);
     });
-  });
+  }
 
   // Load default passive view
   updateGrammarPassiveRule(0);
@@ -2881,18 +2966,14 @@ function initGrammarChart() {
     t.name.replace(" Continuous", " Cont.").replace(" Perfect", " Perf."),
   );
 
-  // Color mapping based on theme
+  // Sakuga cel two-tone colors with crisp #1d1a4a ink outlines
   const backgroundColors = labels.map((label) => {
-    if (label.includes("Present")) return "rgba(16, 185, 129, 0.22)"; // emerald
-    if (label.includes("Past")) return "rgba(245, 158, 11, 0.22)"; // amber
-    return "rgba(99, 102, 241, 0.22)"; // indigo
+    if (label.includes("Present")) return "#6ee7b7"; // mint cel
+    if (label.includes("Past")) return "#fde047"; // sunburst cel
+    return "#b8b3ff"; // lavender cel
   });
 
-  const borderColors = labels.map((label) => {
-    if (label.includes("Present")) return "#059669";
-    if (label.includes("Past")) return "#d97706";
-    return "#4f46e5";
-  });
+  const borderColors = labels.map(() => "#1d1a4a");
 
   complexityChartInstance = new Chart(ctx, {
     type: "bar",
@@ -2904,8 +2985,8 @@ function initGrammarChart() {
           data: complexityValues,
           backgroundColor: backgroundColors,
           borderColor: borderColors,
-          borderWidth: 1.5,
-          borderRadius: 6,
+          borderWidth: 2.5,
+          borderRadius: 8,
           barPercentage: 0.65,
         },
       ],
@@ -2918,11 +2999,13 @@ function initGrammarChart() {
           display: false,
         },
         tooltip: {
-          backgroundColor: "#2d3139",
-          titleFont: { family: "Plus Jakarta Sans", size: 13, weight: "700" },
-          bodyFont: { family: "Plus Jakarta Sans", size: 12 },
+          backgroundColor: "#1d1a4a",
+          borderColor: "#ff5fa8",
+          borderWidth: 2,
+          titleFont: { family: "Nunito", size: 13, weight: "800" },
+          bodyFont: { family: "Plus Jakarta Sans", size: 12, weight: "600" },
           padding: 12,
-          cornerRadius: 8,
+          cornerRadius: 10,
           callbacks: {
             label: function (context) {
               return ` Formula has ${context.raw} structural elements`;
@@ -2937,25 +3020,26 @@ function initGrammarChart() {
           },
           ticks: {
             font: {
-              family: "Plus Jakarta Sans",
-              size: 10,
-              weight: "600",
+              family: "Nunito",
+              size: 10.5,
+              weight: "800",
             },
-            color: "#626875",
+            color: "#1d1a4a",
           },
         },
         y: {
           beginAtZero: true,
           grid: {
-            color: "#e2e8f0",
+            color: "#e5e2fa",
           },
           ticks: {
             stepSize: 1,
             font: {
-              family: "Plus Jakarta Sans",
+              family: "Nunito",
               size: 11,
+              weight: "700",
             },
-            color: "#949ca8",
+            color: "#7a74a8",
           },
           title: {
             display: true,
@@ -3087,7 +3171,9 @@ function switchAppViewExtended(view) {
 // 9. SENTENCE MODAL & CRUD LOGIC
 // ==========================================================================
 if (sentModalCloseBtn) sentModalCloseBtn.addEventListener("click", closeSentenceModal);
-if (sentModalCancelBtn) sentModalCancelBtn.addEventListener("click", closeSentenceModal);
+if (sentModalCancelBtn) {
+  sentModalCancelBtn.addEventListener("click", () => runAfterSakuga(sentModalCancelBtn, closeSentenceModal));
+}
 if (sentenceModal) {
   sentenceModal.addEventListener("click", (e) => {
     if (e.target === sentenceModal) closeSentenceModal();
@@ -3177,6 +3263,7 @@ async function handleSentenceFormSubmit(e) {
 
   const submitBtn = document.getElementById("sent-modal-submit-btn");
   if (submitBtn && submitBtn.dataset.loading === "true") return;
+  const startedAt = performance.now();
   setButtonLoading(submitBtn, true, "Saving...");
 
   try {
@@ -3254,6 +3341,7 @@ async function handleSentenceFormSubmit(e) {
     }
     if (window.pushAllTopicsToCloud) await window.pushAllTopicsToCloud(topics);
 
+    await waitRemainingSakuga(submitBtn, startedAt);
     closeSentenceModal();
     showToastNotification(
       isEdit ? "Sentence updated successfully!" : "Sentence added successfully!",
@@ -3424,7 +3512,7 @@ function filterAndRenderVideos() {
         return `
         <article class="video-card ${activeVideoId === v.id ? "is-playing" : ""}" data-video-id="${v.id}">
           <div class="video-thumbnail-container">
-            <img class="video-thumbnail" src="${thumbnailUri}" alt="${escapedTitle}" loading="lazy" />
+            <img class="video-thumbnail" src="${thumbnailUri}" alt="${escapedTitle}" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('thumb-fallback');" />
             <div class="play-overlay-btn">
               <div class="play-icon-circle">
                 <i data-lucide="play"></i>
@@ -3620,10 +3708,10 @@ function filterAndRenderIpa() {
   ];
 
   const MONSTER_TIERS = [
-    { key: "slime", name: "Neon Slime", body: "#10b981", glow: "#34d399", eye: "#fef08a", scale: 0.92 },
-    { key: "goblin", name: "Shadow Goblin", body: "#8b5cf6", glow: "#c084fc", eye: "#f43f5e", scale: 1.0 },
-    { key: "gargoyle", name: "Cyber Gargoyle", body: "#ef4444", glow: "#fb7185", eye: "#fde047", scale: 1.08 },
-    { key: "boss", name: "Crimson Overlord", body: "#dc2626", glow: "#f97316", eye: "#fef08a", scale: 1.24 },
+    { key: "slime", id: "slime", name: "Mochi Slime", body: "#c4b5fd", shade: "#7368f7", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#1d1a4a", size: 28, speedMult: 1.0, scale: 0.94 },
+    { key: "goblin", id: "goblin", name: "Kage Imp", body: "#6ee7b7", shade: "#10b981", glow: "#34d399", accent: "#facc15", eye: "#ff5fa8", size: 31, speedMult: 1.04, scale: 1.0 },
+    { key: "gargoyle", id: "gargoyle", name: "Gale Tengu", body: "#93c5fd", shade: "#6366f1", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#fef08a", size: 34, speedMult: 1.08, scale: 1.08 },
+    { key: "boss", id: "boss", name: "Crimson Oni (BOSS)", body: "#ff85bd", shade: "#e11d48", glow: "#ff5fa8", accent: "#fef08a", eye: "#fef08a", size: 42, speedMult: 0.96, scale: 1.24 },
   ];
 
   // --------------------------------------------------------------------------
@@ -3855,6 +3943,32 @@ function filterAndRenderIpa() {
   // --------------------------------------------------------------------------
   // 60FPS HTML5 CANVAS MONSTER WAVE SURVIVAL RENDERER
   // --------------------------------------------------------------------------
+  // SAKUGA CEL-SHADED 60FPS CANVAS WAVE BATTLEFIELD ENGINE
+  // Two-tone flat cel shading, bold #1d1a4a ink outlines, zero blur/gradients,
+  // squash-and-stretch, and shrink-out impact VFX.
+  // --------------------------------------------------------------------------
+  const SK_PAL = {
+    ink: "#1d1a4a",
+    line: "#5a4fd8",
+    paper: "#f4f2ff",
+    skyBand: "#ebe7ff",
+    iceSky: "#e0f2fe",
+    iceBand: "#bae6fd",
+    cloud: "#ffffff",
+    cloudShade: "#d5d1ff",
+    hillFar: "#e2deff",
+    hillNear: "#d0caff",
+    ground: "#faf9ff",
+    groundShade: "#e8e4ff",
+    sakura: "#ff5fa8",
+    sakuraLight: "#ffc2de",
+    periwinkle: "#7368f7",
+    ice: "#38bdf8",
+    gold: "#facc15",
+    danger: "#ff4d6d",
+    mint: "#10b981",
+  };
+
   const WaveCanvas = {
     canvas: null,
     ctx: null,
@@ -3863,7 +3977,7 @@ function filterAndRenderIpa() {
     width: 960,
     height: 210,
     time: 0,
-    stars: [],
+    petals: [],
     snowflakes: [],
     particles: [],
     projectiles: [],
@@ -3878,9 +3992,11 @@ function filterAndRenderIpa() {
     monsterHitFlash: 0,
     defenderRecoil: 0,
     defenderHitFlash: 0,
+    impactFlash: 0,
     chargeRatio: 0,
-    weaponColor: "#38bdf8",
-    weaponGlow: "rgba(56, 189, 248, 0.7)",
+    weaponLevel: 1,
+    weaponColor: "#7368f7",
+    weaponGlow: "#ff5fa8",
     hasShield: false,
     isFrozen: false,
     isDanger: false,
@@ -3888,26 +4004,37 @@ function filterAndRenderIpa() {
     sizeK: 1.3,
     dustTimer: 0,
 
+    isCalm() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    },
+
     init(canvasEl) {
       if (!canvasEl) return;
       this.canvas = canvasEl;
       this.ctx = canvasEl.getContext ? canvasEl.getContext("2d") : null;
       if (!this.ctx) return;
 
-      this.stars = Array.from({ length: 42 }, () => ({
-        x: Math.random(),
-        y: Math.random() * 0.62,
-        r: 0.7 + Math.random() * 1.4,
-        phase: Math.random() * Math.PI * 2,
+      this.petals = Array.from({ length: 14 }, (_, idx) => ({
+        x: (idx * 0.083) % 1,
+        y: (idx * 0.13) % 0.68,
+        size: 3.5 + (idx % 3) * 1.4,
+        speedX: 0.012 + (idx % 4) * 0.004,
+        speedY: 0.018 + (idx % 3) * 0.006,
+        phase: idx * 0.9,
       }));
-      this.snowflakes = Array.from({ length: 34 }, () => ({
+      this.snowflakes = Array.from({ length: 24 }, (_, idx) => ({
         x: Math.random(),
         y: Math.random(),
-        r: 1.5 + Math.random() * 2.2,
-        speed: 0.002 + Math.random() * 0.004,
-        drift: (Math.random() - 0.5) * 0.0015,
+        r: 2.2 + (idx % 3) * 1.1,
+        speed: 0.0022 + Math.random() * 0.003,
+        drift: (Math.random() - 0.5) * 0.0014,
       }));
       this.resize();
+    },
+
+    getGroundY() {
+      const mobileFlow = typeof window !== "undefined" && window.innerWidth <= 640;
+      return this.height * (mobileFlow ? 0.86 : 0.70);
     },
 
     resize() {
@@ -3923,8 +4050,11 @@ function filterAndRenderIpa() {
         this.canvas.height = Math.round(h * dpr);
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      // Scale all actors to the stage height so heroes & monsters feel big and impactful
-      this.sizeK = Math.max(1.15, Math.min(1.75, this.height / 255));
+      // Scale actors smoothly so watchtower & monsters fit both desktop and mobile viewports
+      const mobileFlow = typeof window !== "undefined" && window.innerWidth <= 640;
+      this.sizeK = mobileFlow
+        ? Math.max(0.95, Math.min(1.12, this.height / 320))
+        : Math.max(1.05, Math.min(1.68, this.height / 268));
     },
 
     startLoop() {
@@ -3958,6 +4088,7 @@ function filterAndRenderIpa() {
       this.monsterHitFlash = 0;
       this.defenderRecoil = 0;
       this.defenderHitFlash = 0;
+      this.impactFlash = 0;
       this.chargeRatio = 0;
       this.hasShield = hasShield;
       this.isFrozen = false;
@@ -3967,65 +4098,74 @@ function filterAndRenderIpa() {
 
     updateWeaponByStreak(streak) {
       if (streak >= 4) {
-        this.weaponColor = "#facc15";
-        this.weaponGlow = "rgba(250, 204, 21, 0.85)";
-        return "Solar Nova";
+        this.weaponLevel = 3;
+        this.weaponColor = SK_PAL.gold;
+        this.weaponGlow = SK_PAL.sakura;
+        return "Starlight Beam";
       }
       if (streak >= 2) {
-        this.weaponColor = "#c084fc";
-        this.weaponGlow = "rgba(192, 132, 252, 0.85)";
-        return "Plasma Beam";
+        this.weaponLevel = 2;
+        this.weaponColor = SK_PAL.sakura;
+        this.weaponGlow = SK_PAL.periwinkle;
+        return "Crescent Slash";
       }
-      this.weaponColor = "#38bdf8";
-      this.weaponGlow = "rgba(56, 189, 248, 0.85)";
-      return "Energy Bolt";
+      this.weaponLevel = 1;
+      this.weaponColor = SK_PAL.periwinkle;
+      this.weaponGlow = SK_PAL.sakura;
+      return "Sakura Bolt";
     },
 
     getDefenderPos() {
-      const groundY = this.height * 0.70;
+      const groundY = this.getGroundY();
       const k = this.sizeK;
       const towerX = this.width * 0.045;
-      return { x: towerX + (this.width * 0.145 + 4 - towerX) * k, y: groundY - 104 * k };
+      return { x: towerX + (this.width * 0.145 + 4 - towerX) * k, y: groundY - 100 * k };
     },
 
     getMonsterScale() {
-      return this.monsterTier.scale * this.sizeK * 1.18;
+      return (this.monsterTier.scale || 1) * this.sizeK * 1.15;
     },
 
     getMonsterPos() {
       const startX = this.width * 0.86;
-      const endX = this.width * 0.24;
+      const endX = this.width * 0.25;
       const clamped = Math.max(0, Math.min(1, this.monsterProgress));
       const x = startX - (startX - endX) * clamped + this.monsterRecoil;
-      const groundY = this.height * 0.70;
+      const groundY = this.getGroundY();
       const s = this.getMonsterScale();
-      const bob = this.isFrozen || !this.monsterAlive ? 0 : Math.abs(Math.sin(this.time * 6.5)) * 6 * this.sizeK;
+      const calm = this.isCalm();
+      const hopPhase = calm ? 0 : Math.abs(Math.sin(this.time * 6.8));
+      const bob = this.isFrozen || !this.monsterAlive ? 0 : hopPhase * 7 * this.sizeK;
       return { x, y: groundY - 23 * s - bob };
     },
 
-    spawnParticles(x, y, color, count = 18, speed = 170) {
+    spawnParticles(x, y, color, count = 14, speed = 190, kind = "puff") {
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const spd = (0.3 + Math.random() * 0.9) * speed;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = (0.35 + Math.random() * 0.8) * speed;
+        const maxLife = 0.28 + Math.random() * 0.28;
         this.particles.push({
           x,
           y,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd - 35,
-          life: 0.45 + Math.random() * 0.45,
-          maxLife: 0.9,
-          r: 2 + Math.random() * 3.5,
+          life: maxLife,
+          maxLife,
+          r: kind === "shard" ? 4 + Math.random() * 4 : 4.5 + Math.random() * 4.5,
           color,
+          kind: i % 3 === 0 ? "shard" : kind,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10,
         });
       }
     },
 
     spawnShockwave(x, y, color, maxR = 64) {
-      this.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.38, maxLife: 0.38 });
+      this.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.34, maxLife: 0.34 });
     },
 
     spawnFloatText(x, y, text, color) {
-      this.floatTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+      this.floatTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
     },
 
     // Mini chip shot when player finishes typing a matching word
@@ -4040,8 +4180,8 @@ function filterAndRenderIpa() {
         tx: mon.x,
         ty: mon.y,
         color: this.weaponColor,
-        radius: 4,
-        speed: 1050,
+        radius: 5,
+        speed: 1120,
         kind: "chip",
       });
     },
@@ -4057,9 +4197,9 @@ function filterAndRenderIpa() {
         y: def.y - 6,
         tx: mon.x,
         ty: mon.y,
-        color: isCrit ? "#facc15" : this.weaponColor,
-        radius: isCrit ? 10 : 7,
-        speed: 1250,
+        color: isCrit ? SK_PAL.gold : this.weaponColor,
+        radius: isCrit ? 11 : 8,
+        speed: 1320,
         kind: "kill",
         points,
         isCrit,
@@ -4079,23 +4219,25 @@ function filterAndRenderIpa() {
         y: mon.y,
         tx: blockedByShield ? def.x + 34 : def.x + 6,
         ty: def.y - 4,
-        color: "#ef4444",
+        color: SK_PAL.danger,
         radius: 9,
-        speed: 980,
+        speed: 1020,
         kind: blockedByShield ? "shield-block" : "enemy-hit",
         onImpact,
       });
     },
 
     update(dt) {
+      const calm = this.isCalm();
       this.time += dt;
       this.resize();
 
       this.monsterRecoil *= Math.pow(0.05, dt);
       this.defenderRecoil *= Math.pow(0.03, dt);
-      if (this.monsterHitFlash > 0) this.monsterHitFlash = Math.max(0, this.monsterHitFlash - dt * 4);
-      if (this.defenderHitFlash > 0) this.defenderHitFlash = Math.max(0, this.defenderHitFlash - dt * 3);
-      if (this.shakePower > 0) this.shakePower = Math.max(0, this.shakePower - dt * 28);
+      if (this.monsterHitFlash > 0) this.monsterHitFlash = Math.max(0, this.monsterHitFlash - dt * 6);
+      if (this.defenderHitFlash > 0) this.defenderHitFlash = Math.max(0, this.defenderHitFlash - dt * 4);
+      if (this.impactFlash > 0) this.impactFlash = Math.max(0, this.impactFlash - dt);
+      if (this.shakePower > 0) this.shakePower = Math.max(0, this.shakePower - dt * 32);
 
       // Update projectiles
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
@@ -4105,53 +4247,58 @@ function filterAndRenderIpa() {
         const dist = Math.hypot(dx, dy);
         const step = p.speed * dt;
 
-        // Trail spark
-        if (Math.random() < 0.7) {
+        // Crisp shrinking speed trail sparks
+        if (!calm && Math.random() < 0.75) {
           this.particles.push({
             x: p.x,
             y: p.y,
-            vx: (Math.random() - 0.5) * 30,
-            vy: (Math.random() - 0.5) * 30,
-            life: 0.16,
-            maxLife: 0.16,
-            r: p.radius * 0.55,
+            vx: (Math.random() - 0.5) * 24,
+            vy: (Math.random() - 0.5) * 24,
+            life: 0.14,
+            maxLife: 0.14,
+            r: p.radius * 0.6,
             color: p.color,
+            kind: "puff",
+            rot: 0,
+            vrot: 0,
           });
         }
 
         if (dist <= step + 6) {
           if (p.kind === "chip") {
-            this.monsterRecoil = 10;
-            this.monsterHitFlash = 0.7;
-            this.spawnParticles(p.tx, p.ty, p.color, 7, 110);
+            this.monsterRecoil = 9;
+            this.monsterHitFlash = 0.75;
+            this.spawnParticles(p.tx, p.ty, p.color, 6, 120, "shard");
           } else if (p.kind === "kill") {
             this.monsterAlive = false;
-            this.shakePower = p.isCrit ? 8 : 5;
-            this.spawnParticles(p.tx, p.ty, this.monsterTier.glow, 28, 220);
-            this.spawnParticles(p.tx, p.ty, "#ffffff", 10, 160);
-            this.spawnShockwave(p.tx, p.ty, p.color, p.isCrit ? 84 : 62);
+            this.impactFlash = calm ? 0 : 0.08;
+            this.shakePower = calm ? 0 : p.isCrit ? 8 : 5;
+            this.spawnParticles(p.tx, p.ty, this.monsterTier.body || SK_PAL.sakura, 16, 230, "puff");
+            this.spawnParticles(p.tx, p.ty, "#ffffff", 8, 180, "shard");
+            this.spawnShockwave(p.tx, p.ty, p.color, p.isCrit ? 86 : 64);
             this.spawnFloatText(
               p.tx,
-              p.ty - 20,
+              p.ty - 22,
               p.isCrit ? `CRIT +${p.points}!` : `+${p.points}`,
-              p.isCrit ? "#fde047" : "#6ee7b7"
+              p.isCrit ? SK_PAL.gold : "#34d399"
             );
           } else if (p.kind === "shield-block") {
             this.hasShield = false;
             this.monsterRecoil = 28;
-            this.shakePower = 6;
-            this.spawnParticles(p.tx, p.ty, "#38bdf8", 26, 200);
-            this.spawnShockwave(p.tx, p.ty, "#38bdf8", 72);
-            this.spawnFloatText(p.tx + 10, p.ty - 24, "SHIELD BLOCKED! 🛡️", "#7dd3fc");
+            this.shakePower = calm ? 0 : 5;
+            this.spawnParticles(p.tx, p.ty, SK_PAL.ice, 14, 200, "shard");
+            this.spawnShockwave(p.tx, p.ty, SK_PAL.ice, 74);
+            this.spawnFloatText(p.tx + 10, p.ty - 26, "GUARD!", "#7dd3fc");
             if (p.onImpact) p.onImpact();
           } else if (p.kind === "enemy-hit") {
             this.defenderHitFlash = 1;
             this.defenderRecoil = -12;
-            this.shakePower = 10;
-            this.spawnParticles(p.tx, p.ty, "#ef4444", 26, 210);
-            this.spawnParticles(p.tx, p.ty, "#fde047", 10, 150);
-            this.spawnShockwave(p.tx, p.ty, "#ef4444", 72);
-            this.spawnFloatText(p.tx + 12, p.ty - 26, "-1 ❤️", "#fca5a5");
+            this.impactFlash = calm ? 0 : 0.08;
+            this.shakePower = calm ? 0 : 9;
+            this.spawnParticles(p.tx, p.ty, SK_PAL.danger, 16, 215, "puff");
+            this.spawnParticles(p.tx, p.ty, SK_PAL.gold, 8, 160, "shard");
+            this.spawnShockwave(p.tx, p.ty, SK_PAL.danger, 72);
+            this.spawnFloatText(p.tx + 12, p.ty - 26, "-1 ❤️", "#ff85a1");
             if (p.onImpact) p.onImpact();
           }
           this.projectiles.splice(i, 1);
@@ -4161,17 +4308,18 @@ function filterAndRenderIpa() {
         }
       }
 
-      // Update particles
+      // Update shrinking particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const pt = this.particles[i];
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
         pt.vy += 260 * dt;
+        pt.rot += pt.vrot * dt;
         pt.life -= dt;
         if (pt.life <= 0) this.particles.splice(i, 1);
       }
 
-      // Update shockwaves
+      // Update thinning shockwaves
       for (let i = this.shockwaves.length - 1; i >= 0; i--) {
         const sw = this.shockwaves[i];
         sw.life -= dt;
@@ -4180,16 +4328,28 @@ function filterAndRenderIpa() {
         if (sw.life <= 0) this.shockwaves.splice(i, 1);
       }
 
-      // Update floating texts
+      // Update floating combat texts
       for (let i = this.floatTexts.length - 1; i >= 0; i--) {
         const ft = this.floatTexts[i];
-        ft.y -= 36 * dt;
+        ft.y -= 34 * dt;
         ft.life -= dt;
         if (ft.life <= 0) this.floatTexts.splice(i, 1);
       }
 
+      // Sakura petals drift (daylight breeze)
+      if (!calm) {
+        this.petals.forEach((pt) => {
+          pt.x = (pt.x + pt.speedX * dt) % 1.05;
+          pt.y += pt.speedY * dt;
+          if (pt.y > 0.72) {
+            pt.y = -0.04;
+            pt.x = (pt.x + 0.37) % 1;
+          }
+        });
+      }
+
       // Snowflakes when frozen
-      if (this.isFrozen) {
+      if (this.isFrozen && !calm) {
         this.snowflakes.forEach((sf) => {
           sf.y += sf.speed;
           sf.x += sf.drift;
@@ -4201,467 +4361,860 @@ function filterAndRenderIpa() {
       }
     },
 
+    drawKira(ctx, x, y, r, fill, stroke) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      const inner = r * 0.28;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    drawCelCloud(ctx, cx, cy, scale, isFrozen) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      const pathCloud = () => {
+        ctx.beginPath();
+        ctx.arc(-26, 4, 15, Math.PI * 0.5, Math.PI * 1.55);
+        ctx.arc(-8, -10, 20, Math.PI * 1.05, Math.PI * 1.92);
+        ctx.arc(16, -4, 16, Math.PI * 1.25, Math.PI * 0.25);
+        ctx.arc(28, 6, 12, Math.PI * 1.55, Math.PI * 0.5);
+        ctx.closePath();
+      };
+
+      // Flat cel shadow base offset
+      pathCloud();
+      ctx.fillStyle = isFrozen ? SK_PAL.iceBand : SK_PAL.cloudShade;
+      ctx.fill();
+
+      // Main white upper puff
+      ctx.save();
+      pathCloud();
+      ctx.clip();
+      ctx.fillStyle = SK_PAL.cloud;
+      ctx.beginPath();
+      ctx.arc(-26, 0, 15, 0, Math.PI * 2);
+      ctx.arc(-8, -14, 20, 0, Math.PI * 2);
+      ctx.arc(16, -8, 16, 0, Math.PI * 2);
+      ctx.arc(28, 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Crisp anime cloud outline
+      pathCloud();
+      ctx.strokeStyle = isFrozen ? "#0284c7" : SK_PAL.line;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    },
+
     draw() {
       const ctx = this.ctx;
       if (!ctx) return;
       const W = this.width;
       const H = this.height;
-      const groundY = H * 0.70;
+      const groundY = this.getGroundY();
+      const calm = this.isCalm();
 
-      // Keep floating target card locked smoothly above the moving monster
       syncFloatingTargetCard();
 
       ctx.save();
-      if (this.shakePower > 0.2) {
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (this.shakePower > 0.2 && !calm) {
         const sx = (Math.random() - 0.5) * this.shakePower;
         const sy = (Math.random() - 0.5) * this.shakePower;
         ctx.translate(sx, sy);
       }
 
-      // 1. Rich Twilight-Indigo Sky Gradient
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-      if (this.isFrozen) {
-        skyGrad.addColorStop(0, "#041226");
-        skyGrad.addColorStop(0.5, "#0c2d4d");
-        skyGrad.addColorStop(1, "#164e63");
-      } else {
-        skyGrad.addColorStop(0, "#050816");
-        skyGrad.addColorStop(0.45, "#111638");
-        skyGrad.addColorStop(0.82, "#1e1b4b");
-        skyGrad.addColorStop(1, "#2a2359");
-      }
-      ctx.fillStyle = skyGrad;
+      // 1. Two-Tone Anime Cel Paper Sky (zero gradients)
+      const isBoss = this.monsterTier && this.monsterTier.key === "boss" && this.monsterAlive;
+      ctx.fillStyle = this.isFrozen ? SK_PAL.iceSky : isBoss ? "#fff1f6" : SK_PAL.paper;
       ctx.fillRect(0, 0, W, H);
 
-      // 1b. Flowing Aurora Borealis Ribbon
-      ctx.save();
-      const auroraGrad = ctx.createLinearGradient(W * 0.1, 0, W * 0.9, groundY * 0.65);
-      if (this.isFrozen) {
-        auroraGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
-        auroraGrad.addColorStop(0.35, "rgba(56, 189, 248, 0.18)");
-        auroraGrad.addColorStop(0.65, "rgba(186, 230, 253, 0.16)");
-        auroraGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-      } else {
-        auroraGrad.addColorStop(0, "rgba(99, 102, 241, 0)");
-        auroraGrad.addColorStop(0.3, "rgba(139, 92, 246, 0.16)");
-        auroraGrad.addColorStop(0.6, "rgba(45, 212, 191, 0.14)");
-        auroraGrad.addColorStop(1, "rgba(99, 102, 241, 0)");
-      }
-      ctx.fillStyle = auroraGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY * 0.36);
-      for (let ax = 0; ax <= W; ax += 48) {
-        const wave = Math.sin(ax * 0.008 + this.time * 0.65) * 18 + Math.cos(ax * 0.015 - this.time * 0.4) * 9;
-        ctx.lineTo(ax, groundY * 0.28 + wave);
-      }
-      ctx.lineTo(W, groundY * 0.56);
-      for (let ax = W; ax >= 0; ax -= 48) {
-        const wave = Math.sin(ax * 0.008 + this.time * 0.65 + 1.2) * 16;
-        ctx.lineTo(ax, groundY * 0.48 + wave);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Lower horizon sky band (flat cel horizon step)
+      ctx.fillStyle = this.isFrozen ? "#d4effd" : isBoss ? "#ffe2ee" : SK_PAL.skyBand;
+      ctx.fillRect(0, groundY * 0.54, W, groundY * 0.46);
 
-      // 2. Twinkling Stars + Luminous Full Moon with Atmospheric Halo
-      this.stars.forEach((s) => {
-        const alpha = 0.25 + 0.65 * Math.abs(Math.sin(this.time * 1.6 + s.phase));
-        ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
+      // Subtle manga halftone dot accent band in upper corners
+      ctx.fillStyle = this.isFrozen ? "rgba(2, 132, 199, 0.08)" : isBoss ? "rgba(255, 95, 168, 0.1)" : "rgba(115, 104, 247, 0.08)";
+      for (let dx = 18; dx < W; dx += 24) {
+        for (let dy = 18; dy < groundY * 0.45; dy += 24) {
+          ctx.beginPath();
+          ctx.arc(dx, dy, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 1b. Flat Cel Sun / Crest in upper right sky
+      const sunX = W * 0.87;
+      const sunY = H * 0.18;
+      ctx.fillStyle = this.isFrozen ? "#ffffff" : "#fef08a";
+      ctx.strokeStyle = this.isFrozen ? SK_PAL.ice : SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Drifting Two-Tone Cel Clouds
+      const cloudPositions = [
+        { base: 0.14, y: 0.22, s: 0.92, spd: 0.008 },
+        { base: 0.46, y: 0.16, s: 0.78, spd: 0.005 },
+        { base: 0.76, y: 0.27, s: 1.0, spd: 0.007 },
+      ];
+      cloudPositions.forEach((cp) => {
+        const drift = calm ? cp.base : (cp.base + this.time * cp.spd) % 1.25;
+        const cx = drift * W - W * 0.12;
+        const cy = H * cp.y;
+        this.drawCelCloud(ctx, cx, cy, cp.s * Math.min(1.15, this.sizeK * 0.85), this.isFrozen);
       });
 
-      const moonX = W * 0.82;
-      const moonY = H * 0.19;
-      ctx.save();
-      const moonHalo = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 68);
-      moonHalo.addColorStop(0, "rgba(254, 249, 195, 0.32)");
-      moonHalo.addColorStop(0.45, "rgba(165, 180, 252, 0.12)");
-      moonHalo.addColorStop(1, "rgba(165, 180, 252, 0)");
-      ctx.fillStyle = moonHalo;
+      // 3. Layered Cel Hills & Distant Shrine Torii Silhouette
+      // Layer A: Far peaks
+      ctx.fillStyle = this.isFrozen ? "#bae6fd" : SK_PAL.hillFar;
+      ctx.strokeStyle = this.isFrozen ? "#38bdf8" : "#b8b3ff";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 68, 0, Math.PI * 2);
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W * 0.12, groundY - 46);
+      ctx.lineTo(W * 0.28, groundY - 22);
+      ctx.lineTo(W * 0.44, groundY - 58);
+      ctx.lineTo(W * 0.62, groundY - 24);
+      ctx.lineTo(W * 0.78, groundY - 64);
+      ctx.lineTo(W * 0.92, groundY - 30);
+      ctx.lineTo(W, groundY - 44);
+      ctx.lineTo(W, groundY);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = "#fef9c3";
-      ctx.shadowColor = "rgba(254, 249, 195, 0.65)";
-      ctx.shadowBlur = 18;
+      // Layer B: Mid-ground rounded cel hills
+      ctx.fillStyle = this.isFrozen ? "#93c5fd" : SK_PAL.hillNear;
+      ctx.strokeStyle = this.isFrozen ? "#0284c7" : "#968ef0";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 17, 0, Math.PI * 2);
+      ctx.moveTo(0, groundY);
+      ctx.quadraticCurveTo(W * 0.2, groundY - 34, W * 0.42, groundY - 14);
+      ctx.quadraticCurveTo(W * 0.66, groundY - 40, W * 0.88, groundY - 16);
+      ctx.lineTo(W, groundY - 24);
+      ctx.lineTo(W, groundY);
+      ctx.closePath();
       ctx.fill();
-      // Subtle moon craters
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "rgba(217, 199, 138, 0.35)";
+      ctx.stroke();
+
+      // Distant anime Torii gate silhouette in midground
+      const toriiX = W * 0.63;
+      const toriiBaseY = groundY - 12;
+      ctx.save();
+      ctx.fillStyle = isBoss ? "#fda4af" : "#c5bfff";
+      ctx.strokeStyle = "#8178df";
+      ctx.lineWidth = 1.8;
+      // Pillars
+      ctx.fillRect(toriiX - 16, toriiBaseY - 30, 5, 30);
+      ctx.strokeRect(toriiX - 16, toriiBaseY - 30, 5, 30);
+      ctx.fillRect(toriiX + 11, toriiBaseY - 30, 5, 30);
+      ctx.strokeRect(toriiX + 11, toriiBaseY - 30, 5, 30);
+      // Crossbeam + top curved lintel
+      ctx.fillRect(toriiX - 20, toriiBaseY - 24, 40, 4);
+      ctx.strokeRect(toriiX - 20, toriiBaseY - 24, 40, 4);
       ctx.beginPath();
-      ctx.arc(moonX - 5, moonY - 4, 4, 0, Math.PI * 2);
-      ctx.arc(moonX + 6, moonY + 3, 3, 0, Math.PI * 2);
-      ctx.arc(moonX - 1, moonY + 7, 2.5, 0, Math.PI * 2);
+      ctx.moveTo(toriiX - 24, toriiBaseY - 33);
+      ctx.quadraticCurveTo(toriiX, toriiBaseY - 29, toriiX + 24, toriiBaseY - 33);
+      ctx.lineTo(toriiX + 22, toriiBaseY - 27);
+      ctx.quadraticCurveTo(toriiX, toriiBaseY - 25, toriiX - 22, toriiBaseY - 27);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
-      // 2b. Shooting Star streak (every ~7s)
-      const ssCycle = (this.time % 7) / 7;
-      if (ssCycle < 0.12) {
-        const t = ssCycle / 0.12;
-        const sx = W * (0.25 + 0.5 * t);
-        const sy = H * (0.06 + 0.16 * t);
-        ctx.save();
-        const ssGrad = ctx.createLinearGradient(sx - 70, sy - 22, sx, sy);
-        ssGrad.addColorStop(0, "rgba(255,255,255,0)");
-        ssGrad.addColorStop(1, `rgba(255,255,255,${(0.9 * (1 - t)).toFixed(2)})`);
-        ctx.strokeStyle = ssGrad;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(sx - 70, sy - 22);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-        ctx.restore();
+      // Drifting Cel Sakura Petals
+      if (!calm && !this.isFrozen) {
+        this.petals.forEach((pt) => {
+          const px = pt.x * W;
+          const py = pt.y * H + Math.sin(this.time * 2.4 + pt.phase) * 5;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(this.time * 1.4 + pt.phase);
+          ctx.fillStyle = pt.size > 4.6 ? SK_PAL.sakura : SK_PAL.sakuraLight;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pt.size, pt.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
       }
 
-      // 2c. Drifting soft night clouds
-      for (let c = 0; c < 4; c++) {
-        const cx = ((c * 0.29 + this.time * (0.006 + c * 0.002)) % 1.3) * W - W * 0.15;
-        const cy = H * (0.12 + c * 0.07);
-        const cr = 26 + c * 7;
-        ctx.save();
-        ctx.fillStyle = this.isFrozen ? "rgba(186, 230, 253, 0.07)" : "rgba(165, 180, 252, 0.07)";
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, cr * 2.4, cr * 0.55, 0, 0, Math.PI * 2);
-        ctx.ellipse(cx + cr * 0.9, cy - cr * 0.3, cr * 1.3, cr * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 3. Multi-Layer Parallax Mountain Silhouettes + Horizon Mist
-      // Layer A: Far misty peaks
-      ctx.fillStyle = "rgba(30, 27, 75, 0.62)";
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(W * 0.08, groundY - 62);
-      ctx.lineTo(W * 0.2, groundY - 30);
-      ctx.lineTo(W * 0.36, groundY - 78);
-      ctx.lineTo(W * 0.52, groundY - 36);
-      ctx.lineTo(W * 0.68, groundY - 84);
-      ctx.lineTo(W * 0.84, groundY - 40);
-      ctx.lineTo(W * 0.94, groundY - 68);
-      ctx.lineTo(W, groundY - 32);
-      ctx.lineTo(W, groundY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Layer B: Mid-ground dark ridge
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.quadraticCurveTo(W * 0.18, groundY - 44, W * 0.38, groundY - 18);
-      ctx.quadraticCurveTo(W * 0.62, groundY - 52, W * 0.82, groundY - 22);
-      ctx.quadraticCurveTo(W * 0.92, groundY - 34, W, groundY - 14);
-      ctx.lineTo(W, groundY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Layer C: Pine forest silhouettes along the horizon
-      ctx.fillStyle = "rgba(8, 12, 28, 0.92)";
-      for (let tx = W * 0.2; tx < W * 0.98; tx += 26) {
-        const seed = Math.sin(tx * 12.9898) * 43758.5453;
-        const rnd = seed - Math.floor(seed);
-        const th = (18 + rnd * 26) * Math.min(1.4, this.sizeK);
-        const tw = th * 0.42;
-        ctx.beginPath();
-        ctx.moveTo(tx, groundY - th);
-        ctx.lineTo(tx + tw, groundY);
-        ctx.lineTo(tx - tw, groundY);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Horizon Atmospheric Mist Glow
-      const mistGrad = ctx.createLinearGradient(0, groundY - 52, 0, groundY);
-      mistGrad.addColorStop(0, "rgba(99, 102, 241, 0)");
-      mistGrad.addColorStop(1, this.isFrozen ? "rgba(56, 189, 248, 0.22)" : "rgba(129, 140, 248, 0.16)");
-      ctx.fillStyle = mistGrad;
-      ctx.fillRect(0, groundY - 52, W, 52);
-
-      // Floating Ambient Fireflies
-      for (let f = 0; f < 10; f++) {
-        const fx = ((f * 0.11 + this.time * 0.012) % 1) * W;
-        const fy = groundY - 24 - Math.abs(Math.sin(this.time * 0.9 + f * 1.7)) * 76;
-        const fa = 0.25 + 0.5 * Math.abs(Math.sin(this.time * 2.2 + f));
-        ctx.fillStyle = this.isFrozen ? `rgba(186, 230, 253, ${fa.toFixed(2)})` : `rgba(167, 243, 208, ${fa.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(fx, fy, 1.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 4. Sculpted Stone Ground & Glowing Arcane Battle Lane
-      const gGrad = ctx.createLinearGradient(0, groundY, 0, H);
-      gGrad.addColorStop(0, "#172038");
-      gGrad.addColorStop(0.35, "#0f172a");
-      gGrad.addColorStop(1, "#070b14");
-      ctx.fillStyle = gGrad;
+      // 4. Crisp Cel Ground Lane
+      ctx.fillStyle = this.isFrozen ? "#e0f2fe" : SK_PAL.groundShade;
       ctx.fillRect(0, groundY, W, H - groundY);
 
-      // Glowing Horizon Edge Line
-      const edgeGrad = ctx.createLinearGradient(0, groundY, W, groundY);
-      edgeGrad.addColorStop(0, this.isDanger ? "rgba(239, 68, 68, 0.85)" : "rgba(99, 102, 241, 0.7)");
-      edgeGrad.addColorStop(0.35, "rgba(56, 189, 248, 0.5)");
-      edgeGrad.addColorStop(1, "rgba(99, 102, 241, 0.25)");
-      ctx.strokeStyle = this.isFrozen ? "rgba(125, 211, 252, 0.85)" : edgeGrad;
-      ctx.lineWidth = 2.5;
+      // Top highlight strip on ground
+      ctx.fillStyle = SK_PAL.ground;
+      ctx.fillRect(0, groundY, W, 12);
+
+      // Bold ink horizon line
+      ctx.strokeStyle = this.isDanger && !this.isFrozen ? SK_PAL.danger : SK_PAL.ink;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(0, groundY);
       ctx.lineTo(W, groundY);
       ctx.stroke();
 
-      // Grass tufts & pebbles along the battle lane edge
-      ctx.strokeStyle = this.isFrozen ? "rgba(186, 230, 253, 0.45)" : "rgba(52, 211, 153, 0.32)";
-      ctx.lineWidth = 1.4;
-      for (let gx = 10; gx < W; gx += 17) {
-        const seed = Math.sin(gx * 78.233) * 12345.678;
-        const rnd = seed - Math.floor(seed);
-        const sway = Math.sin(this.time * 2 + gx * 0.05) * 1.5;
-        const gh = 4 + rnd * 6;
-        ctx.beginPath();
-        ctx.moveTo(gx, groundY);
-        ctx.lineTo(gx - 2 + sway, groundY - gh);
-        ctx.moveTo(gx + 3, groundY);
-        ctx.lineTo(gx + 4 + sway, groundY - gh * 0.7);
-        ctx.stroke();
-      }
-
-      // Glowing arcane runes along the lane, lighting up where the monster walks
+      // Crisp manga perspective / motion lane dashes
       const monXForLane = this.monsterAlive ? this.getMonsterPos().x : -999;
-      for (let gx = W * 0.22; gx < W * 0.9; gx += 54) {
-        const near = Math.max(0, 1 - Math.abs(gx - monXForLane) / 140);
-        const a = 0.08 + near * 0.55;
-        ctx.fillStyle = this.isDanger ? `rgba(248, 113, 113, ${a.toFixed(2)})` : `rgba(129, 140, 248, ${a.toFixed(2)})`;
+      for (let gx = W * 0.22; gx < W * 0.92; gx += 46) {
+        const near = Math.max(0, 1 - Math.abs(gx - monXForLane) / 110);
+        ctx.fillStyle = this.isDanger
+          ? near > 0.3 ? SK_PAL.danger : "#fda4af"
+          : near > 0.3 ? SK_PAL.sakura : "#c9c4f5";
         ctx.beginPath();
-        ctx.ellipse(gx, groundY + 12, 12, 3, 0, 0, Math.PI * 2);
+        ctx.roundRect(gx - 10, groundY + 12, 20, 4, 2);
         ctx.fill();
       }
 
-      // 4b. Glowing Monster Spawn Portal (Right edge)
+      // 4b. Sakuga Ink-Ring Spawn Portal (Right edge)
       this.drawSpawnPortal(ctx, W * 0.93, groundY);
 
-      // 5. Detailed Torchlit Arcane Citadel Watchtower (Left) — scaled up as one group
+      // 5. Traditional Japanese Castle / Machiya Shrine Fortress (Left)
       const towerX = W * 0.045;
       ctx.save();
       ctx.translate(towerX, groundY);
       ctx.scale(this.sizeK, this.sizeK);
       ctx.translate(-towerX, -groundY);
       const towerW = Math.max(76, W * 0.115);
-      const towerH = 82;
+      const towerH = 78;
       const towerTop = groundY - towerH;
+      const eaveH = 12;
+      const baseH = 18;
+      const baseTop = groundY - baseH;
+      const wallH = towerH - baseH;
+      const isHitTower = this.defenderHitFlash > 0.1;
 
-      // Tower main body with stone gradient
-      const tGrad = ctx.createLinearGradient(towerX, towerTop, towerX + towerW, towerTop);
-      if (this.defenderHitFlash > 0.1) {
-        tGrad.addColorStop(0, "#7f1d1d");
-        tGrad.addColorStop(1, "#991b1b");
-      } else {
-        tGrad.addColorStop(0, "#1e293b");
-        tGrad.addColorStop(0.65, "#28354d");
-        tGrad.addColorStop(1, "#162033");
-      }
-      ctx.fillStyle = tGrad;
-      ctx.strokeStyle = this.defenderHitFlash > 0.1 ? "#f87171" : "rgba(148, 163, 184, 0.38)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(towerX, towerTop, towerW, towerH, [4, 4, 0, 0]);
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle stone brick courses
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
-      ctx.lineWidth = 1;
-      for (let row = 1; row <= 4; row++) {
-        const ry = towerTop + row * 16;
+      // 5a. Ishigaki Sloped Stone Foundation (two-tone cel + stone block joints)
+      const basePath = () => {
         ctx.beginPath();
-        ctx.moveTo(towerX + 2, ry);
-        ctx.lineTo(towerX + towerW - 2, ry);
-        ctx.stroke();
-      }
-
-      // Crenellations / Battlements with highlight cap
-      const merlonCount = 4;
-      const merlonW = (towerW - 10) / merlonCount;
-      for (let b = 0; b < merlonCount; b++) {
-        const bx = towerX + 3 + b * merlonW;
-        ctx.fillStyle = "#28354d";
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
-        ctx.fillRect(bx, towerTop - 11, merlonW - 4, 11);
-        ctx.strokeRect(bx, towerTop - 11, merlonW - 4, 11);
-      }
-
-      // Fluttering Royal Indigo Banner on left edge of tower
-      const poleX = towerX + 8;
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 2;
+        ctx.moveTo(towerX - 4, groundY);
+        ctx.lineTo(towerX, baseTop);
+        ctx.lineTo(towerX + towerW, baseTop);
+        ctx.lineTo(towerX + towerW + 4, groundY);
+        ctx.closePath();
+      };
+      basePath();
+      ctx.fillStyle = isHitTower ? "#fda4af" : SK_PAL.cloudShade;
+      ctx.fill();
+      ctx.save();
+      basePath();
+      ctx.clip();
+      ctx.fillStyle = isHitTower ? "#fb7185" : "#b8b3ff";
+      ctx.fillRect(towerX + towerW * 0.66, baseTop, towerW * 0.4, baseH);
+      // Staggered stone masonry lines
+      ctx.strokeStyle = "#8b84c8";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(poleX, towerTop - 10);
-      ctx.lineTo(poleX, towerTop - 44);
+      ctx.moveTo(towerX - 3, baseTop + 9);
+      ctx.lineTo(towerX + towerW + 3, baseTop + 9);
+      [0.24, 0.52, 0.78].forEach((frac, idx) => {
+        const sx = towerX + towerW * frac;
+        if (idx % 2 === 0) {
+          ctx.moveTo(sx, baseTop);
+          ctx.lineTo(sx, baseTop + 9);
+        } else {
+          ctx.moveTo(sx, baseTop + 9);
+          ctx.lineTo(sx, groundY);
+        }
+      });
       ctx.stroke();
-      const flagWave = Math.sin(this.time * 5.2) * 3;
-      ctx.fillStyle = "#6366f1";
+      ctx.restore();
+      basePath();
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // 5b. White Shikkui Plaster Walls + Dark Cedar Timber Framing
+      ctx.fillStyle = isHitTower ? "#ffe4e6" : "#ffffff";
+      ctx.fillRect(towerX, towerTop, towerW, wallH);
+      ctx.fillStyle = isHitTower ? "#fda4af" : "#e5e2fa";
+      ctx.fillRect(towerX + towerW * 0.66, towerTop, towerW * 0.34, wallH);
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(towerX, towerTop, towerW, wallH);
+
+      // Dark timber corner pillars & mid-story horizontal beam
+      ctx.fillStyle = "#3b2d5c";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(towerX, towerTop, 5, wallH);
+      ctx.strokeRect(towerX, towerTop, 5, wallH);
+      ctx.fillRect(towerX + towerW - 5, towerTop, 5, wallH);
+      ctx.strokeRect(towerX + towerW - 5, towerTop, 5, wallH);
+      ctx.fillRect(towerX + 5, towerTop + 26, towerW - 10, 4);
+      ctx.strokeRect(towerX + 5, towerTop + 26, towerW - 10, 4);
+
+      // 5c. Koshi-mado Shoji Lattice Windows in Upper Story
+      const winY = towerTop + 8;
+      [towerX + towerW * 0.24, towerX + towerW * 0.72].forEach((wx) => {
+        const ww = 13;
+        const wh = 13;
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.fillRect(wx - ww * 0.5, winY, ww, wh);
+        ctx.strokeRect(wx - ww * 0.5, winY, ww, wh);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(wx, winY);
+        ctx.lineTo(wx, winY + wh);
+        ctx.moveTo(wx - ww * 0.5, winY + wh * 0.5);
+        ctx.lineTo(wx + ww * 0.5, winY + wh * 0.5);
+        ctx.stroke();
+      });
+
+      // 5d. Shoji Sliding Doorway + Sakura Noren Curtain
+      const gateX = towerX + towerW * 0.46;
+      const doorW = 24;
+      const doorH = 26;
+      const doorTop = baseTop - doorH + 4;
+      // Timber doorway frame
+      ctx.fillStyle = "#fef9c3";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(gateX - doorW * 0.5, doorTop, doorW, doorH);
+      ctx.strokeRect(gateX - doorW * 0.5, doorTop, doorW, doorH);
+      // Shoji lattice grid lines
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(poleX + 1, towerTop - 43);
-      ctx.quadraticCurveTo(poleX + 14, towerTop - 46 + flagWave, poleX + 24, towerTop - 38 - flagWave);
-      ctx.lineTo(poleX + 19, towerTop - 34);
-      ctx.lineTo(poleX + 24, towerTop - 29 - flagWave);
-      ctx.quadraticCurveTo(poleX + 13, towerTop - 31 + flagWave, poleX + 1, towerTop - 29);
+      ctx.moveTo(gateX, doorTop + 9);
+      ctx.lineTo(gateX, doorTop + doorH);
+      ctx.moveTo(gateX - doorW * 0.5, doorTop + 17);
+      ctx.lineTo(gateX + doorW * 0.5, doorTop + 17);
+      ctx.stroke();
+
+      // 3-Panel Sakura Noren Curtain over upper doorway
+      const norenH = 10;
+      ctx.fillStyle = SK_PAL.sakura;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(gateX - doorW * 0.5, doorTop, doorW, norenH);
+      ctx.strokeRect(gateX - doorW * 0.5, doorTop, doorW, norenH);
+      ctx.beginPath();
+      ctx.moveTo(gateX - doorW / 6, doorTop + 2);
+      ctx.lineTo(gateX - doorW / 6, doorTop + norenH);
+      ctx.moveTo(gateX + doorW / 6, doorTop + 2);
+      ctx.lineTo(gateX + doorW / 6, doorTop + norenH);
+      ctx.stroke();
+      // Tiny white crest diamond in middle noren panel
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(gateX, doorTop + 2.5);
+      ctx.lineTo(gateX + 2.4, doorTop + 5);
+      ctx.lineTo(gateX, doorTop + 7.5);
+      ctx.lineTo(gateX - 2.4, doorTop + 5);
       ctx.closePath();
       ctx.fill();
 
-      // Warm Glowing Arched Citadel Windows
-      const winY = towerTop + 20;
-      [towerX + towerW * 0.28, towerX + towerW * 0.72].forEach((wx) => {
+      // Stone entrance step over ishigaki base
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.fillRect(gateX - 15, groundY - 6, 30, 6);
+      ctx.strokeRect(gateX - 15, groundY - 6, 30, 6);
+      ctx.fillStyle = "#e5e2fa";
+      ctx.fillRect(gateX - 13, groundY - 12, 26, 6);
+      ctx.strokeRect(gateX - 13, groundY - 12, 26, 6);
+
+      // 5e. Hanging Chochin Paper Lanterns under eaves
+      const lanternSway = calm ? 0 : Math.sin(this.time * 3.2) * 1.1;
+      [towerX + 9, towerX + towerW - 9].forEach((lx) => {
+        const ly = towerTop + 8;
         ctx.save();
-        ctx.fillStyle = "#fbbf24";
-        ctx.shadowColor = "rgba(251, 191, 36, 0.8)";
-        ctx.shadowBlur = 10;
+        ctx.translate(lx, ly - 5);
+        ctx.rotate(lanternSway * 0.04);
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(wx, winY, 4.5, Math.PI, 0);
-        ctx.lineTo(wx + 4.5, winY + 9);
-        ctx.lineTo(wx - 4.5, winY + 9);
-        ctx.closePath();
+        ctx.ellipse(0, 6, 4.5, 5.5, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+        // Glowing warm belly & ink caps
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(-3.6, 4.3, 7.2, 3.4);
+        ctx.fillStyle = SK_PAL.ink;
+        ctx.fillRect(-2.6, 0, 5.2, 2);
+        ctx.fillRect(-2.6, 10.6, 5.2, 2);
         ctx.restore();
       });
 
-      // Flickering Torch Brazier on right parapet corner
-      const torchX = towerX + towerW - 6;
-      const torchY = towerTop - 12;
-      const flicker = 0.85 + Math.sin(this.time * 17) * 0.15;
-      ctx.save();
-      const torchGlow = ctx.createRadialGradient(torchX, torchY - 4, 2, torchX, torchY - 4, 28 * flicker);
-      torchGlow.addColorStop(0, "rgba(251, 146, 60, 0.55)");
-      torchGlow.addColorStop(0.5, "rgba(249, 115, 22, 0.18)");
-      torchGlow.addColorStop(1, "rgba(249, 115, 22, 0)");
-      ctx.fillStyle = torchGlow;
+      // 5f. Traditional Vertical Japanese Nobori Banner (Left side)
+      const poleX = towerX + 3;
+      const poleTop = towerTop - 44;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.3;
       ctx.beginPath();
-      ctx.arc(torchX, torchY - 4, 28 * flicker, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
+      ctx.moveTo(poleX, towerTop - 8);
+      ctx.lineTo(poleX, poleTop);
+      ctx.lineTo(poleX - 11, poleTop);
+      ctx.stroke();
+      const flagWave = calm ? 0 : Math.sin(this.time * 5.2) * 2.2;
+      ctx.fillStyle = SK_PAL.sakura;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.arc(torchX, torchY - 3, 3.2 * flicker, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Glowing Arcane Portal Gate Arch
-      ctx.save();
-      const gateX = towerX + towerW * 0.5;
-      const gateGrad = ctx.createLinearGradient(gateX, groundY - 30, gateX, groundY);
-      gateGrad.addColorStop(0, "rgba(99, 102, 241, 0.55)");
-      gateGrad.addColorStop(1, "#090d1a");
-      ctx.fillStyle = gateGrad;
-      ctx.strokeStyle = "rgba(129, 140, 248, 0.6)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(gateX, groundY - 18, 15, Math.PI, 0);
-      ctx.lineTo(gateX + 15, groundY);
-      ctx.lineTo(gateX - 15, groundY);
+      ctx.moveTo(poleX - 10, poleTop + 1);
+      ctx.lineTo(poleX - 1, poleTop + 1);
+      ctx.quadraticCurveTo(poleX - 1 + flagWave * 0.5, poleTop + 13, poleX - 1 + flagWave, poleTop + 26);
+      ctx.lineTo(poleX - 5.5 + flagWave, poleTop + 23);
+      ctx.lineTo(poleX - 10 + flagWave, poleTop + 26);
+      ctx.quadraticCurveTo(poleX - 10 + flagWave * 0.5, poleTop + 13, poleX - 10, poleTop + 1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.restore();
-
-      // 6. Detailed Arcane Ranger Hero on Watchtower
-      const dx = W * 0.145 + this.defenderRecoil;
-      const dy = towerTop - 11;
-
-      // Animated Flowing Cloak
-      ctx.save();
-      const capeGrad = ctx.createLinearGradient(dx - 24, dy - 22, dx, dy);
-      capeGrad.addColorStop(0, "#4338ca");
-      capeGrad.addColorStop(1, "#818cf8");
-      ctx.fillStyle = capeGrad;
-      const cw = Math.sin(this.time * 6.5) * 4;
+      // White diamond mon emblem on nobori
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.moveTo(dx - 3, dy - 22);
-      ctx.quadraticCurveTo(dx - 16, dy - 14 + cw, dx - 24, dy - 1 + cw * 0.8);
-      ctx.lineTo(dx - 8, dy - 2);
+      ctx.moveTo(poleX - 5.5 + flagWave * 0.4, poleTop + 9);
+      ctx.lineTo(poleX - 2.8 + flagWave * 0.4, poleTop + 13);
+      ctx.lineTo(poleX - 5.5 + flagWave * 0.4, poleTop + 17);
+      ctx.lineTo(poleX - 8.2 + flagWave * 0.4, poleTop + 13);
       ctx.closePath();
       ctx.fill();
 
-      // Armored Torso & Legs
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(dx - 5, dy - 10, 4, 10);
-      ctx.fillRect(dx + 1, dy - 10, 4, 10);
+      // 5g. Sweeping Curved Kawara Tiled Japanese Roof (Sori-yane)
+      // Ridge beam sits at towerTop - eaveH (dy) so the Chibi Hero stands directly atop it!
+      const ov = 9;
+      const roofLeft = towerX - ov;
+      const roofRight = towerX + towerW + ov;
+      const ridgeY = towerTop - eaveH;
+      const ridgeLeft = towerX + 2;
+      const ridgeRight = towerX + towerW - 2;
 
-      const armorGrad = ctx.createLinearGradient(dx - 7, dy - 24, dx + 7, dy - 8);
-      armorGrad.addColorStop(0, "#f1f5f9");
-      armorGrad.addColorStop(1, "#94a3b8");
-      ctx.fillStyle = armorGrad;
-      ctx.beginPath();
-      ctx.roundRect(dx - 7, dy - 24, 14, 16, 4);
+      const roofPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(roofLeft - 3, towerTop - 5);
+        ctx.quadraticCurveTo(towerX - 2, towerTop - 3, ridgeLeft, ridgeY);
+        ctx.lineTo(ridgeRight, ridgeY);
+        ctx.quadraticCurveTo(towerX + towerW + 2, towerTop - 3, roofRight + 3, towerTop - 5);
+        ctx.quadraticCurveTo(towerX + towerW + 2, towerTop + 4, towerX + towerW + 1, towerTop + 2);
+        ctx.lineTo(towerX - 1, towerTop + 2);
+        ctx.quadraticCurveTo(towerX - 2, towerTop + 4, roofLeft - 3, towerTop - 5);
+        ctx.closePath();
+      };
+      roofPath();
+      ctx.fillStyle = SK_PAL.periwinkle;
       ctx.fill();
-
-      // Hooded Helmet + Glowing Visor
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.arc(dx, dy - 31, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = this.weaponColor;
-      ctx.shadowColor = this.weaponColor;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.roundRect(dx + 1, dy - 33, 7.5, 4, 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Sleek Arcane Rail-Cannon / Energy Bow
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(dx + 3, dy - 16);
-      ctx.lineTo(dx + 25, dy - 16);
+      // Lower eave cel shadow
+      ctx.save();
+      roofPath();
+      ctx.clip();
+      ctx.fillStyle = "#5a4fd8";
+      ctx.fillRect(roofLeft - 6, towerTop - 4, towerW + ov * 2 + 12, 10);
+      // Curved Kawara tile rib lines
+      ctx.strokeStyle = "#483ec2";
+      ctx.lineWidth = 1.6;
+      for (let tx = ridgeLeft + 8; tx <= ridgeRight - 6; tx += 11) {
+        ctx.beginPath();
+        ctx.moveTo(tx, ridgeY + 2);
+        ctx.lineTo(tx, towerTop + 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      roofPath();
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.strokeStyle = this.weaponColor;
+
+      // White/lavender horizontal ridge cap (Mune) + Gold Onigawara end caps
+      ctx.fillStyle = "#e5e2fa";
+      ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(dx + 10, dy - 16);
-      ctx.lineTo(dx + 24, dy - 16);
+      ctx.roundRect(ridgeLeft - 2, ridgeY - 1, ridgeRight - ridgeLeft + 4, 4.2, 2);
+      ctx.fill();
       ctx.stroke();
+
+      // Gold Shachihoko / Onigawara roof finial on left ridge edge
+      ctx.fillStyle = SK_PAL.gold;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(ridgeLeft - 1, ridgeY - 1.5, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // End-tile medallions (Nokimarugawara) along eave rim
+      ctx.fillStyle = "#fef08a";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.3;
+      for (let tx = towerX + 7; tx <= towerX + towerW - 7; tx += 11) {
+        ctx.beginPath();
+        ctx.arc(tx, towerTop + 0.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 6. Sakuga Anime Chibi Defender Hero atop Watchtower
+      const dx = W * 0.145 + this.defenderRecoil;
+      const dy = towerTop - eaveH;
+      const bob = calm ? 0 : Math.sin(this.time * 4.6) * 1.4;
+      const tilt = this.defenderRecoil * 0.014;
+      const isHurt = this.defenderHitFlash > 0.15;
+      const isCharged = this.chargeRatio > 0.45 || this.defenderRecoil < -2;
+
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(tilt);
+
+      // Flowing Sakura Headband Twin Ribbons (behind body)
+      const ribWave1 = calm ? 0 : Math.sin(this.time * 7.2) * 4;
+      const ribWave2 = calm ? 0 : Math.cos(this.time * 6.4) * 3.2;
+      ctx.fillStyle = SK_PAL.sakura;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -29 + bob);
+      ctx.quadraticCurveTo(-20, -30 + bob + ribWave1, -32, -23 + bob - ribWave1 * 0.6);
+      ctx.lineTo(-27, -18 + bob - ribWave1 * 0.4);
+      ctx.quadraticCurveTo(-16, -24 + bob + ribWave1 * 0.8, -5, -24 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ff85bd";
+      ctx.beginPath();
+      ctx.moveTo(-7, -27 + bob);
+      ctx.quadraticCurveTo(-19, -21 + bob + ribWave2, -28, -14 + bob - ribWave2 * 0.5);
+      ctx.lineTo(-22, -11 + bob - ribWave2 * 0.4);
+      ctx.quadraticCurveTo(-14, -17 + bob + ribWave2 * 0.7, -5, -22 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Two-Tone Periwinkle Chibi Mini-Cape
+      const capeWave = calm ? 0 : Math.sin(this.time * 6.2) * 3;
+      const capePath = () => {
+        ctx.beginPath();
+        ctx.moveTo(-4, -18 + bob);
+        ctx.quadraticCurveTo(-16, -12 + bob + capeWave, -20, -2 + capeWave * 0.5);
+        ctx.lineTo(-6, -2);
+        ctx.closePath();
+      };
+      capePath();
+      ctx.fillStyle = SK_PAL.periwinkle;
+      ctx.fill();
+      ctx.save();
+      capePath();
+      ctx.clip();
+      ctx.fillStyle = "#5a4fd8";
+      ctx.fillRect(-22, -10, 18, 12);
+      ctx.restore();
+      capePath();
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+
+      // Stubby Chibi Boots (planted at y = -6..0)
+      [-5.5, 1.5].forEach((bx) => {
+        ctx.fillStyle = SK_PAL.ink;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, -6.5, 5.2, 6.5, 2.6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.fillRect(bx + 0.6, -6.2, 4, 1.8);
+      });
+
+      // Chibi Flared Battle Tunic (two-tone white + lavender shadow, belt + buckle)
+      const tunicPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(-6, -18 + bob);
+        ctx.lineTo(6.5, -18 + bob);
+        ctx.lineTo(9, -5 + bob * 0.4);
+        ctx.lineTo(-8.5, -5 + bob * 0.4);
+        ctx.closePath();
+      };
+      tunicPath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.save();
+      tunicPath();
+      ctx.clip();
+      ctx.fillStyle = SK_PAL.cloudShade;
+      ctx.fillRect(-10, -18 + bob, 7.5, 16);
+      ctx.restore();
+      tunicPath();
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Belt Sash + Gold Buckle
+      ctx.fillStyle = SK_PAL.periwinkle;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(-7.2, -11.5 + bob * 0.7, 14.8, 3.2);
+      ctx.strokeRect(-7.2, -11.5 + bob * 0.7, 14.8, 3.2);
+      ctx.fillStyle = SK_PAL.gold;
+      ctx.fillRect(-0.8, -11.8 + bob * 0.7, 3.4, 3.8);
+
+      // Cute Back Arm tucked near waist
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-6.5, -12.5 + bob, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Big Expressive Anime Chibi Head (cx = 1, cy = -29 + bob)
+      const hx = 1;
+      const hy = -29 + bob;
+
+      // Back Hair Volume (deep indigo-violet framing back & sides)
+      ctx.fillStyle = "#2c2463";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.ellipse(hx - 2.2, hy - 0.5, 14.5, 13.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chibi Face Oval (warm peach two-tone cel + rounded cheek)
+      const facePath = () => {
+        ctx.beginPath();
+        ctx.ellipse(hx + 1.2, hy + 1.4, 12.6, 11.2, 0, 0, Math.PI * 2);
+      };
+      facePath();
+      ctx.fillStyle = "#fff0e5";
+      ctx.fill();
+      ctx.save();
+      facePath();
+      ctx.clip();
+      ctx.fillStyle = "#fbd4be";
+      ctx.beginPath();
+      ctx.ellipse(hx - 6.5, hy + 6, 10, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      facePath();
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      // Sakura Cheek Blushes
+      ctx.fillStyle = "#ff9ec9";
+      ctx.beginPath();
+      ctx.ellipse(hx - 1.5, hy + 4.8, 2.4, 1.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(hx + 10.6, hy + 4.8, 2.1, 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expressive Chibi Eyes (3/4 right-facing toward monster)
+      if (isHurt) {
+        // Hurt anime > < eyes
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(hx - 0.5, hy - 0.8);
+        ctx.lineTo(hx + 3.2, hy + 1.5);
+        ctx.lineTo(hx - 0.5, hy + 3.6);
+        ctx.moveTo(hx + 11.2, hy - 0.8);
+        ctx.lineTo(hx + 7.8, hy + 1.5);
+        ctx.lineTo(hx + 11.2, hy + 3.6);
+        ctx.stroke();
+      } else {
+        const irisColor = this.chargeRatio > 0.45 ? SK_PAL.sakura : SK_PAL.periwinkle;
+        [
+          { ex: hx + 1.8, rx: 3.1, ry: 3.9 },
+          { ex: hx + 9.4, rx: 2.7, ry: 3.7 },
+        ].forEach((eye) => {
+          // White sclera
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(eye.ex, hy + 1.5, eye.rx, eye.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Colorful anime iris
+          ctx.fillStyle = irisColor;
+          ctx.beginPath();
+          ctx.ellipse(eye.ex + 0.4, hy + 1.8, eye.rx * 0.78, eye.ry * 0.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Deep ink pupil
+          ctx.fillStyle = SK_PAL.ink;
+          ctx.beginPath();
+          ctx.arc(eye.ex + 0.5, hy + 1.8, eye.rx * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          // Glossy anime catchlights
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(eye.ex - 0.5, hy + 0.1, eye.rx * 0.36, 0, Math.PI * 2);
+          ctx.arc(eye.ex + 1.0, hy + 3.1, eye.rx * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          // Thick upper eyelash + delicate lower rim
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(eye.ex, hy + 1.3, eye.rx + 0.3, eye.ry * 0.92, 0, Math.PI * 1.08, Math.PI * 1.94);
+          ctx.stroke();
+        });
+      }
+
+      // Cute Chibi Mouth
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 1.8;
+      if (isHurt) {
+        ctx.beginPath();
+        ctx.moveTo(hx + 3.8, hy + 7.2);
+        ctx.quadraticCurveTo(hx + 5.8, hy + 5.6, hx + 7.8, hy + 7.2);
+        ctx.stroke();
+      } else if (isCharged) {
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.beginPath();
+        ctx.ellipse(hx + 6, hy + 6.4, 2.0, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(hx + 5.8, hy + 5.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Layered Anime Front Bangs + Crown Cel Highlight
+      ctx.fillStyle = "#2c2463";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(hx - 0.6, hy - 2.6, 13.6, Math.PI * 0.96, Math.PI * 2.04);
+      // Spiky-cute chibi fringe tips
+      ctx.lineTo(hx + 12.2, hy - 1.5);
+      ctx.lineTo(hx + 8.6, hy - 5.2);
+      ctx.lineTo(hx + 5.8, hy - 1.2);
+      ctx.lineTo(hx + 2.2, hy - 5.8);
+      ctx.lineTo(hx - 2.2, hy - 1.4);
+      ctx.lineTo(hx - 6.8, hy - 5.5);
+      ctx.lineTo(hx - 10.6, hy + 2.5);
+      ctx.lineTo(hx - 13.8, hy - 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Flat cel hair highlight arc
+      ctx.strokeStyle = SK_PAL.periwinkle;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(hx - 0.6, hy - 3.6, 9.8, Math.PI * 1.18, Math.PI * 1.72);
+      ctx.stroke();
+
+      // Sakura Headband + Tiny Gold Star Emblem
+      ctx.fillStyle = SK_PAL.sakura;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(hx - 12.2, hy - 10.8, 24.4, 4.2, 2.1);
+      ctx.fill();
+      ctx.stroke();
+      this.drawKira(ctx, hx - 7.5, hy - 8.7, 3.6, "#fef08a", SK_PAL.ink);
+
+      // Signature Bouncing Ahoge strand on top of head
+      const ahogeSway = calm ? 0 : Math.sin(this.time * 5.2) * 2.2;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(hx - 1.5, hy - 15.8);
+      ctx.quadraticCurveTo(hx - 4.5 + ahogeSway, hy - 24, hx + 4 + ahogeSway, hy - 22.5);
+      ctx.stroke();
+
+      // Spirit Wand / Magical Staff + Cute Gloved Front Hand
+      const wandY = -14 + bob * 0.5;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(3, wandY);
+      ctx.lineTo(24.5, wandY);
+      ctx.stroke();
+      ctx.strokeStyle = this.weaponColor;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(5, wandY);
+      ctx.lineTo(23.5, wandY);
+      ctx.stroke();
+
+      // Cute Chibi Gloved Hand gripping wand
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(6.5, wandY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ornate Sakuga Star-Crest Tip (grows & spins when charging, zero blur)
+      ctx.save();
+      ctx.translate(25.5, wandY);
+      const hasCharge = this.chargeRatio > 0.01 && this.monsterAlive;
+      const tipR = hasCharge
+        ? 6.5 + this.chargeRatio * 9.5 + (calm ? 0 : Math.sin(this.time * 16) * 1.4)
+        : 5.5;
+      if (hasCharge) {
+        ctx.rotate(calm ? 0 : this.time * 4.5);
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, tipR * 0.76, 0, Math.PI * 1.4);
+        ctx.stroke();
+      } else if (!calm) {
+        ctx.rotate(this.time * 1.2);
+      }
+      this.drawKira(ctx, 0, 0, tipR, this.weaponColor, SK_PAL.ink);
       ctx.restore();
 
-      // Live Typing Charge Orb at weapon tip!
-      if (this.chargeRatio > 0.01 && this.monsterAlive) {
-        const orbR = 4 + this.chargeRatio * 10 + Math.sin(this.time * 18) * 1.5;
-        ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = this.weaponColor;
-        ctx.shadowBlur = 16 + this.chargeRatio * 18;
-        ctx.beginPath();
-        ctx.arc(dx + 27, dy - 16, orbR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = this.weaponColor;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(dx + 27, dy - 16, orbR + 4, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
+      ctx.restore(); // end chibi hero transform
 
-      // Shield Dome around Fortress if active
+      // Cel-Shaded Energy Barrier Dome (when Shield active)
       if (this.hasShield) {
         ctx.save();
-        const pulse = 0.32 + 0.14 * Math.sin(this.time * 4.5);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${(pulse + 0.45).toFixed(2)})`;
-        ctx.fillStyle = `rgba(56, 189, 248, ${(pulse * 0.3).toFixed(2)})`;
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 16;
+        const cx = towerX + towerW * 0.56;
+        const cy = groundY - 40;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
         ctx.beginPath();
-        ctx.arc(towerX + towerW * 0.55, groundY - 40, 72, -Math.PI * 0.55, Math.PI * 0.52);
-        ctx.stroke();
+        ctx.arc(cx, cy, 72, -Math.PI * 0.55, Math.PI * 0.52);
         ctx.fill();
+        // Inner sky rim
+        ctx.strokeStyle = SK_PAL.ice;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 70, -Math.PI * 0.55, Math.PI * 0.52);
+        ctx.stroke();
+        // Crisp ink outer dashed arc
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([12, 7]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 73, -Math.PI * 0.55, Math.PI * 0.52);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        this.drawKira(ctx, cx + 68, cy - 22, 7, "#ffffff", SK_PAL.ink);
         ctx.restore();
       }
-      ctx.restore(); // end scaled citadel group
+      ctx.restore(); // end scaled watchtower group
 
-      // 7. Tether String from Fixed Sky Cloud -> Approaching Monster + Monster itself
+      // 7. Dashed Cel Speech-Tether + Monster
       if (this.monsterAlive) {
         const mon = this.getMonsterPos();
         if (state.phase === "answering") {
@@ -4670,83 +5223,155 @@ function filterAndRenderIpa() {
         this.drawMonster(ctx, mon.x, mon.y, this.monsterTier);
       }
 
-      // 8. Projectiles
+      // 8. Cel Crescent / Star Projectiles (no blur!)
       this.projectiles.forEach((p) => {
         ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 18;
+        ctx.translate(p.x, p.y);
+        const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
+        ctx.rotate(ang);
+        // Trailing speed lines
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-p.radius * 2.8, -p.radius * 0.55);
+        ctx.lineTo(-p.radius * 1.1, -p.radius * 0.55);
+        ctx.moveTo(-p.radius * 2.4, p.radius * 0.55);
+        ctx.lineTo(-p.radius * 1.0, p.radius * 0.55);
+        ctx.stroke();
+
+        // Crescent outer shell
         ctx.fillStyle = p.color;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 0.72, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, p.radius * 1.35, p.radius * 0.95, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Crisp white inner core
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(p.radius * 0.25, 0, p.radius * 0.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
-      // 9. Shockwaves
+      // 9. Thinning Cel Shockwaves (leave by thinning lineWidth to 0)
       this.shockwaves.forEach((sw) => {
-        const alpha = Math.max(0, sw.life / sw.maxLife);
+        const frac = Math.max(0, sw.life / sw.maxLife);
+        if (frac <= 0.02) return;
         ctx.save();
         ctx.strokeStyle = sw.color;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 4.5 * frac;
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2 * frac;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r + 2, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       });
 
-      // 10. Particles
+      // 10. Shrinking Cel Particles (leave by shrinking size to 0!)
       this.particles.forEach((pt) => {
-        const alpha = Math.max(0, pt.life / pt.maxLife);
+        const scale = Math.max(0, pt.life / pt.maxLife);
+        const rad = pt.r * scale;
+        if (rad < 0.6) return;
         ctx.save();
-        ctx.globalAlpha = alpha;
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
         ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = Math.max(1, 1.8 * scale);
+        if (pt.kind === "shard") {
+          ctx.beginPath();
+          ctx.moveTo(0, -rad * 1.4);
+          ctx.lineTo(rad * 0.8, 0);
+          ctx.lineTo(0, rad * 1.4);
+          ctx.lineTo(-rad * 0.8, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
         ctx.restore();
       });
 
-      // 11. Frozen Snowflakes Overlay
+      // 11. Frozen Snowflakes Overlay (crisp cel ice diamonds)
       if (this.isFrozen) {
-        ctx.fillStyle = "rgba(224, 242, 254, 0.82)";
         this.snowflakes.forEach((sf) => {
+          const sx = sf.x * W;
+          const sy = sf.y * H;
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = SK_PAL.ice;
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(sf.x * W, sf.y * H, sf.r, 0, Math.PI * 2);
+          ctx.moveTo(sx, sy - sf.r);
+          ctx.lineTo(sx + sf.r * 0.8, sy);
+          ctx.lineTo(sx, sy + sf.r);
+          ctx.lineTo(sx - sf.r * 0.8, sy);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
         });
       }
 
-      // 11b. Danger red vignette inside the stage when the monster is close
-      if (this.isDanger && !this.isFrozen) {
-        const pulse = 0.18 + 0.12 * Math.abs(Math.sin(this.time * 5));
-        const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.7);
-        vg.addColorStop(0, "rgba(220, 38, 38, 0)");
-        vg.addColorStop(1, `rgba(220, 38, 38, ${pulse.toFixed(2)})`);
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, W, H);
-      }
-      // Boss wave: crimson sky tint
-      if (this.monsterTier.key === "boss" && this.monsterAlive) {
-        ctx.fillStyle = "rgba(127, 29, 29, 0.12)";
-        ctx.fillRect(0, 0, W, groundY);
+      // 11b. Manga Edge Speed-Lines on Danger or Boss wave (edge-only, never blocking center bubble)
+      if (((this.isDanger && !this.isFrozen) || isBoss) && !calm) {
+        ctx.save();
+        const lineColor = this.isDanger && !this.isFrozen ? SK_PAL.danger : SK_PAL.sakura;
+        ctx.fillStyle = lineColor;
+        const wedgeCount = 16;
+        const pulse = Math.floor(this.time * 12);
+        for (let i = 0; i < wedgeCount; i++) {
+          const ang = (i * Math.PI * 2) / wedgeCount + (pulse % 2) * 0.08;
+          const cos = Math.cos(ang);
+          const sin = Math.sin(ang);
+          const edgeX = W * 0.5 + cos * (W * 0.56);
+          const edgeY = H * 0.5 + sin * (H * 0.58);
+          const innerX = W * 0.5 + cos * (W * 0.44);
+          const innerY = H * 0.5 + sin * (H * 0.43);
+          const nx = -sin * 3.5;
+          const ny = cos * 3.5;
+          ctx.beginPath();
+          ctx.moveTo(edgeX + nx, edgeY + ny);
+          ctx.lineTo(innerX, innerY);
+          ctx.lineTo(edgeX - nx, edgeY - ny);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
-      // 12. Floating Combat Texts
-      this.floatTexts.forEach((ft) => {
-        const alpha = Math.max(0, ft.life / ft.maxLife);
+      // 11c. 2-Frame Crisp Anime Impact Flash
+      if (this.impactFlash > 0 && !calm) {
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      // 12. Bold Anime Outlined Combat Texts
+      this.floatTexts.forEach((ft) => {
+        const lifeRatio = Math.max(0, ft.life / ft.maxLife);
+        const popScale = lifeRatio > 0.85 ? 1 + (1 - lifeRatio) * 1.4 : lifeRatio < 0.25 ? lifeRatio * 4 : 1;
+        if (popScale <= 0.05) return;
+        ctx.save();
+        ctx.translate(ft.x, ft.y);
+        ctx.scale(popScale, popScale);
+        ctx.font = "900 italic 19px 'Nunito', 'Plus Jakarta Sans', sans-serif";
         ctx.textAlign = "center";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.strokeText(ft.text, 0, 0);
         ctx.fillStyle = ft.color;
-        ctx.shadowColor = "rgba(0,0,0,0.75)";
-        ctx.shadowBlur = 8;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.fillText(ft.text, 0, 0);
         ctx.restore();
       });
 
@@ -4758,46 +5383,46 @@ function filterAndRenderIpa() {
       const py = groundY - 34 * k;
       const rx = 20 * k;
       const ry = 34 * k;
-      const portalColor = this.monsterTier.glow || "#a855f7";
+      const calm = this.isCalm();
+      const ringColor = this.monsterTier.accent || SK_PAL.sakura;
       ctx.save();
-      // Outer aura
-      const aura = ctx.createRadialGradient(px, py, 4, px, py, ry * 1.6);
-      aura.addColorStop(0, "rgba(168, 85, 247, 0.45)");
-      aura.addColorStop(1, "rgba(168, 85, 247, 0)");
-      ctx.fillStyle = aura;
+
+      // Flat cel shrine pillars
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(px - rx - 9 * k, groundY - 72 * k, 8 * k, 72 * k);
+      ctx.strokeRect(px - rx - 9 * k, groundY - 72 * k, 8 * k, 72 * k);
+      ctx.fillRect(px + rx + 1 * k, groundY - 72 * k, 8 * k, 72 * k);
+      ctx.strokeRect(px + rx + 1 * k, groundY - 72 * k, 8 * k, 72 * k);
+
+      // Pillar caps
+      ctx.fillStyle = SK_PAL.periwinkle;
       ctx.beginPath();
-      ctx.arc(px, py, ry * 1.6, 0, Math.PI * 2);
+      ctx.arc(px - rx - 5 * k, groundY - 76 * k, 4.2 * k, 0, Math.PI * 2);
+      ctx.arc(px + rx + 5 * k, groundY - 76 * k, 4.2 * k, 0, Math.PI * 2);
       ctx.fill();
-      // Swirling vortex core
-      const core = ctx.createRadialGradient(px, py, 2, px, py, ry);
-      core.addColorStop(0, "#0b0420");
-      core.addColorStop(0.6, "#3b0764");
-      core.addColorStop(1, "rgba(168, 85, 247, 0.85)");
-      ctx.fillStyle = core;
+      ctx.stroke();
+
+      // Portal core (deep ink + periwinkle interior)
+      ctx.fillStyle = SK_PAL.ink;
       ctx.beginPath();
       ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Rotating rings
-      ctx.strokeStyle = portalColor;
-      ctx.lineWidth = 2;
-      ctx.shadowColor = portalColor;
-      ctx.shadowBlur = 14;
-      for (let r = 0; r < 3; r++) {
-        const rot = this.time * (1.4 + r * 0.6) + r * 2;
+      ctx.fillStyle = SK_PAL.periwinkle;
+      ctx.beginPath();
+      ctx.ellipse(px, py, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp rotating cel arcs
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2.6;
+      for (let r = 0; r < 2; r++) {
+        const rot = (calm ? 0 : this.time * (1.8 + r * 0.8)) + r * 2.1;
         ctx.beginPath();
-        ctx.ellipse(px, py, rx * (1 - r * 0.22), ry * (1 - r * 0.22), 0, rot, rot + Math.PI * 1.2);
+        ctx.ellipse(px, py, rx * (1 - r * 0.28), ry * (1 - r * 0.28), 0, rot, rot + Math.PI * 1.15);
         ctx.stroke();
       }
-      // Stone frame pillars
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(px - rx - 8 * k, groundY - 74 * k, 7 * k, 74 * k);
-      ctx.fillRect(px + rx + 1 * k, groundY - 74 * k, 7 * k, 74 * k);
-      ctx.fillStyle = "#a855f7";
-      ctx.beginPath();
-      ctx.arc(px - rx - 4.5 * k, groundY - 78 * k, 3.5 * k, 0, Math.PI * 2);
-      ctx.arc(px + rx + 4.5 * k, groundY - 78 * k, 3.5 * k, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     },
 
@@ -4809,229 +5434,352 @@ function filterAndRenderIpa() {
       const endY = mon.y - 26 * this.getMonsterScale();
 
       const midX = (startX + endX) * 0.5;
-      const midY = Math.max(startY + 20, (startY + endY) * 0.5 + 18);
+      const midY = Math.max(startY + 18, (startY + endY) * 0.5 + 16);
 
-      let strokeColor = "rgba(165, 180, 252, 0.52)";
-      let dotColor = "#a5b4fc";
+      let strokeColor = SK_PAL.line;
+      let dotColor = SK_PAL.sakura;
       if (this.isFrozen) {
-        strokeColor = "rgba(125, 211, 252, 0.85)";
-        dotColor = "#bae6fd";
+        strokeColor = "#0284c7";
+        dotColor = SK_PAL.ice;
       } else if (this.isDanger) {
-        strokeColor = "rgba(248, 113, 113, 0.9)";
-        dotColor = "#fca5a5";
+        strokeColor = SK_PAL.danger;
+        dotColor = SK_PAL.danger;
       } else if (this.chargeRatio > 0) {
-        strokeColor = "rgba(56, 189, 248, 0.85)";
-        dotColor = "#7dd3fc";
+        strokeColor = SK_PAL.ink;
+        dotColor = SK_PAL.sakura;
       }
 
       ctx.save();
-      // Soft outer glow tether
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.lineDashOffset = -this.time * 26;
-      ctx.shadowColor = dotColor;
-      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 6]);
+      ctx.lineDashOffset = this.isCalm() ? 0 : -this.time * 28;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       ctx.quadraticCurveTo(midX, midY, endX, endY);
       ctx.stroke();
-
-      // Anchor nodes + subtle target reticle ring on monster head
       ctx.setLineDash([]);
-      ctx.fillStyle = dotColor;
-      ctx.beginPath();
-      ctx.arc(startX, startY, 3.5, 0, Math.PI * 2);
-      ctx.arc(endX, endY, 3.5, 0, Math.PI * 2);
-      ctx.fill();
 
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 1.2;
+      // Crisp manga diamond lock-on reticle at monster end
+      ctx.fillStyle = dotColor;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(endX, endY, 7 + Math.sin(this.time * 6) * 1.5, 0, Math.PI * 2);
+      ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+
+      ctx.save();
+      ctx.translate(endX, endY);
+      ctx.rotate(this.isCalm() ? Math.PI / 4 : Math.PI / 4 + this.time * 1.8);
+      const rs = 6;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.fillStyle = dotColor;
+      ctx.fillRect(-rs * 0.5, -rs * 0.5, rs, rs);
+      ctx.strokeRect(-rs * 0.5, -rs * 0.5, rs, rs);
+      ctx.restore();
       ctx.restore();
     },
 
     drawMonster(ctx, x, y, tier) {
       const s = this.getMonsterScale();
       const isHit = this.monsterHitFlash > 0.15;
+      const calm = this.isCalm();
 
       ctx.save();
       ctx.translate(x, y);
 
-      // Soft Ground Shadow
-      ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+      // Flat cel ground shadow
+      ctx.fillStyle = "#c9c4f5";
       ctx.beginPath();
-      ctx.ellipse(0, 23 * s, 25 * s, 7 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 23 * s, 25 * s, 6.5 * s, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Danger Red Aura when timer <= 5s
+      // Crisp manga Danger Ring
       if (this.isDanger && !this.isFrozen) {
-        const pulseR = 34 * s + Math.sin(this.time * 16) * 4;
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.8)";
-        ctx.lineWidth = 2.5;
+        const pulseR = 34 * s + (calm ? 0 : Math.sin(this.time * 14) * 3);
+        ctx.strokeStyle = SK_PAL.danger;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 6]);
         ctx.beginPath();
         ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.setLineDash([]);
       }
 
-      ctx.shadowColor = tier.glow;
-      ctx.shadowBlur = this.isDanger ? 24 : 16;
-
       if (tier.key === "slime") {
-        // Richly Shaded Translucent Neon Slime with Squash & Stretch + Glossy Highlight
-        const squash = this.isFrozen ? 0 : Math.sin(this.time * 6.5) * 0.08;
-        ctx.scale(1 + squash, 1 - squash);
+        // MOCHI SLIME — Two-tone cel blob with volume-preserving squash & stretch
+        const squash = this.isFrozen || calm ? 0 : Math.sin(this.time * 6.8) * 0.08;
+        const sx = 1 + squash;
+        const sy = 1 / sx;
+        ctx.scale(sx, sy);
 
-        const slimeGrad = ctx.createRadialGradient(-6 * s, -6 * s, 3 * s, 0, 6 * s, 26 * s);
-        if (isHit) {
-          slimeGrad.addColorStop(0, "#ffffff");
-          slimeGrad.addColorStop(1, "#a7f3d0");
-        } else {
-          slimeGrad.addColorStop(0, "#6ee7b7");
-          slimeGrad.addColorStop(0.55, "#10b981");
-          slimeGrad.addColorStop(1, "#065f46");
+        const bodyPath = () => {
+          ctx.beginPath();
+          ctx.arc(0, 3 * s, 22 * s, Math.PI, 0);
+          ctx.lineTo(24 * s, 19 * s);
+          ctx.quadraticCurveTo(0, 25 * s, -24 * s, 19 * s);
+          ctx.closePath();
+        };
+
+        // Light tone + clipped lower shadow tone
+        bodyPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          bodyPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(6 * s, 15 * s, 26 * s, 14 * s, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
-        ctx.fillStyle = slimeGrad;
+        // Bold ink outline
+        bodyPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Crisp anime specular highlight + pink blush cheeks
+        ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(0, 3 * s, 22 * s, Math.PI, 0);
-        ctx.lineTo(24 * s, 19 * s);
-        ctx.quadraticCurveTo(0, 26 * s, -24 * s, 19 * s);
-        ctx.closePath();
+        ctx.ellipse(-9 * s, -8 * s, 5.5 * s, 2.8 * s, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.beginPath();
+        ctx.ellipse(-13 * s, 6 * s, 3.2 * s, 1.8 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(7 * s, 6 * s, 3.2 * s, 1.8 * s, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Glossy specular shine + inner jelly bubbles
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        // Tiny bouncing sakura mochi stem on top
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(-8 * s, -8 * s, 6 * s, 3 * s, -0.45, 0, Math.PI * 2);
+        ctx.arc(0, -21 * s, 4 * s, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(167, 243, 208, 0.35)";
-        ctx.beginPath();
-        ctx.arc(9 * s, 10 * s, 3.2 * s, 0, Math.PI * 2);
-        ctx.arc(-11 * s, 13 * s, 2.2 * s, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.stroke();
       } else if (tier.key === "goblin") {
-        // Detailed Hooded Shadow Goblin Rogue
-        const stride = this.isFrozen ? 0 : Math.sin(this.time * 10) * 4 * s;
-        ctx.fillStyle = "#3b0764";
+        // KAGE IMP — Two-tone emerald cel imp with gold headband & fang grin
+        const stride = this.isFrozen || calm ? 0 : Math.sin(this.time * 10) * 3.5 * s;
+        ctx.fillStyle = SK_PAL.ink;
         ctx.fillRect(-9 * s + stride, 14 * s, 5 * s, 9 * s);
         ctx.fillRect(4 * s - stride, 14 * s, 5 * s, 9 * s);
 
-        // Tattered cloak body
-        const gobGrad = ctx.createLinearGradient(0, -18 * s, 0, 20 * s);
-        gobGrad.addColorStop(0, isHit ? "#ffffff" : "#a855f7");
-        gobGrad.addColorStop(1, isHit ? "#e9d5ff" : "#4c1d95");
-        ctx.fillStyle = gobGrad;
+        // Pointed anime ears
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(-16 * s, 18 * s);
-        ctx.lineTo(-14 * s, -12 * s);
-        ctx.quadraticCurveTo(0, -24 * s, 14 * s, -12 * s);
-        ctx.lineTo(18 * s, 18 * s);
-        ctx.lineTo(8 * s, 14 * s);
-        ctx.lineTo(0, 19 * s);
-        ctx.lineTo(-8 * s, 14 * s);
+        ctx.moveTo(-12 * s, -10 * s);
+        ctx.lineTo(-24 * s, -22 * s);
+        ctx.lineTo(-6 * s, -15 * s);
+        ctx.moveTo(12 * s, -10 * s);
+        ctx.lineTo(24 * s, -22 * s);
+        ctx.lineTo(6 * s, -15 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        const cloakPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-16 * s, 18 * s);
+          ctx.lineTo(-14 * s, -12 * s);
+          ctx.quadraticCurveTo(0, -24 * s, 14 * s, -12 * s);
+          ctx.lineTo(18 * s, 18 * s);
+          ctx.lineTo(8 * s, 14 * s);
+          ctx.lineTo(0, 19 * s);
+          ctx.lineTo(-8 * s, 14 * s);
+          ctx.closePath();
+        };
+
+        cloakPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          cloakPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(0, -24 * s, 20 * s, 46 * s);
+          ctx.restore();
+        }
+        cloakPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Gold headband
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.fillRect(-13 * s, -13 * s, 26 * s, 5 * s);
+        ctx.strokeRect(-13 * s, -13 * s, 26 * s, 5 * s);
+
+        // Crisp kunai blade pointing left
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-14 * s, 5 * s);
+        ctx.lineTo(-28 * s, 1 * s);
+        ctx.lineTo(-16 * s, -3 * s);
         ctx.closePath();
         ctx.fill();
-
-        // Pointed Horns / Ears
-        ctx.fillStyle = isHit ? "#ffffff" : "#c084fc";
-        ctx.beginPath();
-        ctx.moveTo(-12 * s, -12 * s);
-        ctx.lineTo(-22 * s, -24 * s);
-        ctx.lineTo(-5 * s, -16 * s);
-        ctx.moveTo(12 * s, -12 * s);
-        ctx.lineTo(22 * s, -24 * s);
-        ctx.lineTo(5 * s, -16 * s);
-        ctx.fill();
-
-        // Glowing Arcane Dagger pointing left
-        ctx.strokeStyle = "#f43f5e";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-14 * s, 4 * s);
-        ctx.lineTo(-27 * s, -2 * s);
         ctx.stroke();
       } else {
-        // Cyber Gargoyle / Crimson Overlord Boss with Layered Wings & Armor Core
-        const wingFlap = this.isFrozen ? 0 : Math.sin(this.time * 9) * 10 * s;
-        const wingGrad = ctx.createLinearGradient(0, -26 * s, 0, 12 * s);
-        wingGrad.addColorStop(0, "#991b1b");
-        wingGrad.addColorStop(1, "#450a0a");
-        ctx.fillStyle = wingGrad;
+        // GALE TENGU / CRIMSON ONI BOSS — Two-tone cel wings & horned silhouette
+        const isBoss = tier.key === "boss";
+        const wingFlap = this.isFrozen || calm ? 0 : Math.sin(this.time * 9.5) * 9 * s;
+        ctx.fillStyle = isHit ? "#ffffff" : tier.shade;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(-8 * s, -6 * s);
-        ctx.lineTo(-38 * s, -24 * s + wingFlap);
-        ctx.lineTo(-28 * s, -2 * s + wingFlap * 0.4);
-        ctx.lineTo(-22 * s, 9 * s);
-        ctx.moveTo(8 * s, -6 * s);
-        ctx.lineTo(38 * s, -24 * s + wingFlap);
-        ctx.lineTo(28 * s, -2 * s + wingFlap * 0.4);
-        ctx.lineTo(22 * s, 9 * s);
-        ctx.fill();
-
-        // Armored Body
-        const bossGrad = ctx.createLinearGradient(0, -22 * s, 0, 22 * s);
-        bossGrad.addColorStop(0, isHit ? "#ffffff" : "#ef4444");
-        bossGrad.addColorStop(1, isHit ? "#fecaca" : "#7f1d1d");
-        ctx.fillStyle = bossGrad;
-        ctx.beginPath();
-        ctx.roundRect(-19 * s, -20 * s, 38 * s, 41 * s, 10 * s);
-        ctx.fill();
-
-        // Glowing Chest Reactor Core
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(-2 * s, 7 * s, 4.5 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (tier.key === "boss") {
-          // Floating Golden Crown
-          ctx.fillStyle = "#facc15";
-          ctx.shadowColor = "#facc15";
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.moveTo(-13 * s, -22 * s);
-          ctx.lineTo(-11 * s, -35 * s);
-          ctx.lineTo(-4 * s, -26 * s);
-          ctx.lineTo(0, -37 * s);
-          ctx.lineTo(4 * s, -26 * s);
-          ctx.lineTo(11 * s, -35 * s);
-          ctx.lineTo(13 * s, -22 * s);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-
-      // Expressive Glowing Eyes + Angry Brow facing left (toward Hero)
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = tier.eye;
-      ctx.fillStyle = tier.eye;
-      ctx.beginPath();
-      ctx.ellipse(-9 * s, -2 * s, 3.6 * s, 4.2 * s, 0, 0, Math.PI * 2);
-      ctx.ellipse(2 * s, -2 * s, 3.6 * s, 4.2 * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pupils
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(-10.2 * s, -2 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.arc(0.8 * s, -2 * s, 1.5 * s, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Ice Crystal Block if Frozen!
-      if (this.isFrozen) {
-        ctx.shadowBlur = 16;
-        ctx.shadowColor = "#38bdf8";
-        ctx.fillStyle = "rgba(186, 230, 253, 0.36)";
-        ctx.strokeStyle = "#7dd3fc";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-29 * s, -31 * s, 58 * s, 56 * s, 10);
+        ctx.lineTo(-37 * s, -24 * s + wingFlap);
+        ctx.lineTo(-27 * s, -2 * s + wingFlap * 0.4);
+        ctx.lineTo(-21 * s, 9 * s);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(8 * s, -6 * s);
+        ctx.lineTo(37 * s, -24 * s + wingFlap);
+        ctx.lineTo(27 * s, -2 * s + wingFlap * 0.4);
+        ctx.lineTo(21 * s, 9 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cel Armored Body
+        const bodyRect = () => {
+          ctx.beginPath();
+          ctx.roundRect(-19 * s, -20 * s, 38 * s, 41 * s, 10 * s);
+        };
+        bodyRect();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          bodyRect();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(0, -20 * s, 20 * s, 42 * s);
+          ctx.restore();
+        }
+        bodyRect();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = isBoss ? 3 : 2.6;
+        ctx.stroke();
+
+        // Boss Horns & Gold Crest
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        if (isBoss) {
+          ctx.beginPath();
+          ctx.moveTo(-12 * s, -20 * s);
+          ctx.quadraticCurveTo(-18 * s, -34 * s, -7 * s, -36 * s);
+          ctx.lineTo(-4 * s, -20 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(12 * s, -20 * s);
+          ctx.quadraticCurveTo(18 * s, -34 * s, 7 * s, -36 * s);
+          ctx.lineTo(4 * s, -20 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Tengu feather crest
+          ctx.fillStyle = SK_PAL.sakura;
+          ctx.beginPath();
+          ctx.moveTo(0, -33 * s);
+          ctx.lineTo(7 * s, -20 * s);
+          ctx.lineTo(-7 * s, -20 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Chest Kira emblem
+        this.drawKira(ctx, -2 * s, 9 * s, 6 * s, "#ffffff", SK_PAL.ink);
+      }
+
+      // Expressive Anime Eyes + Fierce Brows facing Hero (left)
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-9 * s, -3 * s, 4.2 * s, 4.8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(2 * s, -3 * s, 4.2 * s, 4.8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pupils
+      ctx.fillStyle = SK_PAL.ink;
+      ctx.beginPath();
+      ctx.arc(-10.2 * s, -2.5 * s, 2 * s, 0, Math.PI * 2);
+      ctx.arc(0.8 * s, -2.5 * s, 2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Angry anime eyebrows
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-14 * s, -9 * s);
+      ctx.lineTo(-6 * s, -6 * s);
+      ctx.moveTo(7 * s, -9 * s);
+      ctx.lineTo(-1 * s, -6 * s);
+      ctx.stroke();
+
+      // Geometric Faceted Cel Ice Prism if Frozen!
+      if (this.isFrozen) {
+        const prism = () => {
+          ctx.beginPath();
+          ctx.moveTo(-26 * s, 22 * s);
+          ctx.lineTo(-30 * s, -16 * s);
+          ctx.lineTo(-10 * s, -34 * s);
+          ctx.lineTo(14 * s, -32 * s);
+          ctx.lineTo(30 * s, -12 * s);
+          ctx.lineTo(26 * s, 22 * s);
+          ctx.closePath();
+        };
+        prism();
+        ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+        ctx.fill();
+        ctx.save();
+        prism();
+        ctx.clip();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+        ctx.beginPath();
+        ctx.moveTo(4 * s, -34 * s);
+        ctx.lineTo(32 * s, -12 * s);
+        ctx.lineTo(28 * s, 24 * s);
+        ctx.lineTo(0, 24 * s);
+        ctx.closePath();
+        ctx.fill();
+        // Diagonal white specular slash
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-18 * s, -22 * s);
+        ctx.lineTo(-6 * s, 12 * s);
+        ctx.stroke();
+        ctx.restore();
+
+        prism();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        this.drawKira(ctx, -18 * s, -26 * s, 7 * s, "#ffffff", SK_PAL.ink);
       }
 
       ctx.restore();
@@ -5498,11 +6246,10 @@ function filterAndRenderIpa() {
         const color = escapeHtml(t.color || "#4f46e5");
         const icon = escapeHtml(t.icon || "folder");
         return `
-          <button
-            type="button"
+          <div
             class="game-topic-card ${isSelected ? "selected" : ""} ${isDisabled ? "disabled" : ""}"
             data-topic-id="${escapeHtml(t.id)}"
-            ${isDisabled ? "disabled" : ""}
+            ${isDisabled ? 'aria-disabled="true"' : ""}
           >
             <div class="game-topic-icon" style="background: ${color}">
               <i data-lucide="${icon}"></i>
@@ -5511,10 +6258,13 @@ function filterAndRenderIpa() {
               <div class="game-topic-name" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</div>
               <div class="game-topic-count">${count} ${count === 1 ? "sentence" : "sentences"}</div>
             </div>
-            <div class="game-topic-check">
-              <i data-lucide="check"></i>
-            </div>
-          </button>
+            <sakuga-checkbox
+              class="game-topic-sakuga-check"
+              data-topic-id="${escapeHtml(t.id)}"
+              ${isSelected ? "checked" : ""}
+              ${isDisabled ? "disabled" : ""}
+            ></sakuga-checkbox>
+          </div>
         `;
       })
       .join("");
@@ -5526,7 +6276,9 @@ function filterAndRenderIpa() {
   function updateLobbySummary() {
     const pool = getSelectedSentencePool();
     const isMixed = state.gameMode === "mixed";
-    const totalWaves = isMixed ? pool.length * 2 : pool.length;
+    const chosenCount =
+      state.questionCount === "all" ? pool.length : Math.min(state.questionCount, pool.length);
+    const totalWaves = isMixed ? chosenCount * 2 : chosenCount;
     if (el.selectedTopicsCount) el.selectedTopicsCount.textContent = state.selectedTopicIds.size;
     if (el.availableSentencesCount) el.availableSentencesCount.textContent = totalWaves;
     if (el.availableSentencesLabel) {
@@ -5540,6 +6292,8 @@ function filterAndRenderIpa() {
     if (el.lobbyScreen) el.lobbyScreen.style.display = screenName === "lobby" ? "flex" : "none";
     if (el.playScreen) el.playScreen.style.display = screenName === "play" ? "flex" : "none";
     if (el.resultScreen) el.resultScreen.style.display = screenName === "result" ? "flex" : "none";
+    const mainContent = document.querySelector(".main-content");
+    if (mainContent) mainContent.scrollTop = 0;
     if (screenName === "play") {
       WaveCanvas.init(el.canvas);
       WaveCanvas.startLoop();
@@ -5699,6 +6453,9 @@ function filterAndRenderIpa() {
     const tier = pickMonsterTier(state.currentIndex, state.queue.length);
     WaveCanvas.resetForWave(tier, state.streak, state.shieldCount > 0);
     if (el.monsterName) el.monsterName.textContent = tier.name;
+    if (tier.key === "boss" && window.SakugaAppFX) {
+      scheduleAnim(() => window.SakugaAppFX.gameBossIntro(el.arena), 120);
+    }
 
     if (el.arena) el.arena.classList.remove("arena-shake");
     if (el.hitFlash) el.hitFlash.classList.remove("active");
@@ -5866,6 +6623,7 @@ function filterAndRenderIpa() {
     state.freezeRemainingMs = FREEZE_DURATION_MS;
     WaveCanvas.isFrozen = true;
     GameSFX.playFreeze();
+    if (window.SakugaAppFX) window.SakugaAppFX.gameFreeze(el.arena);
     showArenaBanner("FROZEN ❄️ +6s!", true);
     updateHudStats();
     if (el.enInput) el.enInput.focus({ preventScroll: true });
@@ -5929,17 +6687,15 @@ function filterAndRenderIpa() {
   // HINT SYSTEM
   // --------------------------------------------------------------------------
   function handleHint() {
-    if (state.phase !== "answering") return;
+    if (state.phase !== "answering" || state.hintLevel >= 1) return;
     const item = state.queue[state.currentIndex];
     if (!item) return;
 
-    state.hintLevel += 1;
+    state.hintLevel = 1;
     const words = item.sentence.split(/\s+/);
-    const revealedCount = Math.max(0, state.hintLevel - 1);
 
     const masked = words
-      .map((w, idx) => {
-        if (idx < revealedCount) return w;
+      .map((w) => {
         if (w.length <= 1) return w;
         return w[0] + "_".repeat(Math.min(w.length - 1, 6));
       })
@@ -5947,7 +6703,8 @@ function filterAndRenderIpa() {
 
     el.hintText.textContent = masked;
     el.hintBox.style.display = "inline-flex";
-    if (revealedCount >= words.length) el.hintBtn.disabled = true;
+    el.hintBtn.disabled = true;
+    if (window.SakugaAppFX) window.SakugaAppFX.gameHint(el.targetCard);
     el.enInput.focus({ preventScroll: true });
   }
 
@@ -6054,6 +6811,7 @@ function filterAndRenderIpa() {
 
       GameSFX.playLaserKill(isCrit);
       WaveCanvas.fireKillShot(earned, isCrit);
+      if (window.SakugaAppFX) window.SakugaAppFX.gameHit(el.arena, state.streak, isCrit);
       showArenaBanner(
         rewardText
           ? `COMBO x${state.streak}!${rewardText}`
@@ -6107,9 +6865,11 @@ function filterAndRenderIpa() {
       WaveCanvas.fireMonsterAttack(blockedByShield, () => {
         if (blockedByShield) {
           GameSFX.playShieldBlock();
+          if (window.SakugaAppFX) window.SakugaAppFX.gameShieldBlock(el.arena);
           showArenaBanner("SHIELD BLOCKED! 0 DAMAGE 🛡️", true);
         } else {
           GameSFX.playHeartBreak();
+          if (window.SakugaAppFX) window.SakugaAppFX.gameEnemyHit(el.arena);
           showArenaBanner(state.hearts > 0 ? "DIRECT HIT! -1 ❤️" : "OUT OF HEARTS! GAME OVER", false);
 
           if (el.hitFlash) {
@@ -6259,8 +7019,14 @@ function filterAndRenderIpa() {
 
     if (isVictory) {
       GameSFX.playVictory();
+      if (window.SakugaAppFX) {
+        setTimeout(() => window.SakugaAppFX.gameVictory(el.resultHero), 80);
+      }
     } else {
       GameSFX.playGameOver();
+      if (window.SakugaAppFX) {
+        setTimeout(() => window.SakugaAppFX.gameDefeat(el.resultHero), 80);
+      }
     }
 
     el.resultHero.classList.toggle("gameover", !isVictory);
@@ -6335,16 +7101,26 @@ function filterAndRenderIpa() {
 
     if (el.topicGrid) {
       el.topicGrid.addEventListener("click", (e) => {
+        if (e.target.closest("sakuga-checkbox")) return;
         const card = e.target.closest(".game-topic-card");
-        if (!card || card.disabled) return;
-        const id = String(card.getAttribute("data-topic-id"));
-        if (state.selectedTopicIds.has(id)) {
-          state.selectedTopicIds.delete(id);
-          card.classList.remove("selected");
-        } else {
+        if (!card || card.classList.contains("disabled")) return;
+        const cb = card.querySelector("sakuga-checkbox.game-topic-sakuga-check");
+        const innerInput = cb && cb.shadowRoot && cb.shadowRoot.querySelector("input");
+        if (innerInput) innerInput.click();
+      });
+
+      el.topicGrid.addEventListener("change", (e) => {
+        const cb = e.target.closest("sakuga-checkbox.game-topic-sakuga-check");
+        if (!cb) return;
+        const card = cb.closest(".game-topic-card");
+        const id = String(cb.getAttribute("data-topic-id") || card?.getAttribute("data-topic-id") || "");
+        if (!id) return;
+        if (cb.checked) {
           state.selectedTopicIds.add(id);
-          card.classList.add("selected");
+        } else {
+          state.selectedTopicIds.delete(id);
         }
+        if (card) card.classList.toggle("selected", cb.checked);
         updateLobbySummary();
       });
     }
@@ -6366,13 +7142,8 @@ function filterAndRenderIpa() {
     }
 
     if (el.statusFilterGroup) {
-      el.statusFilterGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-game-filter]");
-        if (!btn) return;
-        state.statusFilter = btn.getAttribute("data-game-filter") || "all";
-        el.statusFilterGroup.querySelectorAll("[data-game-filter]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+      el.statusFilterGroup.addEventListener("change", (e) => {
+        state.statusFilter = e.detail?.value || "all";
         state.hasAutoSelectedOnce = false;
         renderLobby();
       });
@@ -6380,16 +7151,20 @@ function filterAndRenderIpa() {
 
     if (el.gotoTopicsBtn) {
       el.gotoTopicsBtn.addEventListener("click", () => {
-        if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
+        runAfterSakuga(el.gotoTopicsBtn, () => {
+          if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
+        });
       });
     }
 
     if (el.useDemoBtn) {
       el.useDemoBtn.addEventListener("click", () => {
-        state.useDemo = true;
-        state.selectedTopicIds.clear();
-        state.hasAutoSelectedOnce = false;
-        renderLobby();
+        runAfterSakuga(el.useDemoBtn, () => {
+          state.useDemo = true;
+          state.selectedTopicIds.clear();
+          state.hasAutoSelectedOnce = false;
+          renderLobby();
+        });
       });
     }
 
@@ -6403,37 +7178,23 @@ function filterAndRenderIpa() {
     }
 
     if (el.modePills) {
-      el.modePills.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-mode]");
-        if (!btn) return;
-        state.gameMode = btn.getAttribute("data-mode") || "mixed";
-        el.modePills.querySelectorAll("[data-mode]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+      el.modePills.addEventListener("change", (e) => {
+        state.gameMode = e.detail?.value || "mixed";
         updateLobbySummary();
       });
     }
 
     if (el.difficultyPills) {
-      el.difficultyPills.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-seconds]");
-        if (!btn) return;
-        state.timePerQuestion = parseInt(btn.getAttribute("data-seconds"), 10) || 25;
-        el.difficultyPills.querySelectorAll("[data-seconds]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+      el.difficultyPills.addEventListener("change", (e) => {
+        state.timePerQuestion = parseInt(e.detail?.value, 10) || 25;
       });
     }
 
     if (el.countPills) {
-      el.countPills.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-count]");
-        if (!btn) return;
-        const val = btn.getAttribute("data-count");
+      el.countPills.addEventListener("change", (e) => {
+        const val = e.detail?.value;
         state.questionCount = val === "all" ? "all" : parseInt(val, 10) || 10;
-        el.countPills.querySelectorAll("[data-count]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+        updateLobbySummary();
       });
     }
 
@@ -6448,20 +7209,30 @@ function filterAndRenderIpa() {
       });
     }
 
-    if (el.startBtn) el.startBtn.addEventListener("click", () => startGame());
+    if (el.startBtn) {
+      el.startBtn.addEventListener("click", () => runAfterSakuga(el.startBtn, () => startGame()));
+    }
 
     if (el.quitBtn) {
       el.quitBtn.addEventListener("click", () => {
-        stopTimer();
-        clearAnimTimers();
-        state.phase = "idle";
-        showScreen("lobby");
-        renderLobby();
+        runAfterSakuga(el.quitBtn, () => {
+          stopTimer();
+          clearAnimTimers();
+          state.phase = "idle";
+          showScreen("lobby");
+          renderLobby();
+        });
       });
     }
 
     if (el.enInput) {
       el.enInput.addEventListener("input", handleLiveTyping);
+      el.enInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (el.answerForm) el.answerForm.requestSubmit();
+        }
+      });
     }
 
     if (el.answerForm) {
@@ -6505,7 +7276,7 @@ function filterAndRenderIpa() {
         if (item) speakSentenceText(item.sentence, el.listenBtn);
       });
     }
-    if (el.nextBtn) el.nextBtn.addEventListener("click", advanceQuestion);
+    if (el.nextBtn) el.nextBtn.addEventListener("click", () => runAfterSakuga(el.nextBtn, advanceQuestion));
 
     document.addEventListener("keydown", (e) => {
       const gameView = document.getElementById("game-view-container");
@@ -6526,17 +7297,21 @@ function filterAndRenderIpa() {
       }
     });
 
-    if (el.replayBtn) el.replayBtn.addEventListener("click", () => startGame());
+    if (el.replayBtn) el.replayBtn.addEventListener("click", () => runAfterSakuga(el.replayBtn, () => startGame()));
     if (el.retryMissedBtn) {
       el.retryMissedBtn.addEventListener("click", () => {
-        const missed = el.retryMissedBtn._missedPool || [];
-        if (missed.length > 0) startGame(missed);
+        runAfterSakuga(el.retryMissedBtn, () => {
+          const missed = el.retryMissedBtn._missedPool || [];
+          if (missed.length > 0) startGame(missed);
+        });
       });
     }
     if (el.backLobbyBtn) {
       el.backLobbyBtn.addEventListener("click", () => {
-        showScreen("lobby");
-        renderLobby();
+        runAfterSakuga(el.backLobbyBtn, () => {
+          showScreen("lobby");
+          renderLobby();
+        });
       });
     }
 

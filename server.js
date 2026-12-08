@@ -319,16 +319,25 @@ const server = http.createServer(async (req, res) => {
   const ALLOWED_STATIC_FILES = [
     'index.html',
     'style.css',
+    'sakuga-theme.css',
     'app.js',
     'supabase-sync.js',
     'favicon.svg',
     'videos.json',
-    'IPA.jpg'
+    'IPA.jpg',
+    'sakuga-vfx/button.js',
+    'sakuga-vfx/tabs.js',
+    'sakuga-vfx/checkbox.js',
+    'sakuga-vfx/input.js',
+    'sakuga-vfx/toast.js',
+    'sakuga-vfx/tooltip.js',
+    'sakuga-vfx/toggle.js'
   ];
 
   const cleanStaticUrl = urlPath.split('?')[0];
   const relativePath = cleanStaticUrl === '/' ? 'index.html' : cleanStaticUrl.substring(1);
-  if (!ALLOWED_STATIC_FILES.includes(relativePath)) {
+  const isAllowedSakugaFile = /^sakuga-vfx\/[a-z0-9-]+\.js$/i.test(relativePath);
+  if (!ALLOWED_STATIC_FILES.includes(relativePath) && !isAllowedSakugaFile) {
     res.statusCode = 403;
     res.setHeader('Content-Type', 'text/plain');
     return res.end('Access Forbidden');

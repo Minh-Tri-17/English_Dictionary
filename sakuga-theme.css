@@ -1,0 +1,2005 @@
+/* ==========================================================================
+   OMNILEX — SAKUGA ANIME UI OVERHAUL
+   Two-tone cel paper, deep indigo-violet ink outlines (#1d1a4a),
+   flat lavender hard offset shadows (#b8b3ff), sakura pink impacts (#ff5fa8),
+   and bold italic manga keyframe typography (Nunito).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS & MANGA PAPER CANVAS
+   -------------------------------------------------------------------------- */
+:root {
+  /* Sakuga VFX core component tokens */
+  --sk-card: #ffffff;
+  --sk-ink: #1d1a4a;
+  --sk-dim: #7a74a8;
+  --sk-soft: #b8b3ff;
+  --sk-pri: #7368f7;
+  --sk-pri-ink: #ffffff;
+  --sk-acc: #ff5fa8;
+  --sk-track: #d5d2f2;
+  --sk-r: 14px;
+  --sk-bw: 2.5px;
+  --sk-sh: 5px 6px 0 var(--sk-soft);
+  --sk-btn-sh: 4px 5px 0 var(--sk-soft);
+  --sk-btn-line: var(--sk-ink);
+  --sk-alt-sh: 3px 4px 0 #dcd9f8;
+  --sk-alt-line: var(--sk-ink);
+  --sk-tick: var(--sk-ink);
+  --sk-fill: var(--sk-acc);
+  --sk-on-pri: #ffffff;
+
+  /* OmniLex semantic tokens harmonized to Sakuga anime cel palette */
+  --primary: #7368f7;
+  --primary-hover: #5b4ee6;
+  --primary-light: #f2f0ff;
+
+  --bg-app: #faf9ff;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --border-color: #d7d3f5;
+  --border-strong: #1d1a4a;
+  --focus-ring: rgba(255, 95, 168, 0.24);
+
+  --text-main: #1d1a4a;
+  --text-muted: #585287;
+  --text-light: #7c77ab;
+
+  --shadow-xs: 2px 3px 0 #e5e2fa;
+  --shadow-sm: 3px 4px 0 #d5d1ff;
+  --shadow-md: 5px 6px 0 #b8b3ff;
+  --shadow-lg: 8px 9px 0 #b8b3ff;
+
+  --font-display: "Nunito", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-main: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --danger-bg: #ffe4ef;
+  --danger-text: #be125c;
+  --danger-hover: #e11d74;
+}
+
+body {
+  background-color: #faf9ff;
+  color: #1d1a4a;
+  font-family: var(--font-main);
+}
+
+/* Subtle manga screentone dot paper texture across main workspace & auth gate */
+.main-content,
+.auth-gate-screen {
+  background-color: #faf9ff;
+  background-image: radial-gradient(rgba(143, 141, 247, 0.24) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+:focus-visible:not(sakuga-input):not(sakuga-button):not(sakuga-checkbox):not(sakuga-toggle):not(sakuga-tooltip) {
+  outline: 2.5px solid #ff5fa8;
+  outline-offset: 2px;
+}
+
+/* Suppress host-level focus rings/boxes on delegated Sakuga elements so only Sakuga's Shadow DOM focus effect renders */
+sakuga-button:focus,
+sakuga-button:focus-visible,
+sakuga-checkbox:focus,
+sakuga-checkbox:focus-visible,
+sakuga-toggle:focus,
+sakuga-toggle:focus-visible,
+sakuga-tooltip:focus,
+sakuga-tooltip:focus-visible,
+sakuga-input:focus,
+sakuga-input:focus-visible,
+sakuga-input:focus-within,
+sakuga-input#topics-search-input:focus,
+sakuga-input#topic-inner-search-input:focus,
+sakuga-input#video-search-input:focus,
+sakuga-input#ipa-search-input:focus {
+  outline: none !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Manga Display Typography (bold italic Nunito for titles, brand & counters) */
+.page-title,
+.logo-text-group h1,
+.auth-top-brand-name,
+.auth-header-copy h1,
+.gm-hero h2,
+.detail-topic-title,
+.custom-modal-header h3,
+.custom-dialog h3,
+.game-result-copy h2,
+.stat-metric-value,
+.summary-val,
+.r-stat-val,
+.mobile-app-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #1d1a4a;
+}
+
+.brand-accent {
+  color: #ff5fa8;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #b8b3ff;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7368f7;
+}
+
+/* --------------------------------------------------------------------------
+   2. SAKUGA WEB COMPONENTS — AUTHENTIC ANIME CEL POLISH
+   -------------------------------------------------------------------------- */
+sakuga-button::part(button) {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 0.96rem;
+  letter-spacing: -0.01em;
+  padding: 10px 20px;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 13px;
+  background: #7368f7;
+  color: #ffffff;
+  box-shadow: 4px 5px 0 #b8b3ff;
+}
+
+sakuga-button[variant="secondary"]::part(button) {
+  background: #ffffff;
+  color: #1d1a4a;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #dcd9f8;
+}
+
+sakuga-button.sk-btn-compact::part(button) {
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  border-width: 2.2px;
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+sakuga-button.sk-btn-compact[variant="secondary"]::part(button) {
+  box-shadow: 3px 3px 0 #dcd9f8;
+}
+
+sakuga-button.sk-btn-full::part(button) {
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
+sakuga-button.sk-btn-danger::part(button) {
+  background: #ff4d8d;
+  border-color: #1d1a4a;
+  color: #ffffff;
+  box-shadow: 4px 5px 0 #fbcfe8;
+}
+
+sakuga-button.glass-fire-btn::part(button) {
+  background: #ff5fa8;
+  border-color: #1d1a4a;
+  color: #ffffff;
+  box-shadow: 3px 4px 0 #1d1a4a;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+/* Sakuga Tabs */
+sakuga-tabs {
+  font-family: var(--font-display);
+}
+
+sakuga-tabs:not(.sk-tabs-full) {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+sakuga-tabs:not(.sk-tabs-full)::part(tabs) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+sakuga-tabs::part(tabs) {
+  border-width: 2.4px;
+  border-color: #1d1a4a;
+  border-radius: 13px 13px 10px 10px;
+  box-shadow: 4px 5px 0 #c9c5ff;
+  background: #ffffff;
+}
+
+sakuga-tabs::part(indicator) {
+  bottom: 0;
+  border-width: 2.4px;
+  border-color: #1d1a4a;
+  border-radius: 11px 11px 4px 4px;
+  background: #ffffff;
+}
+
+sakuga-tabs::part(tab) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #585287;
+}
+
+sakuga-tabs::part(tab)[aria-selected="true"] {
+  color: #1d1a4a;
+}
+
+/* Sakuga Input (let Sakuga's own Shadow DOM focus ring + wedges/dust shine without double-stacking) */
+sakuga-input.sk-search-input::part(input),
+sakuga-input.sk-modal-input::part(input) {
+  border: 2.2px solid #1d1a4a;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #d5d1ff;
+  caret-color: #ff5fa8;
+  font-family: var(--font-main);
+  font-weight: 600;
+}
+
+sakuga-input.sk-game-input::part(input) {
+  border: 2.4px solid #1d1a4a;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #b8b3ff;
+  caret-color: #ff5fa8;
+  font-family: var(--font-main);
+  font-weight: 600;
+}
+
+/* Sakuga Checkbox */
+sakuga-checkbox::part(box) {
+  width: 30px;
+  height: 30px;
+  border: 2.4px solid #1d1a4a;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+sakuga-checkbox.game-topic-sakuga-check {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+sakuga-checkbox.game-topic-sakuga-check::part(label) {
+  gap: 0;
+}
+
+/* Sakuga Toast (Top-Right — bounded inside viewport) */
+sakuga-toast#toast {
+  position: fixed;
+  top: 20px;
+  right: 28px;
+  left: auto;
+  bottom: auto;
+  z-index: 9999;
+  pointer-events: none;
+  width: min(460px, calc(100vw - 48px));
+  height: 56px;
+}
+
+sakuga-toast#toast::part(toast) {
+  position: absolute;
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: auto;
+  pointer-events: auto;
+  width: auto;
+  min-width: 240px;
+  max-width: 100%;
+  transform-origin: right center;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 5px 6px 0 #b8b3ff;
+  background: #ffffff;
+  color: #1d1a4a;
+  font-family: var(--font-main);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  sakuga-toast#toast {
+    top: 12px;
+    right: 14px;
+    width: calc(100vw - 28px);
+  }
+}
+
+/* Sakuga Tooltip */
+sakuga-tooltip.sk-tooltip-inline::part(button) {
+  border: 2px solid #1d1a4a;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #b8b3ff;
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+sakuga-tooltip.sk-tooltip-inline::part(tip) {
+  border: 2.5px solid #1d1a4a;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 4px 5px 0 #b8b3ff;
+}
+
+/* --------------------------------------------------------------------------
+   3. SIDEBAR, MOBILE HEADER & NAVIGATION
+   -------------------------------------------------------------------------- */
+.sidebar {
+  background: #ffffff;
+  border-right: 2.8px solid #1d1a4a;
+  box-shadow: none;
+}
+
+.sidebar-scroll-body {
+  padding: 10px 6px 14px 2px;
+  margin-right: 0;
+  padding-right: 6px;
+}
+
+.stat-metrics-grid {
+  gap: 7px;
+}
+
+.voice-accent-row {
+  padding-right: 10px;
+}
+
+sakuga-tabs#voice-accent-toggle {
+  margin-right: 4px;
+}
+
+sakuga-tabs#voice-accent-toggle::part(tabs) {
+  box-shadow: 3px 4px 0 #c9c5ff;
+}
+
+.mobile-header-bar {
+  background: #ffffff;
+  border-bottom: 2.5px solid #1d1a4a;
+}
+
+.mobile-menu-btn {
+  border: 2px solid #1d1a4a;
+  border-radius: 10px;
+  background: #f2f0ff;
+  color: #1d1a4a;
+  box-shadow: 2px 3px 0 #b8b3ff;
+}
+
+.logo-icon,
+.logo-icon-sm {
+  border: 2px solid #1d1a4a;
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 #b8b3ff;
+  overflow: hidden;
+  background: #7368f7;
+}
+
+.tagline {
+  color: #7a74a8;
+  font-weight: 600;
+}
+
+.nav-main-item {
+  border: 2px solid transparent;
+  border-radius: 13px;
+  padding: 9px 12px;
+  color: #4f497d;
+  font-weight: 700;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.nav-main-item i {
+  color: #7a74a8;
+}
+
+.nav-main-item:hover {
+  background: #f4f2ff;
+  border-color: #1d1a4a;
+  color: #1d1a4a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #d5d1ff;
+}
+
+.nav-main-item:hover i {
+  color: #7368f7;
+}
+
+.nav-main-item.active {
+  background: #f1efff;
+  border: 2.4px solid #1d1a4a;
+  color: #1d1a4a;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #ff5fa8;
+  transform: translate(-1px, -1px);
+}
+
+.nav-main-item.active::before {
+  display: none;
+}
+
+.nav-main-item.active i {
+  color: #ff5fa8;
+  stroke: #ff5fa8;
+}
+
+.panel-title {
+  color: #7a74a8;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.stat-metric-card {
+  background: #ffffff;
+  border: 2px solid #1d1a4a;
+  border-radius: 13px;
+  box-shadow: 3px 4px 0 #dcd9f8;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.stat-metric-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 #b8b3ff;
+}
+
+.stat-metric-card.metric-mastered {
+  background: #fff1f7;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #ffb3d6;
+}
+
+.stat-metric-card.metric-mastered .stat-metric-value {
+  color: #db2777;
+}
+
+.quicklist-add-btn {
+  border: 2px solid #1d1a4a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #b8b3ff;
+}
+
+.quicklist-add-btn:hover {
+  background: #ff5fa8;
+  color: #ffffff;
+}
+
+.topic-mini-chip {
+  border: 1.8px solid #d5d1ff;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #1d1a4a;
+  font-weight: 600;
+}
+
+.topic-mini-chip:hover {
+  border-color: #1d1a4a;
+  background: #f5f3ff;
+  box-shadow: 2px 3px 0 #b8b3ff;
+  transform: translate(-1px, -1px);
+}
+
+.cloud-user-card {
+  background: #f6f4ff;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #d5d1ff;
+}
+
+.cloud-icon-btn {
+  border: 1.8px solid #1d1a4a;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #dcd9f8;
+}
+
+.cloud-icon-btn:hover {
+  background: #7368f7;
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}
+
+.cloud-icon-btn.text-danger:hover {
+  background: #ff5fa8;
+  color: #ffffff !important;
+}
+
+/* Grammar sidebar index items */
+#panel-grammar-nav .stat-item {
+  border: 2px solid transparent;
+  border-radius: 11px;
+  font-weight: 700;
+  color: #585287;
+}
+
+#panel-grammar-nav .stat-item:hover {
+  background: #f4f2ff;
+  border-color: #1d1a4a;
+  color: #1d1a4a;
+}
+
+#panel-grammar-nav .stat-item.active {
+  background: #f1efff;
+  border: 2.2px solid #1d1a4a;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #ff5fa8;
+}
+
+/* --------------------------------------------------------------------------
+   4. STICKY HEADERS, FILTER PILLS, ACTION BUTTONS & EMPTY STATES
+   -------------------------------------------------------------------------- */
+.sticky-view-header {
+  background: rgba(250, 249, 255, 0.94);
+  border-bottom: 2.5px solid #1d1a4a;
+}
+
+.results-indicator {
+  background: #ffffff;
+  border: 2px solid #1d1a4a;
+  border-radius: 9999px;
+  color: #1d1a4a;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 #d5d1ff;
+}
+
+.filter-pill,
+.topic-tab-nav-btn,
+.status-filter-pill,
+.back-link-btn {
+  background: #ffffff;
+  border: 2px solid #1d1a4a;
+  color: #1d1a4a;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 #dcd9f8;
+  transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.13s ease;
+}
+
+.filter-pill:hover,
+.topic-tab-nav-btn:hover,
+.status-filter-pill:hover,
+.back-link-btn:hover {
+  background: #f5f3ff;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+.filter-pill.active,
+.topic-tab-nav-btn.active {
+  background: #7368f7;
+  color: #ffffff;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #1d1a4a;
+}
+
+.topic-tab-nav-btn.active .tab-count-pill {
+  background: #ffffff;
+  color: #1d1a4a;
+  border: 1.5px solid #1d1a4a;
+}
+
+.status-filter-pill.active {
+  background: #fff0f7;
+  color: #1d1a4a;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #ff5fa8;
+}
+
+.action-btn {
+  background: #ffffff;
+  border: 2px solid #1d1a4a;
+  border-radius: 10px;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #dcd9f8;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.action-btn:hover {
+  background: #f2f0ff;
+  color: #1d1a4a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #b8b3ff;
+}
+
+.action-btn.bookmark-btn.bookmarked {
+  background: #ff5fa8;
+  color: #ffffff;
+  border-color: #1d1a4a;
+  box-shadow: 2px 3px 0 #1d1a4a;
+}
+
+.action-btn.toggle-detail-btn.active {
+  background: #7368f7;
+  color: #ffffff;
+}
+
+.btn-tts-speaker {
+  border: 2px solid #1d1a4a !important;
+  background: #f2f0ff !important;
+  color: #1d1a4a !important;
+  box-shadow: 2px 3px 0 #b8b3ff !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+
+.btn-tts-speaker:hover,
+.btn-tts-speaker.is-speaking {
+  background: #ff5fa8 !important;
+  color: #ffffff !important;
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 3px 4px 0 #1d1a4a !important;
+}
+
+.empty-state,
+#topics-empty-state,
+#topic-sentences-empty,
+#topic-words-empty,
+#video-empty-state,
+.game-empty-state {
+  overflow: visible !important;
+  flex: none !important;
+}
+
+.empty-state {
+  background: #ffffff;
+  border: 2.5px dashed #8f8df7;
+  border-radius: 20px;
+  box-shadow: 5px 6px 0 #e5e2fa;
+}
+
+.empty-state .empty-icon {
+  background: #f2f0ff;
+  border: 2.4px solid #1d1a4a;
+  color: #7368f7;
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+/* --------------------------------------------------------------------------
+   5. AUTH GATE (#auth-gate-screen)
+   -------------------------------------------------------------------------- */
+.auth-gate-card {
+  border: 3px solid #1d1a4a;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 8px 9px 0 #b8b3ff;
+}
+
+.auth-card-top-accent {
+  height: 6px;
+  background: linear-gradient(90deg, #7368f7 0 68%, #ff5fa8 68% 100%);
+}
+
+.auth-gate-card[data-mode="signup"] .auth-card-top-accent {
+  background: linear-gradient(90deg, #ff5fa8 0 36%, #7368f7 36% 100%);
+}
+
+.auth-mode-badge {
+  border: 2.4px solid #1d1a4a;
+  border-radius: 13px;
+  background: #f2f0ff;
+  color: #1d1a4a;
+  box-shadow: 3px 3px 0 #ff5fa8;
+}
+
+.auth-gate-form .form-group .auth-input-wrap input {
+  padding: 10px 42px 10px 40px;
+  height: 46px;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #dfdcfb;
+}
+
+.auth-gate-form .form-group .auth-input-wrap input:focus {
+  border-color: #ff5fa8;
+  box-shadow: 3px 4px 0 #ffc2de;
+}
+
+.auth-trust-note {
+  background: #f5f3ff;
+  border: 1.8px solid #1d1a4a;
+  border-radius: 9999px;
+  color: #1d1a4a;
+  font-weight: 700;
+}
+
+.auth-switch-link {
+  color: #ff5fa8;
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   6. TOPIC HUB & TOPIC DETAIL (CARDS + FLASHCARDS)
+   -------------------------------------------------------------------------- */
+.topics-grid,
+.topic-cards-deck {
+  padding: 2px 8px 12px 2px;
+}
+
+.topic-card {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 18px;
+  box-shadow: 6px 7px 0 #d5d1ff;
+  transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.16s ease;
+}
+
+.topic-card-glow {
+  display: none;
+}
+
+.topic-card-accent-bar {
+  height: 7px;
+  border-bottom: 2px solid #1d1a4a;
+}
+
+.topic-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 9px 0 #b8b3ff;
+  border-color: #1d1a4a;
+}
+
+.topic-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 #b8b3ff;
+}
+
+.topic-icon-chip {
+  border: 2.2px solid #1d1a4a !important;
+  box-shadow: 3px 3px 0 #1d1a4a !important;
+}
+
+.topic-card-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #1d1a4a;
+}
+
+.topic-pill {
+  border: 1.6px solid #1d1a4a;
+  background: #f5f3ff;
+  color: #1d1a4a;
+  font-weight: 700;
+}
+
+.topic-pill.learned-pill {
+  background: #ffe9f4;
+  color: #be125c;
+  border-color: #1d1a4a;
+}
+
+.topic-arrow-link {
+  color: #7368f7;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+}
+
+/* Topic Detail Hero & Flashcards */
+.topic-hero-card {
+  background: #ffffff;
+  border: 2.6px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 6px 7px 0 #b8b3ff;
+}
+
+.topic-hero-identity {
+  min-width: 0;
+}
+
+.topic-hero-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.topic-tabs-left {
+  background: transparent;
+  padding: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.topic-hero-icon {
+  border: 2.4px solid #1d1a4a;
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+.sentence-detail-card .card-face,
+.word-detail-card .card-face {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-top: 5px solid #7368f7;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #d5d1ff;
+}
+
+.sentence-detail-card:hover .card-face,
+.word-detail-card:hover .card-face {
+  border-color: #1d1a4a;
+  box-shadow: 7px 8px 0 #b8b3ff;
+}
+
+.sentence-detail-card.is-learned .card-face,
+.word-detail-card.is-learned .card-face {
+  border-top-color: #10b981;
+  box-shadow: 5px 6px 0 #a7f3d0;
+}
+
+.card-type-chip {
+  border: 1.8px solid #1d1a4a;
+  background: #f2f0ff;
+  color: #1d1a4a;
+}
+
+.card-learned-badge {
+  border: 1.8px solid #1d1a4a;
+  background: #d1fae5;
+  color: #065f46;
+  font-weight: 800;
+}
+
+.pos-badge {
+  border: 1.8px solid #1d1a4a;
+  font-weight: 800;
+}
+
+.front-flip-hint {
+  color: #7a74a8;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   7. VIDEO VAULT (#videos-view-container)
+   -------------------------------------------------------------------------- */
+.video-grid {
+  padding: 2px 8px 12px 2px;
+}
+
+.video-card {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #d5d1ff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.video-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 8px 0 #b8b3ff;
+  border-color: #1d1a4a;
+}
+
+.video-card.is-playing {
+  border-color: #ff5fa8;
+  box-shadow: 6px 7px 0 #ffb3d6;
+}
+
+.video-thumbnail-container {
+  border-bottom: 2.4px solid #1d1a4a;
+}
+
+.video-thumbnail-container.thumb-fallback {
+  background: linear-gradient(135deg, #f2f0ff 0%, #e0dcff 100%);
+}
+
+.play-icon-circle {
+  background: #ff5fa8;
+  border: 2.5px solid #1d1a4a;
+  box-shadow: 3px 4px 0 #1d1a4a;
+}
+
+.video-playing-pill {
+  border: 2px solid #1d1a4a;
+  background: #ff5fa8;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.active-video-player-card {
+  background: #ffffff;
+  border: 2.8px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 7px 8px 0 #b8b3ff;
+}
+
+/* --------------------------------------------------------------------------
+   8. GRAMMAR HANDBOOK (#grammar-view-container)
+   -------------------------------------------------------------------------- */
+.gm-hero {
+  background: #f2f0ff;
+  border: 2.8px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 6px 7px 0 #b8b3ff;
+}
+
+.chart-card,
+.gm-card-header,
+.structures-nav,
+.structures-content {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #d5d1ff;
+}
+
+.chart-legend-item {
+  border: 1.8px solid #1d1a4a;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  background: #ffffff;
+  font-weight: 700;
+  color: #1d1a4a;
+}
+
+.legend-dot.present {
+  background: #6ee7b7;
+  border: 1.5px solid #1d1a4a;
+}
+.legend-dot.past {
+  background: #fde047;
+  border: 1.5px solid #1d1a4a;
+}
+.legend-dot.future {
+  background: #b8b3ff;
+  border: 1.5px solid #1d1a4a;
+}
+
+.quick-card,
+.tense-card-item,
+.guide-card,
+.formula-card,
+.pron-item,
+.comp-box,
+.aux-card,
+.symbol-card {
+  background: #ffffff;
+  border: 2.4px solid #1d1a4a !important;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 #d5d1ff;
+}
+
+.quick-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 8px 0 #b8b3ff;
+}
+
+.tense-card-item:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 7px 0 #b8b3ff;
+}
+
+.tense-form {
+  border: 1.8px solid #dcd9f8;
+  border-radius: 11px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.tense-form.active {
+  background: #f2f0ff;
+  border: 2px solid #1d1a4a;
+  box-shadow: 3px 3px 0 #ff5fa8;
+}
+
+.tips-box {
+  background: #fefce8;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 #fde047;
+}
+
+.struct-nav-item {
+  border: 2px solid transparent;
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+.struct-nav-item:hover {
+  background: #f5f3ff;
+  border-color: #1d1a4a;
+}
+
+.struct-nav-item.active {
+  background: #7368f7;
+  color: #ffffff;
+  border: 2px solid #1d1a4a;
+  box-shadow: 3px 3px 0 #1d1a4a;
+}
+
+.table-wrapper {
+  border: 2.4px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 #d5d1ff;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   9. IPA PHONETIC SYMBOLS (#ipa-view-container)
+   -------------------------------------------------------------------------- */
+.ipa-toolbar .search-wrapper {
+  flex: 1 1 300px;
+  max-width: 440px;
+}
+
+.ipa-grid {
+  padding: 2px 8px 12px 2px;
+}
+
+.ipa-card {
+  background: #ffffff;
+  border: 2.4px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 #d5d1ff;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.ipa-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 7px 0 #b8b3ff;
+  border-color: #1d1a4a;
+}
+
+.ipa-card.ipa-speaking {
+  background: #fff1f7;
+  border-color: #ff5fa8;
+  box-shadow: 5px 6px 0 #ff5fa8;
+}
+
+.ipa-card.vowel-card {
+  border-top: 4px solid #ff5fa8;
+}
+.ipa-card.diphthong-card {
+  border-top: 4px solid #7368f7;
+}
+.ipa-card.consonant-card {
+  border-top: 4px solid #38bdf8;
+}
+
+.ipa-cat-badge {
+  border: 1.6px solid #1d1a4a;
+  font-weight: 800;
+}
+
+.ipa-img-viewport {
+  border: 2.8px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 6px 7px 0 #b8b3ff;
+  background: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   10. SENTENCE SURVIVAL GAME (#game-view-container — SAKUGA CEL OVERHAUL)
+   -------------------------------------------------------------------------- */
+.game-lobby-card {
+  background: #ffffff;
+  border: 2.6px solid #1d1a4a;
+  border-radius: 18px;
+  box-shadow: 6px 7px 0 #d5d1ff;
+}
+
+.game-panel-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  color: #1d1a4a;
+}
+
+.game-highscore-pill {
+  background: #fef08a;
+  border: 2.2px solid #1d1a4a;
+  color: #1d1a4a;
+  font-family: var(--font-display);
+  font-weight: 800;
+  box-shadow: 3px 4px 0 #1d1a4a;
+}
+
+.game-sfx-btn {
+  border: 2.2px solid #1d1a4a;
+  background: #ffffff;
+  color: #1d1a4a;
+  font-weight: 700;
+  box-shadow: 3px 4px 0 #d5d1ff;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.game-sfx-btn:hover {
+  background: #f4f2ff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 #b8b3ff;
+}
+
+.game-topic-card {
+  background: #ffffff;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #dcd9f8;
+}
+
+.game-topic-card:hover:not(.disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 #b8b3ff;
+}
+
+.game-topic-card.selected {
+  background: #f2f0ff;
+  border-color: #1d1a4a;
+  box-shadow: 4px 5px 0 #ff5fa8;
+}
+
+.game-topic-icon {
+  border: 2px solid #1d1a4a;
+  box-shadow: 2px 2px 0 #dcd9f8;
+}
+
+.game-selection-summary {
+  background: #f5f3ff;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #dcd9f8;
+}
+
+.game-rules-box {
+  background: #fff7fb;
+  border: 2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #fbcfe8;
+}
+
+.game-empty-state {
+  background: #faf9ff;
+  border: 2.4px dashed #7368f7;
+  border-radius: 16px;
+}
+
+/* Active Gameplay & Result Top Breathing Room + HUD */
+#game-play-screen,
+#game-result-screen {
+  padding-top: 18px;
+}
+
+.game-hud {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 #d5d1ff;
+}
+
+.game-progress-pill {
+  background: #f4f2ff;
+  color: #1d1a4a;
+  border: 2px solid #1d1a4a;
+  box-shadow: 2px 3px 0 #dcd9f8;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.game-topic-badge {
+  background: #ffffff;
+  color: #1d1a4a;
+  border: 2px solid #1d1a4a;
+  box-shadow: 2px 3px 0 #dcd9f8;
+  font-weight: 700;
+}
+
+.game-topic-badge .topic-dot {
+  border: 1.5px solid #1d1a4a;
+}
+
+.game-health-widget {
+  background: #fff1f7;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #ffb3d6;
+}
+
+.game-heart .heart-svg {
+  fill: #ff4d6d;
+  stroke: #1d1a4a;
+  stroke-width: 1.8px;
+  filter: none;
+}
+
+.game-heart.lost .heart-svg {
+  fill: #e5e2fa;
+  stroke: #8a83b8;
+  stroke-width: 1.6px;
+  filter: none;
+}
+
+.game-hp-bar-track {
+  background: #ffe4ef;
+  border: 1.8px solid #1d1a4a;
+  height: 8px;
+}
+
+.game-hp-bar-fill {
+  background: #ff4d6d;
+}
+
+.game-hp-label {
+  color: #be123c;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.game-stat-chip {
+  border: 2px solid #1d1a4a;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.game-shield-chip {
+  background: #f4f2ff;
+  color: #585287;
+  box-shadow: 2px 3px 0 #dcd9f8;
+}
+
+.game-shield-chip.active {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #1d1a4a;
+  box-shadow: 2px 3px 0 #38bdf8;
+}
+
+.game-streak-chip {
+  background: #fefce8;
+  color: #854d0e;
+  box-shadow: 2px 3px 0 #fde047;
+}
+
+.game-streak-chip.on-fire {
+  background: #fef08a;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #ff5fa8;
+}
+
+.game-score-chip {
+  background: #f2f0ff;
+  color: #5a4fd8;
+  box-shadow: 2px 3px 0 #b8b3ff;
+}
+
+.game-icon-btn {
+  background: #ffffff;
+  color: #1d1a4a;
+  border: 2px solid #1d1a4a;
+  box-shadow: 2px 3px 0 #dcd9f8;
+}
+
+.game-icon-btn:hover {
+  background: #f4f2ff;
+  border-color: #1d1a4a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+/* Unified Sakuga Cel Canvas Battlefield Stage */
+.game-unified-stage {
+  height: clamp(410px, calc(100vh - 145px), 540px);
+  background: #f4f2ff;
+  border: 3px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 7px 8px 0 #b8b3ff;
+}
+
+.stage-timer-strip {
+  height: 8px;
+  background: #e5e2fa;
+  border-bottom: 2px solid #1d1a4a;
+}
+
+.stage-timer-strip .game-timer-fill {
+  background: #7368f7;
+  border-radius: 0;
+}
+
+.stage-timer-strip .game-timer-fill.warn {
+  background: #facc15;
+}
+
+.stage-timer-strip .game-timer-fill.danger {
+  background: #ff4d6d;
+  animation: none;
+}
+
+.stage-timer-strip .game-timer-fill.frozen {
+  background: #38bdf8 !important;
+  box-shadow: none !important;
+}
+
+/* Top Canvas Overlay Badges */
+.canvas-monster-badge,
+.stage-timer-pill,
+.canvas-weapon-badge {
+  backdrop-filter: none;
+  border: 2.2px solid #1d1a4a;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.canvas-monster-badge {
+  background: #fff1f7;
+  color: #be123c;
+  box-shadow: 3px 3px 0 #ffb3d6;
+}
+
+.stage-timer-pill {
+  background: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 3px 3px 0 #b8b3ff;
+}
+
+.stage-timer-pill.danger {
+  background: #ff4d6d;
+  border-color: #1d1a4a;
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #1d1a4a;
+}
+
+.stage-timer-pill.frozen {
+  background: #e0f2fe;
+  border-color: #1d1a4a;
+  color: #0369a1;
+  box-shadow: 3px 3px 0 #38bdf8;
+}
+
+.canvas-weapon-badge {
+  background: #f2f0ff;
+  color: #5a4fd8;
+  box-shadow: 3px 3px 0 #b8b3ff;
+}
+
+/* Manga Speech-Bubble Target Card */
+.monster-target-card {
+  background: #ffffff;
+  border: 2.6px solid #1d1a4a;
+  border-radius: 20px;
+  box-shadow: 5px 6px 0 #b8b3ff;
+  backdrop-filter: none;
+  color: #1d1a4a;
+  padding: 12px 18px 13px;
+}
+
+.monster-target-card.is-charged {
+  border-color: #7368f7;
+  box-shadow: 5px 6px 0 #7368f7;
+}
+
+.monster-target-card.is-danger {
+  background: #fff5f8;
+  border-color: #ff4d6d;
+  box-shadow: 5px 6px 0 #ff4d6d;
+}
+
+.monster-target-card.is-frozen {
+  background: #f0f9ff;
+  border-color: #0284c7;
+  box-shadow: 5px 6px 0 #38bdf8;
+}
+
+.target-card-eyebrow {
+  color: #7368f7;
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.monster-target-card .game-vi-sentence {
+  color: #1d1a4a;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.monster-target-card .game-charge-meter {
+  background: #f4f2ff;
+  border: 1.8px solid #1d1a4a;
+  color: #1d1a4a;
+}
+
+.monster-target-card .game-charge-meter svg {
+  color: #ff5fa8;
+}
+
+.monster-target-card .game-charge-meter.charged {
+  background: #eef2ff;
+  border-color: #7368f7;
+  color: #4f46e5;
+}
+
+.monster-target-card .game-charge-meter.full {
+  background: #dcfce7;
+  border-color: #1d1a4a;
+  color: #065f46;
+}
+
+.monster-target-card .charge-bar-track {
+  background: #e5e2fa;
+  border: 1px solid #1d1a4a;
+  height: 7px;
+}
+
+.monster-target-card .charge-bar-fill {
+  background: #7368f7;
+}
+
+.monster-target-card .game-charge-meter.full .charge-bar-fill {
+  background: #10b981;
+}
+
+.cloud-listen-btn {
+  background: #e0f2fe;
+  border: 2px solid #1d1a4a;
+  color: #0369a1;
+  box-shadow: 2px 2px 0 #7dd3fc;
+}
+
+.cloud-listen-btn:hover {
+  background: #38bdf8;
+  color: #ffffff;
+}
+
+.monster-live-typed {
+  border-top: 1.6px dashed #cbc6ff;
+}
+
+.live-word.match {
+  background: #dcfce7;
+  color: #065f46;
+  border: 1.8px solid #10b981;
+}
+
+.live-word.typing {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1.8px solid #38bdf8;
+}
+
+.live-word.mismatch {
+  background: #ffe4e6;
+  color: #be123c;
+  border: 1.8px solid #ff4d6d;
+}
+
+.monster-target-card .game-hint-box {
+  background: #fefce8;
+  border: 2px solid #1d1a4a;
+  color: #854d0e;
+  box-shadow: 2px 3px 0 #fde047;
+}
+
+.monster-target-card .game-hint-box code {
+  color: #1d1a4a;
+  font-weight: 800;
+}
+
+/* Quick Correct Bar, Arena Impact Banner & Screen Vignette */
+.game-unified-stage .game-quick-correct-bar {
+  background: #ecfdf5;
+  border: 2.5px solid #1d1a4a;
+  color: #065f46;
+  backdrop-filter: none;
+  box-shadow: 4px 5px 0 #34d399;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.game-unified-stage .quick-correct-en {
+  color: #1d1a4a;
+  font-weight: 700;
+}
+
+.game-arena-banner {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.08rem;
+  padding: 8px 22px;
+  border: 2.8px solid #1d1a4a !important;
+  box-shadow: 4px 5px 0 #1d1a4a !important;
+}
+
+.game-arena-banner.show-hit-good {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.game-arena-banner.show-hit-bad {
+  background: #ff4d6d;
+  color: #ffffff;
+}
+
+.game-hit-flash {
+  background: rgba(255, 77, 109, 0.24);
+}
+
+.game-screen-vignette {
+  box-shadow: inset 0 0 0 8px rgba(255, 77, 109, 0.45);
+}
+
+/* Floating Cel Command Deck */
+.stage-glass-hud {
+  background: #ffffff;
+  border: 2.6px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 #b8b3ff;
+  backdrop-filter: none;
+}
+
+.stage-glass-hud.state-correct {
+  border-color: #10b981;
+  box-shadow: 5px 6px 0 #6ee7b7;
+}
+
+.stage-glass-hud.state-wrong {
+  border-color: #ff4d6d;
+  box-shadow: 5px 6px 0 #fda4af;
+}
+
+.glass-input-icon {
+  color: #7368f7;
+}
+
+.glass-skill-btn {
+  background: #f8f7ff;
+  border: 2px solid #1d1a4a;
+  color: #1d1a4a;
+  box-shadow: 2px 3px 0 #d5d1ff;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.glass-skill-btn:hover:not(:disabled) {
+  background: #f0edff;
+  border-color: #1d1a4a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 #b8b3ff;
+}
+
+.glass-freeze-btn {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #1d1a4a;
+  box-shadow: 2px 3px 0 #7dd3fc;
+}
+
+.glass-freeze-btn:hover:not(:disabled) {
+  background: #bae6fd;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #38bdf8;
+}
+
+.glass-freeze-btn.is-frozen {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #1d1a4a;
+}
+
+#game-hint-btn {
+  background: #fefce8;
+  color: #854d0e;
+  box-shadow: 2px 3px 0 #fde047;
+}
+
+#game-hint-btn:hover:not(:disabled) {
+  background: #fef08a;
+  box-shadow: 3px 4px 0 #eab308;
+}
+
+.glass-skip-btn {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #1d1a4a;
+  box-shadow: 2px 3px 0 #fda4af;
+}
+
+.glass-skip-btn:hover:not(:disabled) {
+  background: #ffe4e6;
+  border-color: #1d1a4a;
+  box-shadow: 3px 4px 0 #ff4d6d;
+}
+
+/* 3-Choice EN -> VI Manga Cards */
+.glass-choice-btn {
+  background: #ffffff;
+  border: 2.2px solid #1d1a4a;
+  border-radius: 13px;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #d5d1ff;
+  font-weight: 700;
+}
+
+.glass-choice-btn:hover:not(:disabled) {
+  background: #f5f3ff;
+  border-color: #1d1a4a;
+  box-shadow: 4px 5px 0 #ff5fa8;
+  transform: translate(-1px, -1px);
+}
+
+.glass-choice-btn .choice-key {
+  background: #f2f0ff;
+  border: 1.8px solid #1d1a4a;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #b8b3ff;
+}
+
+.glass-choice-btn.is-correct {
+  background: #ecfdf5;
+  border-color: #1d1a4a;
+  color: #065f46;
+  box-shadow: 4px 5px 0 #10b981;
+}
+
+.glass-choice-btn.is-correct .choice-key {
+  background: #10b981;
+  border-color: #1d1a4a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.glass-choice-btn.is-wrong {
+  background: #fff1f2;
+  border-color: #1d1a4a;
+  color: #9f1239;
+  box-shadow: 4px 5px 0 #ff4d6d;
+}
+
+.glass-choice-btn.is-wrong .choice-key {
+  background: #ff4d6d;
+  border-color: #1d1a4a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.glass-hotkey-hint {
+  color: #585287;
+  font-weight: 700;
+}
+
+.glass-hotkey-hint kbd {
+  background: #ffffff;
+  border: 1.8px solid #1d1a4a;
+  color: #1d1a4a;
+  box-shadow: 2px 2px 0 #d5d1ff;
+}
+
+/* Feedback Panel Inside Stage */
+.glass-feedback-panel {
+  color: #1d1a4a;
+}
+
+.glass-feedback-panel .game-feedback-banner {
+  border: 2px solid #1d1a4a;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.glass-feedback-panel .game-feedback-banner.wrong {
+  background: #ffe4e6;
+  color: #9f1239;
+  border-color: #1d1a4a;
+  box-shadow: 3px 3px 0 #fda4af;
+}
+
+.glass-feedback-panel .game-feedback-banner.correct {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #1d1a4a;
+  box-shadow: 3px 3px 0 #7dd3fc;
+}
+
+.glass-feedback-panel .game-diff-label,
+.glass-feedback-panel .game-correct-label {
+  color: #585287;
+  font-weight: 800;
+}
+
+.glass-feedback-panel .game-diff-output,
+.glass-feedback-panel .game-correct-box {
+  background: #faf9ff;
+  border: 2px solid #1d1a4a;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #dcd9f8;
+}
+
+.glass-feedback-panel .game-correct-text {
+  color: #1d1a4a;
+  font-weight: 800;
+}
+
+.glass-feedback-panel .game-correct-linking {
+  color: #585287;
+}
+
+/* Result Screen */
+.game-result-hero,
+.game-result-stat-card,
+.game-review-card {
+  background: #ffffff;
+  border: 2.5px solid #1d1a4a;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #b8b3ff;
+}
+
+.game-result-hero.gameover {
+  background: #fff1f5;
+  box-shadow: 5px 6px 0 #ffb3d6;
+}
+
+.game-result-icon {
+  background: #fef08a;
+  color: #1d1a4a;
+  border: 2.5px solid #1d1a4a;
+  box-shadow: 3px 4px 0 #1d1a4a;
+}
+
+.game-result-hero.gameover .game-result-icon {
+  background: #ff5fa8;
+  color: #ffffff;
+}
+
+.game-result-copy h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  color: #1d1a4a;
+}
+
+.game-new-record-badge {
+  background: #fef08a;
+  color: #1d1a4a;
+  border: 2px solid #1d1a4a;
+  box-shadow: 2px 3px 0 #ff5fa8;
+  font-weight: 800;
+}
+
+.r-stat-val {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: #1d1a4a;
+}
+
+.game-review-item {
+  background: #ffffff;
+  border: 2px solid #1d1a4a;
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 #e5e2fa;
+}
+
+.review-badge,
+.review-dir-badge,
+.review-time-pill {
+  border: 1.8px solid #1d1a4a;
+  font-weight: 800;
+}
+
+.review-dir-badge {
+  background: #f2f0ff;
+  color: #5a4fd8;
+}
+
+@media (max-width: 640px) {
+  .game-unified-stage {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    background: #e8e4ff;
+  }
+  .game-canvas {
+    height: 330px;
+    flex-shrink: 0;
+  }
+  .canvas-overlay-top {
+    top: 12px;
+    left: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+  .canvas-monster-badge,
+  .stage-timer-pill,
+  .canvas-weapon-badge {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    gap: 4px;
+    box-shadow: 2px 2px 0 #b8b3ff;
+  }
+  .monster-target-card {
+    top: 46px;
+    min-width: 0;
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    padding: 9px 12px 10px;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #b8b3ff;
+  }
+  .game-arena-banner {
+    top: 195px;
+    font-size: 0.92rem;
+    padding: 6px 16px;
+  }
+  .stage-glass-hud {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: 0 8px 8px;
+    padding: 9px 10px;
+    border-radius: 14px;
+  }
+  .glass-input-row {
+    gap: 7px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. MODALS, CONFIRMATION DIALOGS & TOGGLE CARDS
+   -------------------------------------------------------------------------- */
+.custom-modal-backdrop,
+.custom-dialog-backdrop {
+  background: rgba(29, 26, 74, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.custom-modal,
+.custom-dialog {
+  border: 3px solid #1d1a4a;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 8px 9px 0 #b8b3ff;
+}
+
+.custom-modal-header {
+  background: #f7f6ff;
+  border-bottom: 2.2px solid #1d1a4a;
+}
+
+.custom-modal-close {
+  border: 2px solid #1d1a4a;
+  background: #ffffff;
+  color: #1d1a4a;
+  width: 32px;
+  height: 32px;
+  box-shadow: 2px 2px 0 #d5d1ff;
+}
+
+.custom-modal-close:hover {
+  background: #ff5fa8;
+  color: #ffffff;
+}
+
+.custom-modal .form-group select,
+.custom-modal .form-group textarea {
+  border: 2.2px solid #1d1a4a;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #1d1a4a;
+  box-shadow: 3px 4px 0 #e5e2fa;
+}
+
+.custom-modal .form-group select:focus,
+.custom-modal .form-group textarea:focus {
+  border-color: #ff5fa8;
+  box-shadow: 3px 4px 0 #ffc2de;
+}
+
+.sk-toggle-card {
+  border: 2.2px solid #1d1a4a !important;
+  border-radius: 14px !important;
+  box-shadow: 3px 4px 0 #dcd9f8 !important;
+}
+
+.sk-toggle-card:has(sakuga-toggle[checked]) {
+  background: #ecfdf5 !important;
+  border-color: #1d1a4a !important;
+  box-shadow: 3px 4px 0 #6ee7b7 !important;
+}
+
+/* Mobile refinements */
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: 10px;
+  }
+  #game-play-screen,
+  #game-result-screen {
+    padding-top: 6px;
+  }
+  .sticky-view-header {
+    padding: 14px 16px 12px;
+  }
+  .topic-card,
+  .game-lobby-card,
+  .topic-hero-card {
+    box-shadow: 4px 5px 0 #d5d1ff;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    overflow-x: clip;
+  }
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .header .search-wrapper {
+    max-width: none;
+    width: 100%;
+  }
+  .header-actions {
+    align-self: flex-end;
+  }
+  .topic-detail-wrapper,
+  #topic-detail-subview {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .topic-back-bar {
+    flex-wrap: wrap !important;
+    gap: 10px;
+  }
+  .topic-inner-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  .topic-hero-card {
+    padding: 14px;
+  }
+  .topic-hero-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .topic-tabs-left {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .topic-tab-nav-btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .status-filter-pill {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

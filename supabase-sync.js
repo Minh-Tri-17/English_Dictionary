@@ -283,12 +283,14 @@ function setAuthMode(mode, animate = true) {
   const card = document.getElementById("auth-gate-card");
   if (card) card.setAttribute("data-mode", authMode);
 
-  const tabs = document.querySelectorAll("#auth-tabs .auth-tab-btn");
-  tabs.forEach((btn) => {
-    const isActive = btn.getAttribute("data-auth-mode") === authMode;
-    btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-selected", isActive ? "true" : "false");
-  });
+  const authTabsEl = document.getElementById("auth-tabs");
+  if (authTabsEl) {
+    if ("selected" in authTabsEl) {
+      authTabsEl.selected = authMode === "signup" ? 1 : 0;
+    } else {
+      authTabsEl.setAttribute("selected", authMode === "signup" ? "1" : "0");
+    }
+  }
 
   const headerCopy = document.getElementById("auth-header-copy");
   const modeBadge = document.getElementById("auth-mode-badge");
@@ -364,9 +366,9 @@ async function setupSupabaseAuthAndSync() {
   const syncNowBtn = document.getElementById("cloud-sync-now-btn");
 
   if (authTabs) {
-    authTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".auth-tab-btn");
-      if (btn) setAuthMode(btn.getAttribute("data-auth-mode"));
+    authTabs.addEventListener("change", (e) => {
+      const mode = e.detail?.value;
+      if (mode) setAuthMode(mode);
     });
   }
 
@@ -412,6 +414,7 @@ async function setupSupabaseAuthAndSync() {
         return;
       }
 
+      const startedAt = performance.now();
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span>${authMode === "signup" ? "Creating account..." : "Signing in..."}</span>`;
@@ -428,6 +431,8 @@ async function setupSupabaseAuthAndSync() {
           if (error) {
             showAuthAlert(error.message, "error");
           } else if (data && data.session && data.user) {
+            if (submitBtn && typeof submitBtn.done === "function") submitBtn.done();
+            if (typeof window.waitRemainingSakuga === "function") await window.waitRemainingSakuga(submitBtn, startedAt);
             updateCloudAccountUI(data.user);
             await pullTopicsFromCloud(false);
             if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
@@ -443,6 +448,8 @@ async function setupSupabaseAuthAndSync() {
           if (error) {
             showAuthAlert(error.message, "error");
           } else if (data && data.user) {
+            if (submitBtn && typeof submitBtn.done === "function") submitBtn.done();
+            if (typeof window.waitRemainingSakuga === "function") await window.waitRemainingSakuga(submitBtn, startedAt);
             updateCloudAccountUI(data.user);
             await pullTopicsFromCloud(false);
             if (typeof switchAppViewExtended === "function") switchAppViewExtended("topics");
