@@ -1174,6 +1174,146 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
   border-radius: 16px;
 }
 
+/* Monster Catalog / Yokai Bestiary */
+.game-bestiary-section {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-bestiary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.game-bestiary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 14px;
+}
+
+.bestiary-card {
+  background: #ffffff;
+  border: 2.4px solid #1d1a4a;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 #d5d1ff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.bestiary-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 7px 0 #b8b3ff;
+}
+
+.bestiary-card.is-boss {
+  background: #fff5f8;
+  box-shadow: 4px 5px 0 #ffb3d6;
+}
+
+.bestiary-card.is-boss:hover {
+  box-shadow: 6px 7px 0 #ff5fa8;
+}
+
+.bestiary-preview-wrap {
+  position: relative;
+  width: 100%;
+  height: 104px;
+  border-bottom: 2.2px solid #1d1a4a;
+  background: #f4f2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bestiary-card.is-boss .bestiary-preview-wrap {
+  background: #fff1f6;
+}
+
+.bestiary-canvas {
+  width: 136px;
+  height: 104px;
+  display: block;
+}
+
+.bestiary-tier-pill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  border: 1.8px solid #1d1a4a;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: #ffffff;
+  color: #5a4fd8;
+  box-shadow: 2px 2px 0 #b8b3ff;
+}
+
+.bestiary-card.is-boss .bestiary-tier-pill {
+  background: #ff5fa8;
+  color: #ffffff;
+  box-shadow: 2px 2px 0 #1d1a4a;
+}
+
+.bestiary-order-num {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #7a74a8;
+}
+
+.bestiary-card-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.bestiary-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.92rem;
+  color: #1d1a4a;
+  line-height: 1.25;
+}
+
+.bestiary-desc {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #585287;
+  line-height: 1.35;
+  flex: 1;
+}
+
+.bestiary-meta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #7368f7;
+}
+
+.bestiary-card.is-boss .bestiary-meta {
+  color: #be123c;
+}
+
 /* Active Gameplay & Result Top Breathing Room + HUD */
 #game-play-screen,
 #game-result-screen {
@@ -1459,6 +1599,110 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
 .cloud-listen-btn:hover {
   background: #38bdf8;
   color: #ffffff;
+}
+
+/* Listen-Only Mode Prompt inside Target Bubble */
+.game-setting-subhint {
+  color: #7a74a8;
+  font-weight: 700;
+  font-size: 0.74rem;
+  margin-left: 4px;
+}
+
+sakuga-tabs#game-mode-pills::part(tab) {
+  padding: 7px 8px;
+  font-size: 0.8rem;
+}
+
+.game-listen-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+  padding: 2px 0;
+}
+
+.game-listen-replay-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 2.2px solid #1d1a4a;
+  box-shadow: 3px 3px 0 #7dd3fc;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.game-listen-replay-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.game-listen-replay-btn:hover {
+  background: #38bdf8;
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1d1a4a;
+}
+
+.game-listen-replay-btn.is-speaking {
+  background: #ff5fa8;
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #1d1a4a;
+}
+
+.listen-wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 13px;
+}
+
+.listen-wave-bars span {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.listen-wave-bars span:nth-child(2) {
+  height: 10px;
+}
+
+.listen-wave-bars span:nth-child(3) {
+  height: 7px;
+}
+
+.game-listen-replay-btn.is-speaking .listen-wave-bars span {
+  animation: sk-wave-bar 0.5s ease-in-out infinite alternate;
+}
+
+.game-listen-replay-btn.is-speaking .listen-wave-bars span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.game-listen-replay-btn.is-speaking .listen-wave-bars span:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes sk-wave-bar {
+  from { height: 4px; }
+  to { height: 13px; }
+}
+
+.game-listen-prompt-hint {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #585287;
 }
 
 .monster-live-typed {
@@ -1802,6 +2046,32 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
 }
 
 @media (max-width: 640px) {
+  .game-bestiary-section {
+    padding: 14px;
+  }
+  .game-bestiary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  sakuga-tabs#game-mode-pills::part(tab) {
+    padding: 6px 6px;
+    font-size: 0.76rem;
+  }
+  .game-listen-prompt {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .game-listen-replay-btn {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .game-listen-prompt-hint {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .game-unified-stage {
     height: auto;
     display: flex;
@@ -1809,7 +2079,7 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
     background: #e8e4ff;
   }
   .game-canvas {
-    height: 330px;
+    height: 365px;
     flex-shrink: 0;
   }
   .canvas-overlay-top {
@@ -1827,11 +2097,12 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
     box-shadow: 2px 2px 0 #b8b3ff;
   }
   .monster-target-card {
-    top: 46px;
+    top: 44px;
     min-width: 0;
     width: calc(100% - 20px);
     max-width: calc(100% - 20px);
-    padding: 9px 12px 10px;
+    padding: 8px 11px 9px;
+    gap: 4px;
     border-radius: 16px;
     box-shadow: 4px 4px 0 #b8b3ff;
   }

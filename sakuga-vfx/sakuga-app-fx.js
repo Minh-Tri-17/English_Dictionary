@@ -183,7 +183,7 @@
     }
 
     const speakBtn = t.closest(
-      '.btn-tts-speaker, .review-tts-btn, #target-cloud-listen-btn, #game-listen-btn'
+      '.btn-tts-speaker, .review-tts-btn, #target-cloud-listen-btn, #game-listen-btn, #game-listen-prompt-btn'
     );
     if (speakBtn) {
       soundPulse(speakBtn, false);

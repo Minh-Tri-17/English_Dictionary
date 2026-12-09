@@ -3708,11 +3708,22 @@ function filterAndRenderIpa() {
   ];
 
   const MONSTER_TIERS = [
-    { key: "slime", id: "slime", name: "Mochi Slime", body: "#c4b5fd", shade: "#7368f7", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#1d1a4a", size: 28, speedMult: 1.0, scale: 0.94 },
-    { key: "goblin", id: "goblin", name: "Kage Imp", body: "#6ee7b7", shade: "#10b981", glow: "#34d399", accent: "#facc15", eye: "#ff5fa8", size: 31, speedMult: 1.04, scale: 1.0 },
-    { key: "gargoyle", id: "gargoyle", name: "Gale Tengu", body: "#93c5fd", shade: "#6366f1", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#fef08a", size: 34, speedMult: 1.08, scale: 1.08 },
-    { key: "boss", id: "boss", name: "Crimson Oni (BOSS)", body: "#ff85bd", shade: "#e11d48", glow: "#ff5fa8", accent: "#fef08a", eye: "#fef08a", size: 42, speedMult: 0.96, scale: 1.24 },
+    { key: "slime", id: "slime", name: "Mochi Slime", desc: "Bánh mochi nảy đàn hồi tinh nghịch", body: "#c4b5fd", shade: "#7368f7", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#1d1a4a", size: 28, speedMult: 1.0, scale: 0.94 },
+    { key: "goblin", id: "goblin", name: "Kage Imp", desc: "Tiểu yêu ninja cầm phi tiêu kunai", body: "#6ee7b7", shade: "#10b981", glow: "#34d399", accent: "#facc15", eye: "#ff5fa8", size: 31, speedMult: 1.04, scale: 1.0 },
+    { key: "kitsune", id: "kitsune", name: "Kitsune Spirit", desc: "Hồ ly tinh 3 đuôi với dấu ấn đền thờ", body: "#fdba74", shade: "#f97316", glow: "#fb923c", accent: "#ff5fa8", eye: "#1d1a4a", size: 31, speedMult: 1.05, scale: 1.02 },
+    { key: "kasa", id: "kasa", name: "Kasa Obake", desc: "Ma dù một mắt nhảy bằng guốc gỗ Geta", body: "#fda4af", shade: "#e11d48", glow: "#ff5fa8", accent: "#fef08a", eye: "#1d1a4a", size: 32, speedMult: 1.02, scale: 1.02 },
+    { key: "kappa", id: "kappa", name: "Kappa Rascal", desc: "Thủy quái mai vàng đội đĩa nước phép", body: "#5eead4", shade: "#0d9488", glow: "#38bdf8", accent: "#fde047", eye: "#1d1a4a", size: 31, speedMult: 1.03, scale: 1.0 },
+    { key: "lantern", id: "lantern", name: "Chochin Ghost", desc: "Ma đèn lồng giấy răng cưa lơ lửng", body: "#fef08a", shade: "#f59e0b", glow: "#facc15", accent: "#ff5fa8", eye: "#1d1a4a", size: 32, speedMult: 1.02, scale: 1.04 },
+    { key: "daruma", id: "daruma", name: "Daruma Tumbler", desc: "Lật đật đỏ Daruma lắc lư không ngã", body: "#fb7185", shade: "#dc2626", glow: "#f43f5e", accent: "#facc15", eye: "#1d1a4a", size: 32, speedMult: 1.0, scale: 1.02 },
+    { key: "tanuki", id: "tanuki", name: "Tanuki Trickster", desc: "Chồn phép đội lá xanh với mặt nạ tím", body: "#d6a374", shade: "#925b34", glow: "#f59e0b", accent: "#4ade80", eye: "#1d1a4a", size: 31, speedMult: 1.04, scale: 1.01 },
+    { key: "kodama", id: "kodama", name: "Kodama Phantom", desc: "Tinh linh rừng lắc đầu cùng lửa ma", body: "#f0fdf4", shade: "#cbd5e1", glow: "#38bdf8", accent: "#38bdf8", eye: "#1d1a4a", size: 30, speedMult: 1.06, scale: 1.0 },
+    { key: "gargoyle", id: "gargoyle", name: "Gale Tengu", desc: "Thiên cẩu cánh gió lướt tốc độ cao", body: "#93c5fd", shade: "#6366f1", glow: "#ff5fa8", accent: "#ff5fa8", eye: "#fef08a", size: 34, speedMult: 1.08, scale: 1.08 },
+    { key: "boss", id: "boss", isBoss: true, name: "Crimson Oni (BOSS)", desc: "Đại quỷ sừng vàng thống lĩnh cổng địa ngục", body: "#ff85bd", shade: "#e11d48", glow: "#ff5fa8", accent: "#fef08a", eye: "#fef08a", size: 42, speedMult: 0.96, scale: 1.24 },
+    { key: "boss_raijin", id: "boss_raijin", isBoss: true, name: "Raijin Shogun (BOSS)", desc: "Lôi thần với vòng 5 trống sấm Taiko", body: "#fde047", shade: "#eab308", glow: "#facc15", accent: "#7368f7", eye: "#1d1a4a", size: 43, speedMult: 0.98, scale: 1.24 },
+    { key: "boss_ryu", id: "boss_ryu", isBoss: true, name: "Azure Dragon (BOSS)", desc: "Thanh Long phương Đông ngậm ngọc trời", body: "#38bdf8", shade: "#0284c7", glow: "#38bdf8", accent: "#ff5fa8", eye: "#fef08a", size: 44, speedMult: 0.97, scale: 1.26 },
   ];
+  const REGULAR_MONSTER_TIERS = MONSTER_TIERS.filter((t) => !t.isBoss);
+  const BOSS_MONSTER_TIERS = MONSTER_TIERS.filter((t) => t.isBoss);
 
   // --------------------------------------------------------------------------
   // WEB AUDIO API SOUND EFFECTS ENGINE
@@ -4444,7 +4455,7 @@ function filterAndRenderIpa() {
       }
 
       // 1. Two-Tone Anime Cel Paper Sky (zero gradients)
-      const isBoss = this.monsterTier && this.monsterTier.key === "boss" && this.monsterAlive;
+      const isBoss = Boolean(this.monsterTier && this.monsterTier.isBoss && this.monsterAlive);
       ctx.fillStyle = this.isFrozen ? SK_PAL.iceSky : isBoss ? "#fff1f6" : SK_PAL.paper;
       ctx.fillRect(0, 0, W, H);
 
@@ -5481,12 +5492,206 @@ function filterAndRenderIpa() {
       ctx.restore();
     },
 
-    drawMonster(ctx, x, y, tier) {
-      const s = this.getMonsterScale();
-      const isHit = this.monsterHitFlash > 0.15;
-      const calm = this.isCalm();
+    drawChibiEye(ctx, cx, cy, rx, ry, irisColor, s, opts = {}) {
+      const { isHit = false, slit = false, lookX = -0.14, brow = "none", browDir = 1 } = opts;
+      if (isHit) {
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = Math.max(2, 2.2 * s);
+        const dir = browDir < 0 ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(cx - dir * rx * 0.72, cy - ry * 0.62);
+        ctx.lineTo(cx + dir * rx * 0.55, cy);
+        ctx.lineTo(cx - dir * rx * 0.72, cy + ry * 0.62);
+        ctx.stroke();
+        return;
+      }
+
+      // White sclera
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Colored anime iris shifted slightly toward Hero (left)
+      const ix = cx + lookX * rx;
+      const iy = cy + ry * 0.08;
+      ctx.fillStyle = irisColor;
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, rx * 0.76, ry * 0.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Deep ink pupil (round or vertical slit)
+      ctx.fillStyle = SK_PAL.ink;
+      if (slit) {
+        ctx.beginPath();
+        ctx.ellipse(ix, iy, Math.max(1.2 * s, rx * 0.24), ry * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(ix, iy, rx * 0.43, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Two glossy Sakuga white catchlights
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cx - rx * 0.34, cy - ry * 0.36, rx * 0.34, 0, Math.PI * 2);
+      ctx.arc(cx + rx * 0.26, cy + ry * 0.36, rx * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp upper eyelash + subtle eye outline
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = Math.max(1.4, 1.5 * s);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(2, 2.3 * s);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - ry * 0.04, rx + 0.35 * s, ry * 0.94, 0, Math.PI * 1.06, Math.PI * 1.94);
+      ctx.stroke();
+
+      // Expressive anime brow
+      if (brow !== "none") {
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = Math.max(1.8, 2.1 * s);
+        ctx.beginPath();
+        if (brow === "fierce") {
+          ctx.moveTo(cx - browDir * rx * 1.0, cy - ry * 1.18 - browDir * 1.6 * s);
+          ctx.lineTo(cx + browDir * rx * 0.9, cy - ry * 1.18 + browDir * 1.6 * s);
+        } else if (brow === "smug") {
+          ctx.moveTo(cx - rx * 0.85, cy - ry * 1.32);
+          ctx.quadraticCurveTo(cx, cy - ry * 1.62, cx + rx * 0.85, cy - ry * 1.24);
+        } else {
+          ctx.moveTo(cx - rx * 0.72, cy - ry * 1.28);
+          ctx.quadraticCurveTo(cx, cy - ry * 1.56, cx + rx * 0.72, cy - ry * 1.28);
+        }
+        ctx.stroke();
+      }
+    },
+
+    drawChibiEyesPair(ctx, hx, hy, s, irisColor, opts = {}) {
+      const { isHit = false, slit = false, brow = "none", scale = 1, lookX = -0.14 } = opts;
+      const rxL = 3.5 * s * scale;
+      const ryL = 4.3 * s * scale;
+      const rxR = 3.9 * s * scale;
+      const ryR = 4.5 * s * scale;
+      this.drawChibiEye(ctx, hx - 6.8 * s, hy, rxL, ryL, irisColor, s, {
+        isHit,
+        slit,
+        lookX,
+        brow,
+        browDir: -1,
+      });
+      this.drawChibiEye(ctx, hx + 2.8 * s, hy, rxR, ryR, irisColor, s, {
+        isHit,
+        slit,
+        lookX,
+        brow,
+        browDir: 1,
+      });
+    },
+
+    drawChibiBlush(ctx, x1, x2, y, s, color = "#ff9ec9") {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x1, y, 2.8 * s, 1.45 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x2, y, 2.8 * s, 1.45 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    },
+
+    drawChibiMouth(ctx, cx, cy, s, style = "smile", isHit = false) {
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = Math.max(1.5, 1.8 * s);
+      if (isHit) {
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 0.5 * s, 2.1 * s, 2.4 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        return;
+      }
+      if (style === "cat") {
+        ctx.beginPath();
+        ctx.arc(cx - 1.8 * s, cy - 0.5 * s, 1.8 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + 1.8 * s, cy - 0.5 * s, 1.8 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else if (style === "fang") {
+        ctx.fillStyle = "#ff85bd";
+        ctx.beginPath();
+        ctx.moveTo(cx - 4.0 * s, cy - 0.5 * s);
+        ctx.quadraticCurveTo(cx, cy + 0.6 * s, cx + 4.0 * s, cy - 0.5 * s);
+        ctx.quadraticCurveTo(cx, cy + 4.2 * s, cx - 4.0 * s, cy - 0.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(cx - 2.4 * s, cy - 0.2 * s);
+        ctx.lineTo(cx - 1.5 * s, cy + 1.8 * s);
+        ctx.lineTo(cx - 0.4 * s, cy - 0.1 * s);
+        ctx.closePath();
+        ctx.fill();
+      } else if (style === "o") {
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 0.4 * s, 1.8 * s, 2.1 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (style === "smirk") {
+        ctx.beginPath();
+        ctx.moveTo(cx - 3.2 * s, cy + 0.5 * s);
+        ctx.quadraticCurveTo(cx - 0.2 * s, cy + 2.2 * s, cx + 3.2 * s, cy - 0.8 * s);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy - 0.6 * s, 2.6 * s, 0.14 * Math.PI, 0.86 * Math.PI);
+        ctx.stroke();
+      }
+    },
+
+    drawChibiFeet(ctx, s, stride, footColor, trimColor = null) {
+      [
+        { bx: -9.5 * s + stride },
+        { bx: 3.2 * s - stride },
+      ].forEach(({ bx }) => {
+        ctx.fillStyle = footColor;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = Math.max(1.8, 2 * s);
+        ctx.beginPath();
+        ctx.roundRect(bx, 16.2 * s, 5.8 * s, 6.8 * s, 3 * s);
+        ctx.fill();
+        if (trimColor) {
+          ctx.fillStyle = trimColor;
+          ctx.fillRect(bx + 0.7 * s, 16.5 * s, 4.4 * s, 1.9 * s);
+        }
+        ctx.stroke();
+      });
+    },
+
+    drawChibiPaw(ctx, x, y, r, fillColor, s) {
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = Math.max(1.8, 2 * s);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    },
+
+    drawMonster(ctx, x, y, tier, scaleOverride = null) {
+      const previewMode = scaleOverride !== null;
+      const s = previewMode ? scaleOverride : this.getMonsterScale();
+      const isHit = previewMode ? false : this.monsterHitFlash > 0.15;
+      const isFrozenState = previewMode ? false : this.isFrozen;
+      const isDangerState = previewMode ? false : this.isDanger;
+      const calm = previewMode ? true : this.isCalm();
+      const animOff = isFrozenState || calm;
 
       ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
       ctx.translate(x, y);
 
       // Flat cel ground shadow
@@ -5496,7 +5701,7 @@ function filterAndRenderIpa() {
       ctx.fill();
 
       // Crisp manga Danger Ring
-      if (this.isDanger && !this.isFrozen) {
+      if (isDangerState && !isFrozenState) {
         const pulseR = 34 * s + (calm ? 0 : Math.sin(this.time * 14) * 3);
         ctx.strokeStyle = SK_PAL.danger;
         ctx.lineWidth = 2.6;
@@ -5508,21 +5713,24 @@ function filterAndRenderIpa() {
       }
 
       if (tier.key === "slime") {
-        // MOCHI SLIME — Two-tone cel blob with volume-preserving squash & stretch
-        const squash = this.isFrozen || calm ? 0 : Math.sin(this.time * 6.8) * 0.08;
+        // CHIBI MOCHI SLIME — Plump squishy mochi blob with waving side mochi-paws & sakura berry topper
+        const squash = animOff ? 0 : Math.sin(this.time * 6.8) * 0.08;
         const sx = 1 + squash;
         const sy = 1 / sx;
         ctx.scale(sx, sy);
 
+        const pawWave = animOff ? 0 : Math.sin(this.time * 7.5) * 2.5 * s;
+        this.drawChibiPaw(ctx, -23 * s, 7 * s + pawWave, 4.2 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 23 * s, 7 * s - pawWave, 4.2 * s, isHit ? "#ffffff" : tier.shade, s);
+
         const bodyPath = () => {
           ctx.beginPath();
-          ctx.arc(0, 3 * s, 22 * s, Math.PI, 0);
-          ctx.lineTo(24 * s, 19 * s);
-          ctx.quadraticCurveTo(0, 25 * s, -24 * s, 19 * s);
+          ctx.arc(0, 2 * s, 22 * s, Math.PI, 0);
+          ctx.lineTo(23.5 * s, 18.5 * s);
+          ctx.quadraticCurveTo(0, 24.5 * s, -23.5 * s, 18.5 * s);
           ctx.closePath();
         };
 
-        // Light tone + clipped lower shadow tone
         bodyPath();
         ctx.fillStyle = isHit ? "#ffffff" : tier.body;
         ctx.fill();
@@ -5532,216 +5740,1436 @@ function filterAndRenderIpa() {
           ctx.clip();
           ctx.fillStyle = tier.shade;
           ctx.beginPath();
-          ctx.ellipse(6 * s, 15 * s, 26 * s, 14 * s, -0.1, 0, Math.PI * 2);
+          ctx.ellipse(8 * s, 13 * s, 24 * s, 16 * s, -0.15, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
-        // Bold ink outline
         bodyPath();
         ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.7;
         ctx.stroke();
 
-        // Crisp anime specular highlight + pink blush cheeks
+        // Top-left specular pill + tiny sakura berry & green leaf topper
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.ellipse(-9 * s, -8 * s, 5.5 * s, 2.8 * s, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = SK_PAL.sakura;
-        ctx.beginPath();
-        ctx.ellipse(-13 * s, 6 * s, 3.2 * s, 1.8 * s, 0, 0, Math.PI * 2);
-        ctx.ellipse(7 * s, 6 * s, 3.2 * s, 1.8 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(-9.5 * s, -9.5 * s, 5.2 * s, 2.5 * s, -0.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // Tiny bouncing sakura mochi stem on top
+        ctx.fillStyle = "#4ade80";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(5 * s, -23 * s, 4.8 * s, 2.4 * s, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
         ctx.fillStyle = SK_PAL.sakura;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-0.5 * s, -22 * s, 4.4 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glossy chibi face
+        this.drawChibiBlush(ctx, -12.5 * s, 7.5 * s, 7.8 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, 2.5 * s, s, SK_PAL.sakura, { isHit, brow: "cute" });
+        this.drawChibiMouth(ctx, -2.2 * s, 9.2 * s, s, "cat", isHit);
+      } else if (tier.key === "goblin") {
+        // CHIBI KAGE IMP — 2-head-tall chibi ninja with elf ears, shinobi headband & kunai
+        const stride = animOff ? 0 : Math.sin(this.time * 10) * 3 * s;
+        this.drawChibiFeet(ctx, s, stride, SK_PAL.ink, SK_PAL.gold);
+
+        // Fluttering headband ribbon tails behind head
+        const ribWave = animOff ? 0 : Math.sin(this.time * 8) * 3 * s;
+        ctx.fillStyle = SK_PAL.gold;
         ctx.strokeStyle = SK_PAL.ink;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, -21 * s, 4 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (tier.key === "goblin") {
-        // KAGE IMP — Two-tone emerald cel imp with gold headband & fang grin
-        const stride = this.isFrozen || calm ? 0 : Math.sin(this.time * 10) * 3.5 * s;
-        ctx.fillStyle = SK_PAL.ink;
-        ctx.fillRect(-9 * s + stride, 14 * s, 5 * s, 9 * s);
-        ctx.fillRect(4 * s - stride, 14 * s, 5 * s, 9 * s);
-
-        // Pointed anime ears
-        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
-        ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-12 * s, -10 * s);
-        ctx.lineTo(-24 * s, -22 * s);
-        ctx.lineTo(-6 * s, -15 * s);
-        ctx.moveTo(12 * s, -10 * s);
-        ctx.lineTo(24 * s, -22 * s);
-        ctx.lineTo(6 * s, -15 * s);
+        ctx.moveTo(11 * s, -15 * s);
+        ctx.quadraticCurveTo(22 * s, -17 * s + ribWave, 27 * s, -11 * s - ribWave * 0.4);
+        ctx.lineTo(24 * s, -7 * s - ribWave * 0.4);
+        ctx.quadraticCurveTo(18 * s, -12 * s + ribWave * 0.7, 10 * s, -11 * s);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        const cloakPath = () => {
+        // Compact Chibi Ninja Tunic + Scarf
+        const tunicPath = () => {
           ctx.beginPath();
-          ctx.moveTo(-16 * s, 18 * s);
-          ctx.lineTo(-14 * s, -12 * s);
-          ctx.quadraticCurveTo(0, -24 * s, 14 * s, -12 * s);
-          ctx.lineTo(18 * s, 18 * s);
-          ctx.lineTo(8 * s, 14 * s);
-          ctx.lineTo(0, 19 * s);
-          ctx.lineTo(-8 * s, 14 * s);
+          ctx.moveTo(-8 * s, 3 * s);
+          ctx.lineTo(8 * s, 3 * s);
+          ctx.lineTo(10.5 * s, 17 * s);
+          ctx.lineTo(-10.5 * s, 17 * s);
           ctx.closePath();
         };
+        tunicPath();
+        ctx.fillStyle = isHit ? "#ffffff" : "#2c2463";
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          tunicPath();
+          ctx.clip();
+          ctx.fillStyle = SK_PAL.ink;
+          ctx.fillRect(1 * s, 2 * s, 12 * s, 16 * s);
+          ctx.restore();
+        }
+        tunicPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
 
-        cloakPath();
+        // Crimson shinobi scarf collar
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.roundRect(-10 * s, 1.5 * s, 20 * s, 4.6 * s, 2.3 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Back paw
+        this.drawChibiPaw(ctx, 10.5 * s, 11 * s, 3.6 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Pointed Chibi Elf Ears behind oversized head
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        [
+          { x1: -12 * s, tipX: -24 * s, x2: -9 * s },
+          { x1: 12 * s, tipX: 23 * s, x2: 10 * s },
+        ].forEach((ear) => {
+          ctx.beginPath();
+          ctx.moveTo(ear.x1, -11 * s);
+          ctx.lineTo(ear.tipX, -18 * s);
+          ctx.lineTo(ear.x2, -5 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Oversized Chibi Head (cy = -10 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -10 * s, 15.5 * s, 14 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
         ctx.fillStyle = isHit ? "#ffffff" : tier.body;
         ctx.fill();
         if (!isHit) {
           ctx.save();
-          cloakPath();
+          headPath();
           ctx.clip();
           ctx.fillStyle = tier.shade;
-          ctx.fillRect(0, -24 * s, 20 * s, 46 * s);
+          ctx.beginPath();
+          ctx.ellipse(9 * s, -5 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         }
-        cloakPath();
+        headPath();
         ctx.strokeStyle = SK_PAL.ink;
         ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        // Gold headband
-        ctx.fillStyle = SK_PAL.gold;
+        // Spiky dark-teal ninja bangs + Gold shinobi headband
+        ctx.fillStyle = "#115e59";
         ctx.strokeStyle = SK_PAL.ink;
         ctx.lineWidth = 2;
-        ctx.fillRect(-13 * s, -13 * s, 26 * s, 5 * s);
-        ctx.strokeRect(-13 * s, -13 * s, 26 * s, 5 * s);
+        ctx.beginPath();
+        ctx.arc(0, -13 * s, 14.2 * s, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.lineTo(10 * s, -14 * s);
+        ctx.lineTo(5 * s, -17 * s);
+        ctx.lineTo(0, -13 * s);
+        ctx.lineTo(-5 * s, -17 * s);
+        ctx.lineTo(-11 * s, -13.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-        // Crisp kunai blade pointing left
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.beginPath();
+        ctx.roundRect(-14.2 * s, -18.5 * s, 28.4 * s, 5 * s, 2.2 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Expressive chibi face
+        this.drawChibiBlush(ctx, -10.5 * s, 6.2 * s, -5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -9.5 * s, s, SK_PAL.sakura, { isHit, brow: "smug", scale: 0.96 });
+        this.drawChibiMouth(ctx, -2 * s, -3.5 * s, s, "fang", isHit);
+
+        // Front paw gripping chunky silver Kunai pointing left
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
-        ctx.moveTo(-14 * s, 5 * s);
-        ctx.lineTo(-28 * s, 1 * s);
-        ctx.lineTo(-16 * s, -3 * s);
+        ctx.moveTo(-12 * s, 10 * s);
+        ctx.lineTo(-27 * s, 7.5 * s);
+        ctx.lineTo(-14 * s, 4.5 * s);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      } else {
-        // GALE TENGU / CRIMSON ONI BOSS — Two-tone cel wings & horned silhouette
-        const isBoss = tier.key === "boss";
-        const wingFlap = this.isFrozen || calm ? 0 : Math.sin(this.time * 9.5) * 9 * s;
-        ctx.fillStyle = isHit ? "#ffffff" : tier.shade;
-        ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-8 * s, -6 * s);
-        ctx.lineTo(-37 * s, -24 * s + wingFlap);
-        ctx.lineTo(-27 * s, -2 * s + wingFlap * 0.4);
-        ctx.lineTo(-21 * s, 9 * s);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        this.drawChibiPaw(ctx, -11.5 * s, 8.5 * s, 3.8 * s, isHit ? "#ffffff" : tier.body, s);
+      } else if (tier.key === "kitsune") {
+        // CHIBI KITSUNE SPIRIT — 2-head-tall fox yokai with 3 big fluffy tails, miko bell & pink-lined ears
+        const stride = animOff ? 0 : Math.sin(this.time * 9.5) * 2.8 * s;
+        const tailSway = animOff ? 0 : Math.sin(this.time * 7.5) * 4 * s;
 
-        ctx.beginPath();
-        ctx.moveTo(8 * s, -6 * s);
-        ctx.lineTo(37 * s, -24 * s + wingFlap);
-        ctx.lineTo(27 * s, -2 * s + wingFlap * 0.4);
-        ctx.lineTo(21 * s, 9 * s);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Cel Armored Body
-        const bodyRect = () => {
+        // 3 Big Fluffy White-Tipped Fox Tails behind
+        [
+          { ang: -0.62, dy: 2 * s },
+          { ang: -0.18, dy: 7 * s },
+          { ang: 0.28, dy: 12 * s },
+        ].forEach((tl, idx) => {
+          ctx.save();
+          ctx.translate(9 * s, tl.dy);
+          ctx.rotate(tl.ang + tailSway * 0.016 * (idx - 1));
+          ctx.fillStyle = isHit ? "#ffffff" : idx === 1 ? tier.body : tier.shade;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.roundRect(-19 * s, -20 * s, 38 * s, 41 * s, 10 * s);
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(17 * s, -12 * s, 26 * s, -2 * s);
+          ctx.quadraticCurveTo(17 * s, 11 * s, 0, 5 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          if (!isHit) {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(22 * s, -1 * s, 4.5 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        this.drawChibiFeet(ctx, s, stride, "#ffffff", "#e11d48");
+
+        // Compact Miko Shrine Torso + Red Collar + Gold Suzu Bell
+        const bodyPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-7.5 * s, 3 * s);
+          ctx.lineTo(7.5 * s, 3 * s);
+          ctx.lineTo(10.5 * s, 17 * s);
+          ctx.lineTo(-10.5 * s, 17 * s);
+          ctx.closePath();
         };
-        bodyRect();
+        bodyPath();
+        ctx.fillStyle = isHit ? "#ffffff" : "#ffffff";
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          bodyPath();
+          ctx.clip();
+          ctx.fillStyle = "#ffe4e6";
+          ctx.fillRect(0, 10 * s, 12 * s, 8 * s);
+          ctx.fillStyle = "#e11d48";
+          ctx.fillRect(-12 * s, 10.5 * s, 24 * s, 7.5 * s);
+          ctx.restore();
+        }
+        bodyPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        // Gold Suzu shrine bell
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(-2 * s, 6.5 * s, 3.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        this.drawChibiPaw(ctx, -10.5 * s, 10.5 * s, 3.4 * s, "#ffffff", s);
+        this.drawChibiPaw(ctx, 10.5 * s, 10.5 * s, 3.4 * s, "#ffe4e6", s);
+
+        // Tall Fluffy Fox Ears with Pink Inner & White Tufts
+        [
+          { x1: -12 * s, tipX: -16 * s, x2: -2.5 * s },
+          { x1: 2.5 * s, tipX: 12 * s, x2: 14 * s },
+        ].forEach((ear) => {
+          ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(ear.x1, -17 * s);
+          ctx.lineTo(ear.tipX, -33 * s);
+          ctx.lineTo(ear.x2, -19 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          if (!isHit) {
+            ctx.fillStyle = "#ff85bd";
+            ctx.beginPath();
+            ctx.moveTo(ear.x1 + 2.2 * s, -18.5 * s);
+            ctx.lineTo(ear.tipX, -29 * s);
+            ctx.lineTo(ear.x2 - 2.2 * s, -19.5 * s);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+
+        // Oversized Fluffy Chibi Fox Head (cy = -10 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -10 * s, 16 * s, 14 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
         ctx.fillStyle = isHit ? "#ffffff" : tier.body;
         ctx.fill();
         if (!isHit) {
           ctx.save();
-          bodyRect();
+          headPath();
           ctx.clip();
           ctx.fillStyle = tier.shade;
-          ctx.fillRect(0, -20 * s, 20 * s, 42 * s);
+          ctx.beginPath();
+          ctx.ellipse(9 * s, -6 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(-2 * s, -1.5 * s, 13 * s, 7.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         }
-        bodyRect();
+        headPath();
         ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = isBoss ? 3 : 2.6;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        // Boss Horns & Gold Crest
+        // Shrine red cheek markings + glossy chibi eyes + tiny nose & :3 mouth
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(-13.5 * s, -6 * s);
+        ctx.lineTo(-9.5 * s, -5 * s);
+        ctx.moveTo(6.5 * s, -5 * s);
+        ctx.lineTo(10.5 * s, -6 * s);
+        ctx.stroke();
+
+        this.drawChibiBlush(ctx, -10.5 * s, 5.8 * s, -4.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -10.5 * s, s, SK_PAL.periwinkle, { isHit, brow: "cute", scale: 0.96 });
+        ctx.fillStyle = SK_PAL.ink;
+        ctx.beginPath();
+        ctx.arc(-2.5 * s, -6 * s, 1.7 * s, 0, Math.PI * 2);
+        ctx.fill();
+        this.drawChibiMouth(ctx, -2.5 * s, -3.5 * s, s, "cat", isHit);
+      } else if (tier.key === "kasa") {
+        // CHIBI KASA OBAKE — Plump scalloped paper umbrella with giant anime Cyclops eye, Geta sandal & curled tongue
+        const squash = animOff ? 0 : Math.sin(this.time * 7.2) * 0.08;
+        ctx.scale(1 + squash, 1 / (1 + squash));
+
+        // Short Wooden Leg + Chunky Oversized Geta Sandal
+        ctx.fillStyle = "#f59e0b";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-3.2 * s, 6 * s, 6.4 * s, 11 * s);
+        ctx.strokeRect(-3.2 * s, 6 * s, 6.4 * s, 11 * s);
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.roundRect(-14 * s, 15.5 * s, 26 * s, 5 * s, 2.5 * s);
+        ctx.fill();
+        ctx.stroke();
+        // Crimson sandal strap + wooden geta teeth
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.roundRect(-6 * s, 13.8 * s, 10 * s, 3 * s, 1.5 * s);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#854d0e";
+        ctx.fillRect(-9 * s, 20.5 * s, 4.2 * s, 3.2 * s);
+        ctx.strokeRect(-9 * s, 20.5 * s, 4.2 * s, 3.2 * s);
+        ctx.fillRect(3.2 * s, 20.5 * s, 4.2 * s, 3.2 * s);
+        ctx.strokeRect(3.2 * s, 20.5 * s, 4.2 * s, 3.2 * s);
+
+        // Plump Chibi Scalloped Umbrella Canopy
+        const kasaPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(0, -28 * s);
+          ctx.quadraticCurveTo(22 * s, -15 * s, 24 * s, 6.5 * s);
+          ctx.quadraticCurveTo(16 * s, 10 * s, 8 * s, 7 * s);
+          ctx.quadraticCurveTo(0, 10 * s, -8 * s, 7 * s);
+          ctx.quadraticCurveTo(-16 * s, 10 * s, -24 * s, 6.5 * s);
+          ctx.quadraticCurveTo(-22 * s, -15 * s, 0, -28 * s);
+          ctx.closePath();
+        };
+        kasaPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          kasaPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(3 * s, -30 * s, 24 * s, 44 * s);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(0, -28 * s);
+          ctx.lineTo(-14 * s, 9 * s);
+          ctx.lineTo(-5 * s, 9 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        kasaPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Gold bamboo finial + mini sakura ribbon knot
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-3.2 * s, -33.5 * s, 6.4 * s, 6 * s, 2 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Twin blush + Huge Expressive Glossy Anime Cyclops Eye!
+        this.drawChibiBlush(ctx, -12.5 * s, 6.5 * s, -3 * s, s);
+        this.drawChibiEye(ctx, -2.8 * s, -9.5 * s, 7.2 * s, 7.6 * s, SK_PAL.sakura, s, {
+          isHit,
+          brow: "cute",
+          browDir: -1,
+        });
+
+        // Cheeky curled pink tongue sticking out!
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, 3.5 * s);
+        ctx.quadraticCurveTo(-18 * s, 10.5 * s, -9 * s, 13.5 * s);
+        ctx.quadraticCurveTo(-2 * s, 14.5 * s, -2 * s, 4.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (tier.key === "kappa") {
+        // CHIBI KAPPA RASCAL — 2-head-tall teal water yokai with dish, bowl bangs, beak & turtle shell
+        const stride = animOff ? 0 : Math.sin(this.time * 9.5) * 3 * s;
+        this.drawChibiFeet(ctx, s, stride, "#0d9488", "#5eead4");
+
+        // Golden Turtle Shell on back
+        ctx.fillStyle = isHit ? "#ffffff" : "#fde047";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.ellipse(11 * s, 8.5 * s, 10 * s, 11 * s, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Compact Chubby Torso + Cream Belly
+        const torPath = () => {
+          ctx.beginPath();
+          ctx.roundRect(-10.5 * s, 2 * s, 20 * s, 16 * s, 8 * s);
+        };
+        torPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          torPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(1 * s, 1 * s, 12 * s, 18 * s);
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.ellipse(-3 * s, 11 * s, 7 * s, 6.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        torPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        this.drawChibiPaw(ctx, -11 * s, 10 * s, 3.4 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 10 * s, 10.5 * s, 3.4 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Oversized Round Chibi Kappa Head (cy = -10 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -10 * s, 15.5 * s, 13.8 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(9 * s, -5 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Cute Dark-Teal Bowl-Cut Kappa Hair Bangs + Iconic Sky-Blue Water Dish (Sara)
+        ctx.fillStyle = "#0f766e";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -13 * s, 14.2 * s, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.lineTo(10 * s, -14.5 * s);
+        ctx.lineTo(4 * s, -16.5 * s);
+        ctx.lineTo(0, -14 * s);
+        ctx.lineTo(-5 * s, -16.5 * s);
+        ctx.lineTo(-10 * s, -14.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-0.5 * s, -23 * s, 11.5 * s, 3.6 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.ellipse(-3 * s, -23.5 * s, 5.5 * s, 1.6 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy sky-blue chibi eyes + blush + compact cute duck beak
+        this.drawChibiBlush(ctx, -10.5 * s, 6.2 * s, -4.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -9.8 * s, s, "#38bdf8", { isHit, brow: "cute", scale: 0.96 });
+
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-4.5 * s, -4 * s, 5.2 * s, 2.8 * s, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (tier.key === "lantern") {
+        // CHIBI CHOCHIN GHOST — Squishy floating lantern chibi with stubby wisp-paws & mischievous fang grin
+        const floatBob = (animOff ? 0 : Math.sin(this.time * 5.8) * 3.8 * s) - 4 * s;
+        ctx.translate(0, floatBob);
+
+        // Little floating stubby wisp-paws
+        const pawWave = animOff ? 0 : Math.sin(this.time * 6.5) * 2.5 * s;
+        this.drawChibiPaw(ctx, -23.5 * s, 3 * s + pawWave, 3.6 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 23.5 * s, 3 * s - pawWave, 3.6 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Top wire bail loop
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, -24.5 * s, 5.2 * s, Math.PI, 0);
+        ctx.stroke();
+
+        // Plump Oval Paper Lantern Body
+        const lanPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -1 * s, 21.5 * s, 20.5 * s, 0, 0, Math.PI * 2);
+        };
+        lanPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          lanPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(9 * s, 4 * s, 18 * s, 22 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 1.4;
+          [-13 * s, -4 * s, 6 * s, 14 * s].forEach((ry) => {
+            ctx.beginPath();
+            ctx.moveTo(-22 * s, ry);
+            ctx.lineTo(22 * s, ry);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+        lanPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Wood Top/Bottom Caps + Sakura Tassel
+        ctx.fillStyle = SK_PAL.ink;
+        ctx.beginPath();
+        ctx.roundRect(-9.5 * s, -23.5 * s, 19 * s, 4.5 * s, 2 * s);
+        ctx.roundRect(-9.5 * s, 17 * s, 19 * s, 4.5 * s, 2 * s);
+        ctx.fill();
+
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(0, 21.5 * s);
+        ctx.lineTo(-4.5 * s, 29 * s);
+        ctx.lineTo(4.5 * s, 29 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Large Glossy Chibi Eyes + Blush + Mischievous Fang Mouth with Pink Tongue
+        this.drawChibiBlush(ctx, -12.5 * s, 7.5 * s, -1.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -7.2 * s, s, SK_PAL.sakura, { isHit, brow: "smug" });
+
+        if (!isHit) {
+          ctx.fillStyle = SK_PAL.ink;
+          ctx.beginPath();
+          ctx.ellipse(-2 * s, 6.5 * s, 11.5 * s, 5.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          [-7.5 * s, 3.5 * s].forEach((tx) => {
+            ctx.beginPath();
+            ctx.moveTo(tx - 2.2 * s, 2 * s);
+            ctx.lineTo(tx, 5.5 * s);
+            ctx.lineTo(tx + 2.2 * s, 2 * s);
+            ctx.closePath();
+            ctx.fill();
+          });
+          ctx.fillStyle = SK_PAL.sakura;
+          ctx.beginPath();
+          ctx.ellipse(-2 * s, 9.5 * s, 5 * s, 2.4 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          this.drawChibiMouth(ctx, -2 * s, 5.5 * s, s, "o", true);
+        }
+      } else if (tier.key === "daruma") {
+        // CHIBI DARUMA TUMBLER — Extra-plump rocking crimson Daruma with gold obi & glossy chibi eyes
+        const rock = animOff ? 0 : Math.sin(this.time * 7) * 0.11;
+        ctx.rotate(rock);
+
+        const darPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, 1 * s, 22 * s, 22 * s, 0, 0, Math.PI * 2);
+        };
+        darPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          darPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(9 * s, 8 * s, 22 * s, 22 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Gold obi belt + vertical luck stripe
+          ctx.fillStyle = tier.accent;
+          ctx.fillRect(-24 * s, 12.5 * s, 48 * s, 4.2 * s);
+          ctx.fillRect(-4.5 * s, 11 * s, 9 * s, 13 * s);
+          ctx.restore();
+        }
+        darPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Top-left gloss pill
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(-10 * s, -13 * s, 4.5 * s, 2.2 * s, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cream inner chibi face cutout
+        ctx.fillStyle = isHit ? "#ffffff" : "#fff7ed";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-2 * s, -2 * s, 15.2 * s, 12.8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Playful thick calligraphic brows + blush + glossy chibi eyes + mini mustache
+        this.drawChibiBlush(ctx, -11.5 * s, 5.5 * s, 1.5 * s, s);
+        this.drawChibiEyesPair(ctx, -1.2 * s, -3.5 * s, s, SK_PAL.gold, { isHit, brow: "fierce", scale: 0.94 });
+
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-10.5 * s, 4.5 * s);
+        ctx.quadraticCurveTo(-6 * s, 1.5 * s, -2.5 * s, 4.8 * s);
+        ctx.quadraticCurveTo(1 * s, 1.5 * s, 5.5 * s, 4.5 * s);
+        ctx.stroke();
+      } else if (tier.key === "tanuki") {
+        // CHIBI TANUKI TRICKSTER — 2-head-tall chibi raccoon-dog with striped tail, bandit mask & head leaf
+        const stride = animOff ? 0 : Math.sin(this.time * 9.8) * 3 * s;
+
+        // Big fluffy wagging striped Tanuki tail behind
+        ctx.save();
+        ctx.translate(10 * s, 10 * s);
+        ctx.rotate(animOff ? -0.35 : -0.35 + Math.sin(this.time * 8) * 0.16);
+        const tailPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(10 * s, -2 * s, 14 * s, 8 * s, -0.2, 0, Math.PI * 2);
+        };
+        tailPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          tailPath();
+          ctx.clip();
+          ctx.fillStyle = "#3b2d5c";
+          ctx.fillRect(4 * s, -12 * s, 4.5 * s, 22 * s);
+          ctx.fillRect(14 * s, -12 * s, 5.5 * s, 22 * s);
+          ctx.restore();
+        }
+        tailPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+        ctx.restore();
+
+        this.drawChibiFeet(ctx, s, stride, "#5c3419", "#d6a374");
+
+        // Compact Chubby Tanuki Torso + Round Cream Tummy
+        const torPath = () => {
+          ctx.beginPath();
+          ctx.roundRect(-10.5 * s, 2 * s, 20.5 * s, 16 * s, 8.5 * s);
+        };
+        torPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          torPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(1.5 * s, 1 * s, 11 * s, 18 * s);
+          ctx.fillStyle = "#fef3c7";
+          ctx.beginPath();
+          ctx.ellipse(-2.5 * s, 11 * s, 7.5 * s, 6.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        torPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        this.drawChibiPaw(ctx, -11 * s, 10 * s, 3.4 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 10.5 * s, 10 * s, 3.4 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Fuzzy Round Tanuki Ears
+        ctx.fillStyle = isHit ? "#ffffff" : tier.shade;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(-11 * s, -22 * s, 5.2 * s, 0, Math.PI * 2);
+        ctx.arc(9.5 * s, -22 * s, 5.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Oversized Round Chibi Tanuki Head (cy = -10 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -10 * s, 16 * s, 13.8 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(9 * s, -6 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Rounded Purple-Indigo Bandit Eye Mask + Cream Muzzle
+        if (!isHit) {
+          ctx.fillStyle = "#3b2d5c";
+          ctx.beginPath();
+          ctx.roundRect(-13 * s, -15 * s, 21.5 * s, 9.5 * s, 4.8 * s);
+          ctx.fill();
+          ctx.fillStyle = "#fef3c7";
+          ctx.beginPath();
+          ctx.ellipse(-2.2 * s, -4 * s, 8.5 * s, 5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bouncy Green Transformation Leaf on Top
+        ctx.save();
+        ctx.translate(-1 * s, -24.5 * s);
+        ctx.rotate(animOff ? -0.2 : -0.2 + Math.sin(this.time * 6) * 0.14);
+        ctx.fillStyle = "#4ade80";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(2 * s, -2 * s, 8 * s, 3.8 * s, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Glossy Amber Chibi Eyes + Blush + Nose & :3 Smile
+        this.drawChibiBlush(ctx, -11.2 * s, 6.2 * s, -4.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -10.5 * s, s, "#f59e0b", { isHit, brow: "none", scale: 0.96 });
+        ctx.fillStyle = SK_PAL.ink;
+        ctx.beginPath();
+        ctx.arc(-2.5 * s, -5.8 * s, 1.8 * s, 0, Math.PI * 2);
+        ctx.fill();
+        this.drawChibiMouth(ctx, -2.5 * s, -3.2 * s, s, "cat", isHit);
+      } else if (tier.key === "kodama") {
+        // CHIBI KODAMA PHANTOM — Extra-cute tilted pearly forest spirit with leaf sprout, starry dark eyes & wisps
+        const floatBob = (animOff ? 0 : Math.sin(this.time * 5.2) * 3.5 * s) - 2 * s;
+        ctx.translate(0, floatBob);
+
+        // Orbiting cyan & sakura Hitodama spirit wisps
+        [-1, 1].forEach((side, idx) => {
+          const wy = (animOff ? 0 : Math.sin(this.time * 4.2 + idx * 2.5) * 5.5 * s) - 7 * s;
+          const wx = side * 24 * s;
+          ctx.fillStyle = idx === 0 ? SK_PAL.ice : SK_PAL.sakura;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy - 7 * s);
+          ctx.quadraticCurveTo(wx + 6 * s, wy + 1 * s, wx, wy + 5 * s);
+          ctx.quadraticCurveTo(wx - 6 * s, wy + 1 * s, wx, wy - 7 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        this.drawChibiFeet(ctx, s, 0, "#cbd5e1", "#ffffff");
+
+        // Stubby Pear-Shaped Chibi Body + Nub Paws
+        const kodBody = () => {
+          ctx.beginPath();
+          ctx.moveTo(-9.5 * s, 17 * s);
+          ctx.quadraticCurveTo(-9.5 * s, 1 * s, -5 * s, 0);
+          ctx.lineTo(5 * s, 0);
+          ctx.quadraticCurveTo(9.5 * s, 1 * s, 9.5 * s, 17 * s);
+          ctx.quadraticCurveTo(0, 19.5 * s, -9.5 * s, 17 * s);
+          ctx.closePath();
+        };
+        kodBody();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          kodBody();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(2 * s, -1 * s, 10 * s, 22 * s);
+          ctx.restore();
+        }
+        kodBody();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        this.drawChibiPaw(ctx, -10.5 * s, 9 * s, 3.2 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 10.5 * s, 9 * s, 3.2 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Tilted Oversized Round Chibi Kodama Head (cy = -11 * s)
+        const tilt = animOff ? -0.1 : Math.sin(this.time * 4.5) * 0.16;
+        ctx.save();
+        ctx.translate(0, -11 * s);
+        ctx.rotate(tilt);
+
+        // Tiny green leaf sprout on top
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(0, -14 * s);
+        ctx.lineTo(0, -19.5 * s);
+        ctx.stroke();
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath();
+        ctx.ellipse(4 * s, -20.5 * s, 5 * s, 2.6 * s, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const kodHead = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 16.5 * s, 14.5 * s, 0, 0, Math.PI * 2);
+        };
+        kodHead();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          kodHead();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(8.5 * s, 4 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        kodHead();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Pastel-Cyan Blush + Glossy Dark Mismatched Spirit Eyes + Tiny "o" Mouth
+        this.drawChibiBlush(ctx, -11 * s, 5.5 * s, 3.5 * s, s, "#a5f3fc");
+        if (isHit) {
+          this.drawChibiEyesPair(ctx, -1 * s, -1.5 * s, s, SK_PAL.ink, { isHit: true, scale: 0.9 });
+        } else {
+          // Left & right mismatched glossy spirit eyes with crisp white star catchlights
+          [
+            { ex: -7.5 * s, ey: -2 * s, r: 3.6 * s },
+            { ex: 3 * s, ey: -0.6 * s, r: 2.9 * s },
+          ].forEach((se) => {
+            ctx.fillStyle = SK_PAL.ink;
+            ctx.beginPath();
+            ctx.arc(se.ex, se.ey, se.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(se.ex - se.r * 0.35, se.ey - se.r * 0.35, se.r * 0.36, 0, Math.PI * 2);
+            ctx.arc(se.ex + se.r * 0.25, se.ey + se.r * 0.32, se.r * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        this.drawChibiMouth(ctx, -2.5 * s, 5.5 * s, s, "o", isHit);
+        ctx.restore();
+      } else if (tier.key === "gargoyle") {
+        // CHIBI GALE TENGU — 2-head-tall chibi sky-warrior with fluffy wings, Tokin cap & feather fan
+        const stride = animOff ? 0 : Math.sin(this.time * 10) * 3 * s;
+        const wingFlap = animOff ? 0 : Math.sin(this.time * 9.5) * 6.5 * s;
+
+        // Fluffy Rounded Cel-Shaded Tengu Wings behind
+        [
+          { dir: -1, x1: -7 * s, tipX: -34 * s, x2: -17 * s },
+          { dir: 1, x1: 7 * s, tipX: 34 * s, x2: 17 * s },
+        ].forEach((wg) => {
+          ctx.fillStyle = isHit ? "#ffffff" : tier.shade;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(wg.x1, 3 * s);
+          ctx.quadraticCurveTo(wg.tipX * 0.75, -18 * s + wingFlap, wg.tipX, -4 * s + wingFlap);
+          ctx.quadraticCurveTo(wg.tipX * 0.72, 10 * s + wingFlap * 0.4, wg.x2, 12 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        this.drawChibiFeet(ctx, s, stride, SK_PAL.ink, "#ff5fa8");
+
+        // Compact Yamabushi Tunic + White Pom-Pom Sash
+        const torPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-8 * s, 2.5 * s);
+          ctx.lineTo(8 * s, 2.5 * s);
+          ctx.lineTo(11 * s, 17 * s);
+          ctx.lineTo(-11 * s, 17 * s);
+          ctx.closePath();
+        };
+        torPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          torPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(0, 2 * s, 12 * s, 16 * s);
+          ctx.restore();
+        }
+        torPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        // White pom-pom sash
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.6;
+        [-4.5 * s, 0, 4.5 * s].forEach((px, i) => {
+          ctx.beginPath();
+          ctx.arc(px, (5.5 + i * 2) * s, 2.3 * s, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Cute Leaf/Feather Fan held on left + Back Paw
+        this.drawChibiPaw(ctx, 10.5 * s, 10 * s, 3.4 * s, isHit ? "#ffffff" : tier.shade, s);
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-20 * s, 6 * s, 8.5 * s, 6 * s, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        this.drawChibiPaw(ctx, -11.5 * s, 9 * s, 3.6 * s, isHit ? "#ffffff" : tier.body, s);
+
+        // Oversized Round Chibi Tengu Head (cy = -10 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -10 * s, 15.5 * s, 13.8 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(9 * s, -5 * s, 12 * s, 13 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Spiky Indigo Anime Hair + Iconic Tiny Red & Gold Tokin Cap
+        ctx.fillStyle = "#2c2463";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -13 * s, 14.2 * s, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.lineTo(10 * s, -13 * s);
+        ctx.lineTo(5 * s, -17 * s);
+        ctx.lineTo(0, -13.5 * s);
+        ctx.lineTo(-5 * s, -17 * s);
+        ctx.lineTo(-10 * s, -13 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.beginPath();
+        ctx.roundRect(-5.5 * s, -32 * s, 11 * s, 7.5 * s, 2.5 * s);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.fillRect(-5.5 * s, -27 * s, 11 * s, 2.5 * s);
+
+        // Glossy Gold Chibi Eyes + Blush + Cute Stylized Tengu Nose + Fang Grin
+        this.drawChibiBlush(ctx, -10.5 * s, 6.2 * s, -4.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -10 * s, s, SK_PAL.gold, { isHit, brow: "fierce", scale: 0.96 });
+        ctx.fillStyle = "#e11d48";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(-4.5 * s, -6.5 * s, 3.6 * s, 1.8 * s, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        this.drawChibiMouth(ctx, -2.5 * s, -2.8 * s, s, "fang", isHit);
+      } else if (tier.key === "boss") {
+        // CHIBI CRIMSON ONI (BOSS) — 2-head-tall mighty chibi Oni with big horns, spiky hair, tiger belt & Kanabo club
+        const stride = animOff ? 0 : Math.sin(this.time * 8.5) * 2.6 * s;
+        const capeWave = animOff ? 0 : Math.sin(this.time * 6.5) * 3 * s;
+
+        // Flowing Dark-Ink Mini Cape behind
+        ctx.fillStyle = "#2c2463";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(4 * s, 0);
+        ctx.quadraticCurveTo(22 * s, 8 * s + capeWave, 25 * s, 19 * s + capeWave * 0.4);
+        ctx.lineTo(5 * s, 18 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        this.drawChibiFeet(ctx, s, stride, SK_PAL.ink, SK_PAL.gold);
+
+        // Compact Heroic Chibi Oni Torso + Tiger-Stripe Belt (Toragawa)
+        const torPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-9.5 * s, 2 * s);
+          ctx.lineTo(9.5 * s, 2 * s);
+          ctx.lineTo(12 * s, 17 * s);
+          ctx.lineTo(-12 * s, 17 * s);
+          ctx.closePath();
+        };
+        torPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          torPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(0, 1 * s, 14 * s, 17 * s);
+          // Gold & dark-ink tiger-stripe loincloth belt
+          ctx.fillStyle = SK_PAL.gold;
+          ctx.fillRect(-13 * s, 11 * s, 26 * s, 6.5 * s);
+          ctx.fillStyle = SK_PAL.ink;
+          ctx.fillRect(-8 * s, 11 * s, 2.5 * s, 6.5 * s);
+          ctx.fillRect(-1 * s, 11 * s, 2.5 * s, 6.5 * s);
+          ctx.fillRect(6 * s, 11 * s, 2.5 * s, 6.5 * s);
+          ctx.restore();
+        }
+        torPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Spiky Gold Shoulder Pads
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-10 * s, 4 * s, 4.2 * s, 0, Math.PI * 2);
+        ctx.arc(10 * s, 4 * s, 4.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Studded Iron Kanabo Club pointing left
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-11 * s, 10 * s);
+        ctx.lineTo(-32 * s, 5 * s);
+        ctx.lineTo(-31 * s, 12.5 * s);
+        ctx.lineTo(-11 * s, 12.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = SK_PAL.gold;
+        [-27 * s, -22 * s, -17 * s].forEach((sx) => {
+          ctx.beginPath();
+          ctx.arc(sx, 8.5 * s, 1.5 * s, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        this.drawChibiPaw(ctx, -12 * s, 10.5 * s, 3.8 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 11 * s, 10.5 * s, 3.6 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Two Big Curved Gold Oni Horns
         ctx.fillStyle = SK_PAL.gold;
         ctx.strokeStyle = SK_PAL.ink;
         ctx.lineWidth = 2.2;
-        if (isBoss) {
+        [
+          { bx: -10 * s, tipX: -15 * s, tipY: -36 * s, cx: -5 * s },
+          { bx: 8 * s, tipX: 15 * s, tipY: -36 * s, cx: 4 * s },
+        ].forEach((hn) => {
           ctx.beginPath();
-          ctx.moveTo(-12 * s, -20 * s);
-          ctx.quadraticCurveTo(-18 * s, -34 * s, -7 * s, -36 * s);
-          ctx.lineTo(-4 * s, -20 * s);
+          ctx.moveTo(hn.bx, -21 * s);
+          ctx.quadraticCurveTo(hn.tipX * 1.1, -30 * s, hn.tipX, hn.tipY);
+          ctx.lineTo(hn.cx, -21 * s);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
+        });
 
+        // Oversized Chibi Oni Head (cy = -11 * s)
+        const headPath = () => {
           ctx.beginPath();
-          ctx.moveTo(12 * s, -20 * s);
-          ctx.quadraticCurveTo(18 * s, -34 * s, 7 * s, -36 * s);
-          ctx.lineTo(4 * s, -20 * s);
-          ctx.closePath();
+          ctx.ellipse(0, -11 * s, 16.5 * s, 14.2 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(10 * s, -6 * s, 13 * s, 14 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Wild Fluffy Crimson Spiky Hair Crest
+        ctx.fillStyle = "#9f1239";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -14 * s, 15.2 * s, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.lineTo(11 * s, -15 * s);
+        ctx.lineTo(6 * s, -19 * s);
+        ctx.lineTo(0, -14 * s);
+        ctx.lineTo(-6 * s, -19 * s);
+        ctx.lineTo(-11 * s, -15 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Fierce Glossy Gold Chibi Eyes + Blush + Bold Fang Grin + Kira
+        this.drawChibiBlush(ctx, -11.5 * s, 6.5 * s, -5.5 * s, s, "#fef08a");
+        this.drawChibiEyesPair(ctx, -0.5 * s, -11 * s, s, SK_PAL.gold, { isHit, brow: "fierce" });
+        this.drawChibiMouth(ctx, -2.5 * s, -3.5 * s, s, "fang", isHit);
+        this.drawKira(ctx, -23 * s, -22 * s, 5.5 * s, SK_PAL.gold, SK_PAL.ink);
+      } else if (tier.key === "boss_raijin") {
+        // CHIBI RAIJIN SHOGUN (BOSS) — 2-head-tall chibi Thunder God with rotating 5-Taiko drum halo & lightning spear
+        const stride = animOff ? 0 : Math.sin(this.time * 8.8) * 2.6 * s;
+        const haloSpin = animOff ? 0 : this.time * 1.1;
+
+        // Rotating Circular Halo of 5 Taiko Thunder Drums behind back
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(3 * s, -8 * s, 25 * s, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let d = 0; d < 5; d++) {
+          const ang = haloSpin + (d * Math.PI * 2) / 5 - Math.PI * 0.5;
+          const dx = 3 * s + Math.cos(ang) * 25 * s;
+          const dy = -8 * s + Math.sin(ang) * 25 * s;
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 5.8 * s, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-        } else {
-          // Tengu feather crest
           ctx.fillStyle = SK_PAL.sakura;
           ctx.beginPath();
-          ctx.moveTo(0, -33 * s);
-          ctx.lineTo(7 * s, -20 * s);
-          ctx.lineTo(-7 * s, -20 * s);
+          ctx.arc(dx, dy, 2.2 * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Flowing Royal Periwinkle Cape
+        ctx.fillStyle = "#5a4fd8";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(4 * s, 0);
+        ctx.lineTo(26 * s, 18.5 * s);
+        ctx.lineTo(5 * s, 18.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        this.drawChibiFeet(ctx, s, stride, SK_PAL.ink, SK_PAL.periwinkle);
+
+        // Compact Shogun Haori Torso + Periwinkle Chest Kira Emblem
+        const torPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-9.5 * s, 2 * s);
+          ctx.lineTo(9.5 * s, 2 * s);
+          ctx.lineTo(12 * s, 17 * s);
+          ctx.lineTo(-12 * s, 17 * s);
           ctx.closePath();
+        };
+        torPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          torPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.fillRect(0, 1 * s, 14 * s, 17 * s);
+          ctx.restore();
+        }
+        torPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        this.drawKira(ctx, -1.5 * s, 10 * s, 4.8 * s, "#7368f7", SK_PAL.ink);
+
+        // Jagged White-Gold Lightning Bolt pointing left + Chibi Paws
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-11 * s, 8 * s);
+        ctx.lineTo(-32 * s, 2.5 * s);
+        ctx.lineTo(-22 * s, 8.5 * s);
+        ctx.lineTo(-29 * s, 13.5 * s);
+        ctx.lineTo(-11 * s, 12 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        this.drawChibiPaw(ctx, -11.5 * s, 10 * s, 3.8 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, 11 * s, 10 * s, 3.6 * s, isHit ? "#ffffff" : tier.shade, s);
+
+        // Oversized Round Chibi Raijin Head (cy = -11 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(0, -11 * s, 16.5 * s, 14.2 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(10 * s, -6 * s, 13 * s, 14 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Spiky Electric White-Gold Hair Crest + Twin Mini Horns
+        ctx.fillStyle = "#fef9c3";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-14.5 * s, -16 * s);
+        ctx.lineTo(-11 * s, -34 * s);
+        ctx.lineTo(-3 * s, -24 * s);
+        ctx.lineTo(4 * s, -35 * s);
+        ctx.lineTo(13.5 * s, -16 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glossy Violet Chibi Eyes + Blush + Fang Grin
+        this.drawChibiBlush(ctx, -11.5 * s, 6.5 * s, -5.5 * s, s);
+        this.drawChibiEyesPair(ctx, -0.5 * s, -11 * s, s, "#7368f7", { isHit, brow: "fierce" });
+        this.drawChibiMouth(ctx, -2.5 * s, -3.5 * s, s, "fang", isHit);
+      } else {
+        // CHIBI AZURE DRAGON (BOSS) — Plush Eastern chibi dragon with sakura mane ruff, antlers & celestial pearl
+        const floatBob = (animOff ? 0 : Math.sin(this.time * 4.8) * 3.2 * s) - 2.5 * s;
+        ctx.translate(0, floatBob);
+
+        // Sakura Dorsal Fin Spikes on curved back
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        [
+          { x: 10 * s, y: -11 * s, r: 0.35 },
+          { x: 20 * s, y: -1 * s, r: 0.75 },
+          { x: 22 * s, y: 11 * s, r: 1.15 },
+        ].forEach((sp) => {
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.r);
+          ctx.beginPath();
+          ctx.moveTo(-3.8 * s, 0);
+          ctx.lineTo(0, -8.5 * s);
+          ctx.lineTo(4.2 * s, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Plump Curled S-Curve Chibi Dragon Body + Gold Belly Scales
+        ctx.fillStyle = isHit ? "#ffffff" : tier.shade;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(8 * s, 7 * s, 13.5 * s, -Math.PI * 0.5, Math.PI * 0.92);
+        ctx.lineTo(-10 * s, 20 * s);
+        ctx.quadraticCurveTo(2 * s, 12 * s, 3 * s, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (!isHit) {
+          ctx.fillStyle = "#fef08a";
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.ellipse(7 * s, 14.5 * s, 9.5 * s, 4.8 * s, -0.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
 
-        // Chest Kira emblem
-        this.drawKira(ctx, -2 * s, 9 * s, 6 * s, "#ffffff", SK_PAL.ink);
+        // Tiny Stubby Dragon Paws
+        this.drawChibiPaw(ctx, -10.5 * s, 15.5 * s, 3.6 * s, isHit ? "#ffffff" : tier.body, s);
+        this.drawChibiPaw(ctx, -3 * s, 17 * s, 3.4 * s, isHit ? "#ffffff" : tier.body, s);
+
+        // Fluffy Sakura Neck Mane Ruff
+        ctx.fillStyle = SK_PAL.sakura;
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(5 * s, 0, 10 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Branching Golden Dragon Antlers
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(0, -21 * s);
+        ctx.lineTo(6 * s, -36 * s);
+        ctx.lineTo(9 * s, -29 * s);
+        ctx.lineTo(14 * s, -34 * s);
+        ctx.lineTo(6 * s, -20 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Oversized Plush Chibi Dragon Head with Cute Rounded Snout (cy = -11 * s)
+        const headPath = () => {
+          ctx.beginPath();
+          ctx.ellipse(-1 * s, -11 * s, 17.5 * s, 14 * s, 0, 0, Math.PI * 2);
+        };
+        headPath();
+        ctx.fillStyle = isHit ? "#ffffff" : tier.body;
+        ctx.fill();
+        if (!isHit) {
+          ctx.save();
+          headPath();
+          ctx.clip();
+          ctx.fillStyle = tier.shade;
+          ctx.beginPath();
+          ctx.ellipse(10 * s, -6 * s, 13 * s, 14 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        headPath();
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Cute Rounded Snout Puff + Undulating Gold Whisker
+        ctx.fillStyle = isHit ? "#ffffff" : "#e0f2fe";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-15 * s, -7 * s, 6.5 * s, 4.8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-18 * s, -4 * s);
+        ctx.quadraticCurveTo(-26 * s, 4 * s, -17 * s, 9 * s);
+        ctx.stroke();
+
+        // Glossy Gold Slit Chibi Dragon Eyes + Blush + Cute Tiny Fang
+        this.drawChibiBlush(ctx, -12.5 * s, 4.5 * s, -4.5 * s, s);
+        this.drawChibiEyesPair(ctx, -2.5 * s, -11.5 * s, s, SK_PAL.gold, { isHit, slit: true, brow: "fierce" });
+        this.drawChibiMouth(ctx, -11 * s, -3 * s, s, "fang", isHit);
+
+        // Orbiting Celestial Pearl Orb in front
+        const orbY = (animOff ? 0 : Math.cos(this.time * 5.2) * 3 * s) - 16 * s;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = SK_PAL.ink;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.arc(-28 * s, orbY, 5.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = SK_PAL.sakura;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(-28 * s, orbY, 7.6 * s, 0, Math.PI * 1.4);
+        ctx.stroke();
       }
 
-      // Expressive Anime Eyes + Fierce Brows facing Hero (left)
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = SK_PAL.ink;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(-9 * s, -3 * s, 4.2 * s, 4.8 * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(2 * s, -3 * s, 4.2 * s, 4.8 * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Pupils
-      ctx.fillStyle = SK_PAL.ink;
-      ctx.beginPath();
-      ctx.arc(-10.2 * s, -2.5 * s, 2 * s, 0, Math.PI * 2);
-      ctx.arc(0.8 * s, -2.5 * s, 2 * s, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Angry anime eyebrows
-      ctx.strokeStyle = SK_PAL.ink;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-14 * s, -9 * s);
-      ctx.lineTo(-6 * s, -6 * s);
-      ctx.moveTo(7 * s, -9 * s);
-      ctx.lineTo(-1 * s, -6 * s);
-      ctx.stroke();
-
       // Geometric Faceted Cel Ice Prism if Frozen!
-      if (this.isFrozen) {
+      if (isFrozenState) {
         const prism = () => {
           ctx.beginPath();
           ctx.moveTo(-26 * s, 22 * s);
@@ -5796,7 +7224,9 @@ function filterAndRenderIpa() {
     selectedTopicIds: new Set(),
     hasAutoSelectedOnce: false,
     statusFilter: "all",
-    gameMode: "mixed", // 'mixed' | 'vi-en' | 'en-vi'
+    bestiaryFilter: "all",
+    gameMode: "mixed", // 'mixed' | 'vi-en' | 'en-vi' | 'listen'
+    listenSubMode: "listen-mixed", // 'listen-mixed' | 'listen-vi' | 'listen-en'
     timePerQuestion: 25,
     questionCount: "all",
     ignorePunctuation: true,
@@ -5835,6 +7265,11 @@ function filterAndRenderIpa() {
       resultScreen: document.getElementById("game-result-screen"),
 
       lobbyHighscore: document.getElementById("game-lobby-highscore"),
+      bestiarySection: document.getElementById("game-bestiary-section"),
+      bestiaryGrid: document.getElementById("game-bestiary-grid"),
+      bestiaryFilter: document.getElementById("game-bestiary-filter"),
+      bestiaryJumpBtn: document.getElementById("game-bestiary-jump-btn"),
+      bestiaryTotalPill: document.getElementById("game-bestiary-total-pill"),
       lobbySfxToggle: document.getElementById("game-lobby-sfx-toggle"),
       playSfxToggle: document.getElementById("game-play-sfx-toggle"),
 
@@ -5849,6 +7284,8 @@ function filterAndRenderIpa() {
       useDemoBtn: document.getElementById("game-use-demo-btn"),
 
       modePills: document.getElementById("game-mode-pills"),
+      listenSubModeGroup: document.getElementById("game-listen-submode-group"),
+      listenSubModePills: document.getElementById("game-listen-submode-pills"),
       difficultyPills: document.getElementById("game-difficulty-pills"),
       countPills: document.getElementById("game-count-pills"),
       ignorePunctCheck: document.getElementById("game-ignore-punct"),
@@ -5892,6 +7329,9 @@ function filterAndRenderIpa() {
       targetCard: document.getElementById("monster-target-card"),
       targetEyebrow: document.getElementById("target-card-eyebrow"),
       cloudListenBtn: document.getElementById("target-cloud-listen-btn"),
+      listenPromptBox: document.getElementById("game-listen-prompt"),
+      listenPromptBtn: document.getElementById("game-listen-prompt-btn"),
+      listenPromptHint: document.getElementById("game-listen-prompt-hint"),
       liveTyped: document.getElementById("monster-live-typed"),
       chargeMeter: document.getElementById("game-charge-meter"),
       chargeLabel: document.getElementById("game-charge-label"),
@@ -6117,11 +7557,14 @@ function filterAndRenderIpa() {
   }
 
   function pickMonsterTier(index, total) {
-    if (total > 1 && index === total - 1) return MONSTER_TIERS[3]; // Boss on final question!
-    const ratio = total > 1 ? index / (total - 1) : 0;
-    if (ratio >= 0.65) return MONSTER_TIERS[2];
-    if (ratio >= 0.3) return MONSTER_TIERS[1];
-    return MONSTER_TIERS[0];
+    const isFinalBoss = total > 1 && index === total - 1;
+    const isMilestoneBoss = total >= 12 && index < total - 2 && (index + 1) % 10 === 0;
+    if (isFinalBoss || isMilestoneBoss) {
+      const bossSlot = isMilestoneBoss ? Math.floor((index + 1) / 10) - 1 : Math.floor(index / 10);
+      return BOSS_MONSTER_TIERS[bossSlot % BOSS_MONSTER_TIERS.length];
+    }
+    const nonBossIndex = index - Math.floor(index / 10);
+    return REGULAR_MONSTER_TIERS[nonBossIndex % REGULAR_MONSTER_TIERS.length];
   }
 
   function buildVietnameseChoices(targetItem) {
@@ -6215,6 +7658,7 @@ function filterAndRenderIpa() {
       if (el.emptyTopics) el.emptyTopics.style.display = "flex";
       state.selectedTopicIds.clear();
       updateLobbySummary();
+      renderMonsterCatalog();
       if (window.lucide) window.lucide.createIcons();
       return;
     }
@@ -6270,19 +7714,91 @@ function filterAndRenderIpa() {
       .join("");
 
     updateLobbySummary();
+    renderMonsterCatalog();
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function renderMonsterCatalog() {
+    if (el.bestiaryTotalPill) el.bestiaryTotalPill.textContent = MONSTER_TIERS.length;
+    if (!el.bestiaryGrid) return;
+
+    const filter = state.bestiaryFilter || "all";
+    const list = MONSTER_TIERS.filter((t) =>
+      filter === "boss" ? Boolean(t.isBoss) : filter === "regular" ? !t.isBoss : true
+    );
+
+    el.bestiaryGrid.innerHTML = list
+      .map((tier) => {
+        const orderNum = String(MONSTER_TIERS.indexOf(tier) + 1).padStart(2, "0");
+        const cleanName = tier.name.replace(/\s*\(BOSS\)$/i, "");
+        const roleLabel = tier.isBoss ? "BOSS" : "YOKAI";
+        const metaText = tier.isBoss ? "Boss · Wave 10× / Final" : `Regular · ${tier.speedMult.toFixed(2)}×`;
+        return `
+          <article class="bestiary-card ${tier.isBoss ? "is-boss" : ""}">
+            <div class="bestiary-preview-wrap">
+              <span class="bestiary-order-num">#${orderNum}</span>
+              <span class="bestiary-tier-pill">${roleLabel}</span>
+              <canvas class="bestiary-canvas" width="136" height="104" data-monster-key="${escapeHtml(tier.key)}" aria-label="${escapeHtml(cleanName)}"></canvas>
+            </div>
+            <div class="bestiary-card-body">
+              <div class="bestiary-name">${escapeHtml(cleanName)}</div>
+              <div class="bestiary-desc">${escapeHtml(tier.desc || "")}</div>
+              <div class="bestiary-meta">${metaText}</div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    el.bestiaryGrid.querySelectorAll(".bestiary-canvas").forEach((cvs) => {
+      const key = cvs.getAttribute("data-monster-key");
+      const tier = MONSTER_TIERS.find((t) => t.key === key);
+      if (!tier || !cvs.getContext) return;
+      const cssW = 136;
+      const cssH = 104;
+      cvs.width = Math.round(cssW * dpr);
+      cvs.height = Math.round(cssH * dpr);
+      const pCtx = cvs.getContext("2d");
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const previewScale = tier.isBoss ? 1.12 : 1.24;
+      const centerX = cssW * 0.5;
+      const centerY = 60;
+      const groundY = centerY + 23 * previewScale;
+
+      pCtx.fillStyle = "#e8e4ff";
+      pCtx.fillRect(0, groundY, cssW, cssH - groundY);
+      pCtx.strokeStyle = SK_PAL.ink;
+      pCtx.lineWidth = 2;
+      pCtx.beginPath();
+      pCtx.moveTo(0, groundY);
+      pCtx.lineTo(cssW, groundY);
+      pCtx.stroke();
+
+      WaveCanvas.drawMonster(pCtx, centerX, centerY, tier, previewScale);
+    });
   }
 
   function updateLobbySummary() {
     const pool = getSelectedSentencePool();
-    const isMixed = state.gameMode === "mixed";
+    const isListenMode = state.gameMode === "listen";
+    if (el.listenSubModeGroup) {
+      el.listenSubModeGroup.style.display = isListenMode ? "flex" : "none";
+    }
+    const waveMult =
+      state.gameMode === "mixed"
+        ? 4
+        : isListenMode && state.listenSubMode === "listen-mixed"
+          ? 2
+          : 1;
     const chosenCount =
       state.questionCount === "all" ? pool.length : Math.min(state.questionCount, pool.length);
-    const totalWaves = isMixed ? chosenCount * 2 : chosenCount;
+    const totalWaves = chosenCount * waveMult;
     if (el.selectedTopicsCount) el.selectedTopicsCount.textContent = state.selectedTopicIds.size;
     if (el.availableSentencesCount) el.availableSentencesCount.textContent = totalWaves;
     if (el.availableSentencesLabel) {
-      el.availableSentencesLabel.textContent = isMixed ? "Waves (2×)" : "Waves";
+      el.availableSentencesLabel.textContent = waveMult > 1 ? `Waves (${waveMult}×)` : "Waves";
     }
     if (el.startBtn) el.startBtn.disabled = pool.length === 0;
   }
@@ -6332,17 +7848,33 @@ function filterAndRenderIpa() {
 
     state.allPoolItems = uniquePool.slice();
 
-    // Build wave queue: in Mixed (VI <-> EN) mode, EVERY sentence appears in BOTH directions (always 2x!)
+    // Build wave queue across Mixed (4x), VI->EN, EN->VI, and Audio-only Listen modes
     let builtQueue = [];
     if (state.gameMode === "vi-en") {
       builtQueue = chosenSentences.map((item) => ({ ...item, direction: "vi-en" }));
     } else if (state.gameMode === "en-vi") {
       builtQueue = chosenSentences.map((item) => ({ ...item, direction: "en-vi" }));
+    } else if (state.gameMode === "listen") {
+      if (state.listenSubMode === "listen-vi") {
+        builtQueue = chosenSentences.map((item) => ({ ...item, direction: "listen-vi" }));
+      } else if (state.listenSubMode === "listen-en") {
+        builtQueue = chosenSentences.map((item) => ({ ...item, direction: "listen-en" }));
+      } else {
+        chosenSentences.forEach((item) => {
+          builtQueue.push({ ...item, direction: "listen-vi" });
+          builtQueue.push({ ...item, direction: "listen-en" });
+        });
+      }
     } else {
       chosenSentences.forEach((item) => {
         builtQueue.push({ ...item, direction: "vi-en" });
         builtQueue.push({ ...item, direction: "en-vi" });
+        builtQueue.push({ ...item, direction: "listen-vi" });
+        builtQueue.push({ ...item, direction: "listen-en" });
       });
+    }
+
+    if (builtQueue.length > chosenSentences.length) {
       builtQueue = shuffleArray(builtQueue);
       // Avoid placing the exact same sentence back-to-back when possible
       for (let i = 1; i < builtQueue.length; i++) {
@@ -6453,7 +7985,7 @@ function filterAndRenderIpa() {
     const tier = pickMonsterTier(state.currentIndex, state.queue.length);
     WaveCanvas.resetForWave(tier, state.streak, state.shieldCount > 0);
     if (el.monsterName) el.monsterName.textContent = tier.name;
-    if (tier.key === "boss" && window.SakugaAppFX) {
+    if (tier.isBoss && window.SakugaAppFX) {
       scheduleAnim(() => window.SakugaAppFX.gameBossIntro(el.arena), 120);
     }
 
@@ -6471,12 +8003,40 @@ function filterAndRenderIpa() {
     if (el.topicName) el.topicName.textContent = item.topicName;
     if (el.topicDot) el.topicDot.style.background = item.topicColor || "#4f46e5";
 
-    const isEnToVi = item.direction === "en-vi";
+    const isChoiceWave = item.direction === "en-vi" || item.direction === "listen-vi";
+    const isListenWave = item.direction === "listen-vi" || item.direction === "listen-en";
     if (el.targetEyebrow) {
-      el.targetEyebrow.textContent = isEnToVi ? "TARGET · EN → VI" : "TARGET · VI → EN";
+      el.targetEyebrow.textContent =
+        item.direction === "listen-vi"
+          ? "LISTEN · EN → VI"
+          : item.direction === "listen-en"
+            ? "LISTEN · EN → EN"
+            : item.direction === "en-vi"
+              ? "TARGET · EN → VI"
+              : "TARGET · VI → EN";
     }
-    if (el.viSentence) {
-      el.viSentence.textContent = isEnToVi ? item.sentence : item.translation;
+    if (isListenWave) {
+      if (el.viSentence) {
+        el.viSentence.style.display = "none";
+        el.viSentence.textContent = "";
+      }
+      if (el.listenPromptBox) el.listenPromptBox.style.display = "flex";
+      if (el.listenPromptHint) {
+        const isNarrow = typeof window !== "undefined" && window.innerWidth <= 640;
+        el.listenPromptHint.textContent = isChoiceWave
+          ? isNarrow
+            ? "Listen & choose VI"
+            : "Listen & choose the right Vietnamese sentence (Press R to replay)"
+          : isNarrow
+            ? "Listen & type EN"
+            : "Listen & type the exact English sentence";
+      }
+    } else {
+      if (el.viSentence) {
+        el.viSentence.style.display = "";
+        el.viSentence.textContent = isChoiceWave ? item.sentence : item.translation;
+      }
+      if (el.listenPromptBox) el.listenPromptBox.style.display = "none";
     }
 
     el.promptCard.classList.remove("state-correct", "state-wrong");
@@ -6486,10 +8046,10 @@ function filterAndRenderIpa() {
     el.hintText.textContent = "";
     el.feedbackPanel.style.display = "none";
 
-    if (isEnToVi) {
-      // EN -> VI: 3 Vietnamese choices
+    if (isChoiceWave) {
+      // EN -> VI or Listen EN -> VI: 3 Vietnamese choices
       if (el.chargeMeter) el.chargeMeter.style.display = "none";
-      if (el.cloudListenBtn) el.cloudListenBtn.style.display = "inline-flex";
+      if (el.cloudListenBtn) el.cloudListenBtn.style.display = isListenWave ? "none" : "inline-flex";
       if (el.answerForm) el.answerForm.style.display = "none";
       if (el.choicePanel) el.choicePanel.style.display = "flex";
       if (el.choiceSkipBtn) el.choiceSkipBtn.disabled = false;
@@ -6507,11 +8067,13 @@ function filterAndRenderIpa() {
           )
           .join("");
       }
-      if (state.autoTts) {
-        scheduleAnim(() => speakSentenceText(item.sentence), 180);
+      if (isListenWave) {
+        scheduleAnim(() => speakSentenceText(item.sentence, el.listenPromptBtn), 180);
+      } else if (state.autoTts) {
+        scheduleAnim(() => speakSentenceText(item.sentence, el.cloudListenBtn), 180);
       }
     } else {
-      // VI -> EN: Type English sentence
+      // VI -> EN or Listen EN -> EN: Type English sentence
       state.currentChoices = [];
       if (el.chargeMeter) el.chargeMeter.style.display = "inline-flex";
       if (el.cloudListenBtn) el.cloudListenBtn.style.display = "none";
@@ -6519,10 +8081,20 @@ function filterAndRenderIpa() {
       if (el.answerForm) el.answerForm.style.display = "flex";
 
       el.enInput.value = "";
+      el.enInput.setAttribute(
+        "placeholder",
+        isListenWave
+          ? "Type the English sentence you hear... (Press Enter)"
+          : "Type the English sentence to fire... (Press Enter)"
+      );
       el.enInput.disabled = false;
       el.hintBtn.disabled = false;
       el.skipBtn.disabled = false;
       el.submitBtn.disabled = false;
+
+      if (isListenWave) {
+        scheduleAnim(() => speakSentenceText(item.sentence, el.listenPromptBtn), 180);
+      }
 
       setTimeout(() => {
         if (el.enInput && state.phase === "answering") {
@@ -6714,7 +8286,7 @@ function filterAndRenderIpa() {
   function handleChoiceSelect(choiceIdx) {
     if (state.phase !== "answering") return;
     const item = state.queue[state.currentIndex];
-    if (!item || item.direction !== "en-vi") return;
+    if (!item || (item.direction !== "en-vi" && item.direction !== "listen-vi")) return;
     const chosen = state.currentChoices[choiceIdx];
     if (!chosen) return;
 
@@ -6745,13 +8317,14 @@ function filterAndRenderIpa() {
     state.freezeRemainingMs = 0;
 
     const item = state.queue[state.currentIndex];
-    const isEnToVi = item.direction === "en-vi";
+    const isChoiceWave = item.direction === "en-vi" || item.direction === "listen-vi";
+    const isListenWave = item.direction === "listen-vi" || item.direction === "listen-en";
     const userInput =
       mode === "choice" && choicePayload
         ? choicePayload.chosenText
         : mode === "submit"
           ? el.enInput.value.trim()
-          : mode === "timeout" && !isEnToVi
+          : mode === "timeout" && !isChoiceWave
             ? el.enInput.value.trim()
             : "";
 
@@ -6825,11 +8398,16 @@ function filterAndRenderIpa() {
       el.promptCard.classList.add("state-correct");
       if (el.quickCorrectBar) {
         el.quickCorrectText.textContent = `Correct! +${earned} pts${rewardText}`;
-        el.quickCorrectEn.textContent = isEnToVi ? item.translation : item.sentence;
+        el.quickCorrectEn.textContent =
+          item.direction === "listen-vi"
+            ? `${item.sentence} — ${item.translation}`
+            : isChoiceWave
+              ? item.translation
+              : item.sentence;
         el.quickCorrectBar.style.display = "flex";
       }
 
-      if (state.autoTts && !isEnToVi) {
+      if (state.autoTts && !isChoiceWave && !isListenWave) {
         scheduleAnim(() => speakSentenceText(item.sentence), 220);
       }
 
@@ -6920,7 +8498,8 @@ function filterAndRenderIpa() {
     if (el.choicePanel) el.choicePanel.style.display = "none";
     if (el.hintBox) el.hintBox.style.display = "none";
 
-    const isEnToVi = item.direction === "en-vi";
+    const isChoiceWave = item.direction === "en-vi" || item.direction === "listen-vi";
+    const isListenDictation = item.direction === "listen-en";
     el.promptCard.classList.toggle("state-correct", false);
     el.promptCard.classList.toggle("state-wrong", !blockedByShield);
 
@@ -6940,7 +8519,7 @@ function filterAndRenderIpa() {
       el.feedbackDelta.textContent = "-1 ❤️";
     }
 
-    if (isEnToVi) {
+    if (isChoiceWave) {
       if (userInput) {
         el.diffSection.style.display = "flex";
         el.diffOutput.innerHTML = `<span class="diff-word diff-wrong">${escapeHtml(userInput)}</span>`;
@@ -6958,8 +8537,11 @@ function filterAndRenderIpa() {
         el.diffSection.style.display = "none";
       }
       el.correctText.textContent = item.sentence;
-      if (item.linkingNote && item.linkingNote.trim()) {
-        el.correctLinking.textContent = item.linkingNote.trim();
+      const extraLines = [];
+      if (isListenDictation && item.translation) extraLines.push(item.translation);
+      if (item.linkingNote && item.linkingNote.trim()) extraLines.push(item.linkingNote.trim());
+      if (extraLines.length > 0) {
+        el.correctLinking.textContent = extraLines.join("\n");
         el.correctLinking.style.display = "block";
       } else {
         el.correctLinking.style.display = "none";
@@ -7063,7 +8645,14 @@ function filterAndRenderIpa() {
             ? `<div class="review-user-ans">Your answer: ${r.userAnswer ? escapeHtml(r.userAnswer) : "<em>(Empty)</em>"}</div>`
             : "";
         const timeText = typeof r.elapsedSeconds === "number" ? `${r.elapsedSeconds.toFixed(1)}s` : "";
-        const dirLabel = r.direction === "en-vi" ? "EN → VI" : "VI → EN";
+        const dirLabel =
+          r.direction === "listen-vi"
+            ? "🎧 EN → VI"
+            : r.direction === "listen-en"
+              ? "🎧 EN → EN"
+              : r.direction === "en-vi"
+                ? "EN → VI"
+                : "VI → EN";
         return `
           <div class="game-review-item status-${r.status}">
             <div class="review-item-body">
@@ -7184,6 +8773,26 @@ function filterAndRenderIpa() {
       });
     }
 
+    if (el.bestiaryFilter) {
+      el.bestiaryFilter.addEventListener("change", (e) => {
+        state.bestiaryFilter = e.detail?.value || "all";
+        renderMonsterCatalog();
+      });
+    }
+
+    if (el.bestiaryJumpBtn && el.bestiarySection) {
+      el.bestiaryJumpBtn.addEventListener("click", () => {
+        el.bestiarySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    if (el.listenSubModePills) {
+      el.listenSubModePills.addEventListener("change", (e) => {
+        state.listenSubMode = e.detail?.value || "listen-mixed";
+        updateLobbySummary();
+      });
+    }
+
     if (el.difficultyPills) {
       el.difficultyPills.addEventListener("change", (e) => {
         state.timePerQuestion = parseInt(e.detail?.value, 10) || 25;
@@ -7261,6 +8870,17 @@ function filterAndRenderIpa() {
         if (item) speakSentenceText(item.sentence, el.cloudListenBtn);
       });
     }
+    if (el.listenPromptBtn) {
+      el.listenPromptBtn.addEventListener("click", () => {
+        const item = state.queue[state.currentIndex];
+        if (item) {
+          speakSentenceText(item.sentence, el.listenPromptBtn);
+          if (item.direction === "listen-en" && el.enInput) {
+            el.enInput.focus({ preventScroll: true });
+          }
+        }
+      });
+    }
     if (el.choiceGrid) {
       el.choiceGrid.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-choice-idx]");
@@ -7283,10 +8903,24 @@ function filterAndRenderIpa() {
       if (!gameView || gameView.style.display === "none") return;
       if (state.screen === "play" && state.phase === "answering") {
         const cur = state.queue[state.currentIndex];
-        if (cur && cur.direction === "en-vi" && (e.key === "1" || e.key === "2" || e.key === "3")) {
-          e.preventDefault();
-          handleChoiceSelect(parseInt(e.key, 10) - 1);
-          return;
+        if (cur && (cur.direction === "en-vi" || cur.direction === "listen-vi")) {
+          if (e.key === "1" || e.key === "2" || e.key === "3") {
+            e.preventDefault();
+            handleChoiceSelect(parseInt(e.key, 10) - 1);
+            return;
+          }
+          if (
+            cur.direction === "listen-vi" &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey &&
+            (e.key === "r" || e.key === "R") &&
+            !e.target.closest("input, textarea, sakuga-input")
+          ) {
+            e.preventDefault();
+            speakSentenceText(cur.sentence, el.listenPromptBtn);
+            return;
+          }
         }
       }
       if (e.key === "Enter" && state.screen === "play" && state.phase === "feedback") {

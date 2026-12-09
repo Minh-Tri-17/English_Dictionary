@@ -903,6 +903,10 @@
                     <i data-lucide="trophy"></i>
                     <span>Best: <strong id="game-lobby-highscore">0</strong></span>
                   </div>
+                  <button type="button" id="game-bestiary-jump-btn" class="btn btn-secondary game-sfx-btn" title="View Monster Catalog">
+                    <i data-lucide="book-marked"></i>
+                    <span>Monsters (<strong id="game-bestiary-total-pill">13</strong>)</span>
+                  </button>
                   <button type="button" id="game-lobby-sfx-toggle" class="btn btn-secondary game-sfx-btn" title="Toggle Sound Effects">
                     <i data-lucide="volume-2"></i>
                     <span>Sound</span>
@@ -977,13 +981,24 @@
                   <span>Match Settings</span>
                 </h3>
 
-                <!-- Game Mode (2-Way Direction) -->
+                <!-- Game Mode (2-Way Direction & Audio-Only Listen Mode) -->
                 <div class="game-setting-group">
                   <label class="game-setting-label">Game Mode</label>
                   <sakuga-tabs id="game-mode-pills" class="sk-tabs-compact sk-tabs-full" label="Game mode">
                     <option value="mixed">Mixed</option>
                     <option value="vi-en">VI → EN</option>
                     <option value="en-vi">EN → VI</option>
+                    <option value="listen">Listen</option>
+                  </sakuga-tabs>
+                </div>
+
+                <!-- Conditional Listen Mode Format -->
+                <div class="game-setting-group" id="game-listen-submode-group" style="display: none">
+                  <label class="game-setting-label">Listen Mode Style <span class="game-setting-subhint">(Audio only)</span></label>
+                  <sakuga-tabs id="game-listen-submode-pills" class="sk-tabs-compact sk-tabs-full" label="Listen mode style">
+                    <option value="listen-mixed">Mixed</option>
+                    <option value="listen-vi">EN → VI</option>
+                    <option value="listen-en">EN → EN</option>
                   </sakuga-tabs>
                 </div>
 
@@ -1024,7 +1039,7 @@
                   <div class="summary-divider"></div>
                   <div class="summary-stat">
                     <span class="summary-val" id="game-available-sentences-count">0</span>
-                    <span class="summary-lbl" id="game-available-sentences-label">Waves (2×)</span>
+                    <span class="summary-lbl" id="game-available-sentences-label">Waves (4×)</span>
                   </div>
                   <div class="summary-divider"></div>
                   <div class="summary-stat">
@@ -1052,6 +1067,27 @@
                 </div>
               </aside>
             </div>
+
+            <!-- Monster Catalog / Yokai Bestiary -->
+            <section class="game-lobby-card game-bestiary-section" id="game-bestiary-section">
+              <div class="game-panel-header game-bestiary-header">
+                <div>
+                  <h3 class="game-panel-title">
+                    <i data-lucide="book-marked"></i>
+                    <span>Monster Catalog</span>
+                  </h3>
+                  <p class="game-panel-desc">Danh mục toàn bộ 10 quái thường và 3 Boss Yokai xuất hiện theo vòng trong trận đấu.</p>
+                </div>
+                <sakuga-tabs id="game-bestiary-filter" class="sk-tabs-compact" label="Filter monster catalog">
+                  <option value="all">All (13)</option>
+                  <option value="regular">Regular (10)</option>
+                  <option value="boss">Bosses (3)</option>
+                </sakuga-tabs>
+              </div>
+              <div class="game-bestiary-grid" id="game-bestiary-grid">
+                <!-- Populated dynamically with live cel canvas previews -->
+              </div>
+            </section>
           </div>
 
           <!-- SUB-SCREEN 2: ACTIVE GAMEPLAY -->
@@ -1160,6 +1196,15 @@
                   </div>
                 </div>
                 <div class="game-vi-sentence" id="game-vi-sentence">...</div>
+                <!-- Audio-only Listen prompt (shown in Listen modes while text stays hidden) -->
+                <div class="game-listen-prompt" id="game-listen-prompt" style="display: none">
+                  <button type="button" id="game-listen-prompt-btn" class="game-listen-replay-btn" title="Replay English audio">
+                    <span class="listen-btn-icon"><i data-lucide="volume-2"></i></span>
+                    <span class="listen-btn-label">Replay Audio</span>
+                    <span class="listen-wave-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                  </button>
+                  <span class="game-listen-prompt-hint" id="game-listen-prompt-hint">Listen carefully and choose the right meaning</span>
+                </div>
                 <!-- Live color-coded typed words inside the cloud -->
                 <div class="monster-live-typed" id="monster-live-typed" aria-live="polite"></div>
                 <!-- Progressive Hint inside cloud -->
