@@ -7557,14 +7557,24 @@ function filterAndRenderIpa() {
   }
 
   function pickMonsterTier(index, total) {
-    const isFinalBoss = total > 1 && index === total - 1;
-    const isMilestoneBoss = total >= 12 && index < total - 2 && (index + 1) % 10 === 0;
-    if (isFinalBoss || isMilestoneBoss) {
-      const bossSlot = isMilestoneBoss ? Math.floor((index + 1) / 10) - 1 : Math.floor(index / 10);
-      return BOSS_MONSTER_TIERS[bossSlot % BOSS_MONSTER_TIERS.length];
+    const waveNum = index + 1;
+    const bossInterval = Math.floor(total / 3);
+
+    if (bossInterval >= 2) {
+      if (waveNum % bossInterval === 0) {
+        const bossSlot = Math.floor(waveNum / bossInterval) - 1;
+        return BOSS_MONSTER_TIERS[bossSlot % BOSS_MONSTER_TIERS.length];
+      }
+      const nonBossIndex = index - Math.floor(index / bossInterval);
+      return REGULAR_MONSTER_TIERS[nonBossIndex % REGULAR_MONSTER_TIERS.length];
     }
-    const nonBossIndex = index - Math.floor(index / 10);
-    return REGULAR_MONSTER_TIERS[nonBossIndex % REGULAR_MONSTER_TIERS.length];
+
+    // Fallback for very short runs (total = 3..5 where floor(total/3) === 1):
+    // avoid making every single wave a boss; place 1 boss on the final wave.
+    if (total >= 3 && index === total - 1) {
+      return BOSS_MONSTER_TIERS[0];
+    }
+    return REGULAR_MONSTER_TIERS[index % REGULAR_MONSTER_TIERS.length];
   }
 
   function buildVietnameseChoices(targetItem) {
@@ -7732,7 +7742,7 @@ function filterAndRenderIpa() {
         const orderNum = String(MONSTER_TIERS.indexOf(tier) + 1).padStart(2, "0");
         const cleanName = tier.name.replace(/\s*\(BOSS\)$/i, "");
         const roleLabel = tier.isBoss ? "BOSS" : "YOKAI";
-        const metaText = tier.isBoss ? "Boss · Wave 10× / Final" : `Regular · ${tier.speedMult.toFixed(2)}×`;
+        const metaText = tier.isBoss ? "Boss · Every ⌊Total/3⌋ waves" : `Regular · ${tier.speedMult.toFixed(2)}×`;
         return `
           <article class="bestiary-card ${tier.isBoss ? "is-boss" : ""}">
             <div class="bestiary-preview-wrap">
