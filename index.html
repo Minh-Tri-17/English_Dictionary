@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="OmniLex - Personal English Vocabulary Vault and Interactive English Grammar Handbook." />
+    <meta
+      name="description"
+      content="OmniLex - Personal English Vocabulary Vault and Interactive English Grammar Handbook."
+    />
     <title>OmniLex - English Dictionary & Grammar Handbook</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
@@ -40,7 +43,12 @@
   </head>
   <body>
     <!-- Full-Screen Auth Gate (Clean Centered Login & Register Form) -->
-    <section class="auth-gate-screen" id="auth-gate-screen" style="display: none" aria-label="Sign in or create an account">
+    <section
+      class="auth-gate-screen"
+      id="auth-gate-screen"
+      style="display: none"
+      aria-label="Sign in or create an account"
+    >
       <div class="auth-center-stage">
         <div class="auth-top-brand">
           <div class="logo-icon">
@@ -64,7 +72,11 @@
           </div>
 
           <!-- Sliding Pill Segmented Tabs -->
-          <sakuga-tabs id="auth-tabs" class="sk-tabs-full auth-sakuga-tabs" label="Authentication mode">
+          <sakuga-tabs
+            id="auth-tabs"
+            class="sk-tabs-full auth-sakuga-tabs"
+            label="Authentication mode"
+          >
             <option value="signin">Sign In</option>
             <option value="signup">Create Account</option>
           </sakuga-tabs>
@@ -76,7 +88,13 @@
               <label for="auth-email">Email address</label>
               <div class="auth-input-wrap">
                 <i data-lucide="mail" class="auth-input-icon"></i>
-                <input type="email" id="auth-email" placeholder="you@example.com" required autocomplete="email" />
+                <input
+                  type="email"
+                  id="auth-email"
+                  placeholder="you@example.com"
+                  required
+                  autocomplete="email"
+                />
               </div>
             </div>
 
@@ -84,8 +102,20 @@
               <label for="auth-password">Password</label>
               <div class="auth-input-wrap">
                 <i data-lucide="lock" class="auth-input-icon"></i>
-                <input type="password" id="auth-password" placeholder="At least 6 characters" minlength="6" required autocomplete="current-password" />
-                <button type="button" class="auth-pw-toggle" id="auth-pw-toggle" aria-label="Show password">
+                <input
+                  type="password"
+                  id="auth-password"
+                  placeholder="At least 6 characters"
+                  minlength="6"
+                  required
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="auth-pw-toggle"
+                  id="auth-pw-toggle"
+                  aria-label="Show password"
+                >
                   <i data-lucide="eye"></i>
                 </button>
               </div>
@@ -101,7 +131,14 @@
                   </div>
                   <div class="auth-input-wrap">
                     <i data-lucide="shield-check" class="auth-input-icon"></i>
-                    <input type="password" id="auth-confirm-password" placeholder="Re-enter your password" minlength="6" autocomplete="new-password" tabindex="-1" />
+                    <input
+                      type="password"
+                      id="auth-confirm-password"
+                      placeholder="Re-enter your password"
+                      minlength="6"
+                      autocomplete="new-password"
+                      tabindex="-1"
+                    />
                   </div>
                 </div>
               </div>
@@ -209,7 +246,12 @@
             <div class="sidebar-topics-quicklist">
               <div class="quicklist-header">
                 <span class="panel-title mb-0">Quick Jump</span>
-                <button id="sidebar-add-topic-btn" class="quicklist-add-btn" title="New Topic" aria-label="Add New Topic">
+                <button
+                  id="sidebar-add-topic-btn"
+                  class="quicklist-add-btn"
+                  title="New Topic"
+                  aria-label="Add New Topic"
+                >
                   <i data-lucide="plus"></i>
                 </button>
               </div>
@@ -224,16 +266,24 @@
             <h2 class="panel-title">Grammar Index</h2>
             <div class="stat-items">
               <div class="stat-item active" data-grammar-view="dashboard">
-                <span class="stat-label"><i data-lucide="layout-dashboard" class="mini-icon"></i> Overview</span>
+                <span class="stat-label"
+                  ><i data-lucide="layout-dashboard" class="mini-icon"></i> Overview</span
+                >
               </div>
               <div class="stat-item" data-grammar-view="tenses">
-                <span class="stat-label"><i data-lucide="clock" class="mini-icon"></i> 12 Tenses</span>
+                <span class="stat-label"
+                  ><i data-lucide="clock" class="mini-icon"></i> 12 Tenses</span
+                >
               </div>
               <div class="stat-item" data-grammar-view="structures">
-                <span class="stat-label"><i data-lucide="shuffle" class="mini-icon"></i> Sentence Structures</span>
+                <span class="stat-label"
+                  ><i data-lucide="shuffle" class="mini-icon"></i> Sentence Structures</span
+                >
               </div>
               <div class="stat-item" data-grammar-view="reference">
-                <span class="stat-label"><i data-lucide="help-circle" class="mini-icon"></i> Symbols & Reference</span>
+                <span class="stat-label"
+                  ><i data-lucide="help-circle" class="mini-icon"></i> Symbols & Reference</span
+                >
               </div>
             </div>
           </div>
@@ -250,13 +300,27 @@
                     <span class="cloud-status-dot" id="cloud-status-dot"></span>
                     <span class="cloud-status-text" id="cloud-status-text">Cloud Synced</span>
                   </div>
-                  <span class="cloud-user-email" id="cloud-user-email" title="">user@email.com</span>
+                  <span class="cloud-user-email" id="cloud-user-email" title=""
+                    >user@email.com</span
+                  >
                 </div>
                 <div class="cloud-user-actions">
-                  <button type="button" id="cloud-sync-now-btn" class="cloud-icon-btn" title="Sync now" aria-label="Sync now">
+                  <button
+                    type="button"
+                    id="cloud-sync-now-btn"
+                    class="cloud-icon-btn"
+                    title="Sync now"
+                    aria-label="Sync now"
+                  >
                     <i data-lucide="refresh-cw"></i>
                   </button>
-                  <button type="button" id="cloud-signout-btn" class="cloud-icon-btn text-danger" title="Sign out" aria-label="Sign out">
+                  <button
+                    type="button"
+                    id="cloud-signout-btn"
+                    class="cloud-icon-btn text-danger"
+                    title="Sign out"
+                    aria-label="Sign out"
+                  >
                     <i data-lucide="log-out"></i>
                   </button>
                 </div>
@@ -290,7 +354,10 @@
               <div class="page-intro">
                 <div class="page-intro-text">
                   <h2 class="page-title" id="topics-section-heading">Topic Hub</h2>
-                  <p class="page-subtitle">Organize everyday English phrases, connected speech notes, and vocabulary by context.</p>
+                  <p class="page-subtitle">
+                    Organize everyday English phrases, connected speech notes, and vocabulary by
+                    context.
+                  </p>
                 </div>
                 <sakuga-button id="add-topic-btn">
                   <i data-lucide="plus"></i>
@@ -302,8 +369,19 @@
               <header class="header">
                 <div class="search-wrapper">
                   <i data-lucide="search" class="search-icon"></i>
-                  <sakuga-input id="topics-search-input" class="sk-search-input" type="text" label="Search topics" placeholder="Search topics, sentences, words..."></sakuga-input>
-                  <button id="topics-clear-search" class="clear-btn" style="display: none" aria-label="Clear search">
+                  <sakuga-input
+                    id="topics-search-input"
+                    class="sk-search-input"
+                    type="text"
+                    label="Search topics"
+                    placeholder="Search topics, sentences, words..."
+                  ></sakuga-input>
+                  <button
+                    id="topics-clear-search"
+                    class="clear-btn"
+                    style="display: none"
+                    aria-label="Clear search"
+                  >
                     <i data-lucide="x"></i>
                   </button>
                 </div>
@@ -327,7 +405,9 @@
                   <i data-lucide="folder-open"></i>
                 </div>
                 <h3>No Topics Found</h3>
-                <p>No topics match your search keyword. Try another keyword or create a new topic!</p>
+                <p>
+                  No topics match your search keyword. Try another keyword or create a new topic!
+                </p>
                 <sakuga-button id="empty-add-topic-btn" variant="secondary">
                   <i data-lucide="plus"></i>
                   <span>Add New Topic</span>
@@ -351,7 +431,13 @@
                   <div class="topic-inner-search-wrap">
                     <div class="search-wrapper">
                       <i data-lucide="search" class="search-icon"></i>
-                      <sakuga-input id="topic-inner-search-input" class="sk-search-input" type="text" label="Search in topic" placeholder="Search sentences or words..."></sakuga-input>
+                      <sakuga-input
+                        id="topic-inner-search-input"
+                        class="sk-search-input"
+                        type="text"
+                        label="Search in topic"
+                        placeholder="Search sentences or words..."
+                      ></sakuga-input>
                       <button id="topic-inner-clear-search" class="clear-btn" style="display: none">
                         <i data-lucide="x"></i>
                       </button>
@@ -378,10 +464,18 @@
                         <i data-lucide="plus"></i>
                         <span id="topic-action-add-label">Add New Sentence</span>
                       </sakuga-button>
-                      <button id="topic-edit-meta-btn" class="btn btn-secondary btn-icon-only" title="Edit Topic">
+                      <button
+                        id="topic-edit-meta-btn"
+                        class="btn btn-secondary btn-icon-only"
+                        title="Edit Topic"
+                      >
                         <i data-lucide="edit-3"></i>
                       </button>
-                      <button id="topic-delete-current-btn" class="btn btn-secondary btn-icon-only text-danger" title="Delete Topic">
+                      <button
+                        id="topic-delete-current-btn"
+                        class="btn btn-secondary btn-icon-only text-danger"
+                        title="Delete Topic"
+                      >
                         <i data-lucide="trash-2"></i>
                       </button>
                     </div>
@@ -390,7 +484,11 @@
                   <!-- 2 Tabs Segment Control & Status Filters -->
                   <div class="topic-tabs-header">
                     <div class="topic-tabs-left">
-                      <button class="topic-tab-nav-btn active" id="tab-btn-sentences" data-topic-tab="sentences">
+                      <button
+                        class="topic-tab-nav-btn active"
+                        id="tab-btn-sentences"
+                        data-topic-tab="sentences"
+                      >
                         <i data-lucide="message-square-text"></i>
                         <span>Sentences</span>
                         <span class="tab-count-pill" id="tab-sentences-count">0</span>
@@ -430,7 +528,10 @@
                 <div class="empty-state" id="topic-sentences-empty" style="display: none">
                   <div class="empty-icon"><i data-lucide="message-square"></i></div>
                   <h3>No Sentences in This Topic Yet</h3>
-                  <p>Add common example sentences with usage context and connected speech notes to practice easily!</p>
+                  <p>
+                    Add common example sentences with usage context and connected speech notes to
+                    practice easily!
+                  </p>
                   <sakuga-button id="empty-add-sentence-tab-btn">
                     <i data-lucide="plus"></i>
                     <span>Add New Sentence</span>
@@ -466,7 +567,10 @@
           <section id="gm-view-dashboard" class="gm-section">
             <div class="gm-hero">
               <h2>English Grammar Overview</h2>
-              <p>An interactive cheat sheet to master 12 tenses, passive voice, conditionals, and core sentence structures.</p>
+              <p>
+                An interactive cheat sheet to master 12 tenses, passive voice, conditionals, and
+                core sentence structures.
+              </p>
             </div>
 
             <!-- Complexity Chart -->
@@ -477,9 +581,13 @@
                   <p>Comparing grammatical component count across all 12 English tenses</p>
                 </div>
                 <div class="chart-legend-pills" aria-label="Tense group legend">
-                  <span class="chart-legend-item"><span class="legend-dot present"></span>Present</span>
+                  <span class="chart-legend-item"
+                    ><span class="legend-dot present"></span>Present</span
+                  >
                   <span class="chart-legend-item"><span class="legend-dot past"></span>Past</span>
-                  <span class="chart-legend-item"><span class="legend-dot future"></span>Future</span>
+                  <span class="chart-legend-item"
+                    ><span class="legend-dot future"></span>Future</span
+                  >
                 </div>
               </div>
               <div class="chart-container">
@@ -491,7 +599,9 @@
             <div class="quick-access-grid">
               <div class="quick-card border-blue" onclick="switchGrammarView('tenses')">
                 <div class="quick-card-top">
-                  <div class="quick-card-icon bg-blue-light text-blue"><i data-lucide="clock"></i></div>
+                  <div class="quick-card-icon bg-blue-light text-blue">
+                    <i data-lucide="clock"></i>
+                  </div>
                   <span class="quick-card-cta">Explore <i data-lucide="arrow-right"></i></span>
                 </div>
                 <h4>12 Tenses System</h4>
@@ -499,7 +609,9 @@
               </div>
               <div class="quick-card border-green" onclick="switchGrammarView('structures')">
                 <div class="quick-card-top">
-                  <div class="quick-card-icon bg-green-light text-green"><i data-lucide="shuffle"></i></div>
+                  <div class="quick-card-icon bg-green-light text-green">
+                    <i data-lucide="shuffle"></i>
+                  </div>
                   <span class="quick-card-cta">Explore <i data-lucide="arrow-right"></i></span>
                 </div>
                 <h4>Sentence Structures</h4>
@@ -507,7 +619,9 @@
               </div>
               <div class="quick-card border-amber" onclick="switchGrammarView('reference')">
                 <div class="quick-card-top">
-                  <div class="quick-card-icon bg-amber-light text-amber"><i data-lucide="help-circle"></i></div>
+                  <div class="quick-card-icon bg-amber-light text-amber">
+                    <i data-lucide="help-circle"></i>
+                  </div>
                   <span class="quick-card-cta">Explore <i data-lucide="arrow-right"></i></span>
                 </div>
                 <h4>Symbols & Guides</h4>
@@ -523,7 +637,10 @@
                 <div class="gm-card-header">
                   <div class="header-left">
                     <h3>12 Basic English Tenses</h3>
-                    <p>Select temporal groups to filter. <strong>Click any formula (+, -, ?) to highlight it.</strong></p>
+                    <p>
+                      Select temporal groups to filter.
+                      <strong>Click any formula (+, -, ?) to highlight it.</strong>
+                    </p>
                   </div>
 
                   <!-- Tense Filters -->
@@ -545,12 +662,28 @@
                 <div class="tips-box">
                   <div class="tips-header">
                     <i data-lucide="zap"></i>
-                    <h4>Quick Formula Memory Mnemonics <sakuga-tooltip class="sk-tooltip-inline" label="Tense highlight tip" text="Click any (+), (-), or (?) formula row inside a tense card above to highlight it for study."></sakuga-tooltip></h4>
+                    <h4>
+                      Quick Formula Memory Mnemonics
+                      <sakuga-tooltip
+                        class="sk-tooltip-inline"
+                        label="Tense highlight tip"
+                        text="Click any (+), (-), or (?) formula row inside a tense card above to highlight it for study."
+                      ></sakuga-tooltip>
+                    </h4>
                   </div>
                   <ul class="tips-list">
-                    <li><strong>Continuous:</strong> Must contain helper <code class="tip-code">BE + V-ing</code>.</li>
-                    <li><strong>Perfect:</strong> Must contain helper <code class="tip-code">HAVE + V3/pp (Past Participle)</code>.</li>
-                    <li><strong>Future:</strong> Always has modal helper <code class="tip-code">WILL</code> in front of base verbs.</li>
+                    <li>
+                      <strong>Continuous:</strong> Must contain helper
+                      <code class="tip-code">BE + V-ing</code>.
+                    </li>
+                    <li>
+                      <strong>Perfect:</strong> Must contain helper
+                      <code class="tip-code">HAVE + V3/pp (Past Participle)</code>.
+                    </li>
+                    <li>
+                      <strong>Future:</strong> Always has modal helper
+                      <code class="tip-code">WILL</code> in front of base verbs.
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -563,19 +696,59 @@
               <!-- Left Panel navigation -->
               <div class="structures-nav">
                 <h4>Topics</h4>
-                <button onclick="switchStructureTopic('passive')" class="struct-nav-item active" data-topic="passive">Passive Voice</button>
-                <button onclick="switchStructureTopic('reported')" class="struct-nav-item" data-topic="reported">Reported Speech</button>
-                <button onclick="switchStructureTopic('conditionals')" class="struct-nav-item" data-topic="conditionals">Conditionals & Wish</button>
-                <button onclick="switchStructureTopic('relative')" class="struct-nav-item" data-topic="relative">Relative Clauses</button>
-                <button onclick="switchStructureTopic('comparison')" class="struct-nav-item" data-topic="comparison">Comparisons</button>
+                <button
+                  onclick="switchStructureTopic('passive')"
+                  class="struct-nav-item active"
+                  data-topic="passive"
+                >
+                  Passive Voice
+                </button>
+                <button
+                  onclick="switchStructureTopic('reported')"
+                  class="struct-nav-item"
+                  data-topic="reported"
+                >
+                  Reported Speech
+                </button>
+                <button
+                  onclick="switchStructureTopic('conditionals')"
+                  class="struct-nav-item"
+                  data-topic="conditionals"
+                >
+                  Conditionals & Wish
+                </button>
+                <button
+                  onclick="switchStructureTopic('relative')"
+                  class="struct-nav-item"
+                  data-topic="relative"
+                >
+                  Relative Clauses
+                </button>
+                <button
+                  onclick="switchStructureTopic('comparison')"
+                  class="struct-nav-item"
+                  data-topic="comparison"
+                >
+                  Comparisons
+                </button>
               </div>
 
               <!-- Right Panel Content Container -->
               <div class="structures-content">
                 <!-- Topic A: Passive Voice -->
                 <div id="struct-passive" class="topic-content">
-                  <h3>Passive Voice <sakuga-tooltip class="sk-tooltip-inline" label="Passive voice tip" text="Pick any active tense below to inspect its exact Passive Voice formula and example."></sakuga-tooltip></h3>
-                  <p class="topic-desc">General Rule: Active <code class="syntax-inline">S + V + O</code> &rarr; Passive <code class="syntax-inline">S + BE + V3/pp (+ by O)</code></p>
+                  <h3>
+                    Passive Voice
+                    <sakuga-tooltip
+                      class="sk-tooltip-inline"
+                      label="Passive voice tip"
+                      text="Pick any active tense below to inspect its exact Passive Voice formula and example."
+                    ></sakuga-tooltip>
+                  </h3>
+                  <p class="topic-desc">
+                    General Rule: Active <code class="syntax-inline">S + V + O</code> &rarr; Passive
+                    <code class="syntax-inline">S + BE + V3/pp (+ by O)</code>
+                  </p>
 
                   <div class="selector-box">
                     <label for="passive-select">Choose active tense to see conversion:</label>
@@ -592,7 +765,10 @@
                 <!-- Topic B: Reported Speech -->
                 <div id="struct-reported" class="topic-content" style="display: none">
                   <h3>Reported Speech</h3>
-                  <p class="topic-desc">When reporting what someone said, shift tenses backward, adjust pronouns, and update time expressions.</p>
+                  <p class="topic-desc">
+                    When reporting what someone said, shift tenses backward, adjust pronouns, and
+                    update time expressions.
+                  </p>
 
                   <div class="reported-guides">
                     <div class="guide-card bg-indigo-light border-indigo">
@@ -625,7 +801,10 @@
                 <!-- Topic C: Conditionals & Wish -->
                 <div id="struct-conditionals" class="topic-content" style="display: none">
                   <h3>Conditionals & Wish</h3>
-                  <p class="topic-desc">Structure matches imaginary or factual events placed in past, present, or future contexts.</p>
+                  <p class="topic-desc">
+                    Structure matches imaginary or factual events placed in past, present, or future
+                    contexts.
+                  </p>
 
                   <div class="table-wrapper">
                     <table class="grammar-table">
@@ -638,7 +817,11 @@
                       </thead>
                       <tbody>
                         <tr>
-                          <td><strong>Present/Future</strong><br /><span class="label-info">Factual / Possible</span></td>
+                          <td>
+                            <strong>Present/Future</strong><br /><span class="label-info"
+                              >Factual / Possible</span
+                            >
+                          </td>
                           <td>
                             <span class="tag-type green">Type 1</span>
                             <div class="code-wrap">If + Present Simple,<br />S + will + Vo</div>
@@ -649,7 +832,11 @@
                           </td>
                         </tr>
                         <tr>
-                          <td><strong>Present</strong><br /><span class="label-info">Unreal / Imaginary</span></td>
+                          <td>
+                            <strong>Present</strong><br /><span class="label-info"
+                              >Unreal / Imaginary</span
+                            >
+                          </td>
                           <td>
                             <span class="tag-type green">Type 2</span>
                             <div class="code-wrap">If + Past Simple,<br />S + would + Vo</div>
@@ -660,10 +847,16 @@
                           </td>
                         </tr>
                         <tr>
-                          <td><strong>Past</strong><br /><span class="label-info">Unreal in the Past</span></td>
+                          <td>
+                            <strong>Past</strong><br /><span class="label-info"
+                              >Unreal in the Past</span
+                            >
+                          </td>
                           <td>
                             <span class="tag-type green">Type 3</span>
-                            <div class="code-wrap">If + Past Perfect,<br />S + would have + V3/pp</div>
+                            <div class="code-wrap">
+                              If + Past Perfect,<br />S + would have + V3/pp
+                            </div>
                           </td>
                           <td>
                             <span class="tag-type purple">Past Wish</span>
@@ -678,24 +871,41 @@
                 <!-- Topic D: Relative Clauses -->
                 <div id="struct-relative" class="topic-content" style="display: none">
                   <h3>Relative Clauses</h3>
-                  <p class="topic-desc">Adjectival clauses modifying nouns. Utilizes relative pronouns depending on grammatical roles.</p>
+                  <p class="topic-desc">
+                    Adjectival clauses modifying nouns. Utilizes relative pronouns depending on
+                    grammatical roles.
+                  </p>
 
                   <div class="relative-pron-grid">
                     <div class="pron-item">
-                      <div class="pron-header"><span class="pron-badge text-indigo bg-indigo-light">WHO</span> <span>Subject (People)</span></div>
+                      <div class="pron-header">
+                        <span class="pron-badge text-indigo bg-indigo-light">WHO</span>
+                        <span>Subject (People)</span>
+                      </div>
                       <code class="pron-code">... N (people) + WHO + V</code>
                     </div>
                     <div class="pron-item">
-                      <div class="pron-header"><span class="pron-badge text-indigo bg-indigo-light">WHOM</span> <span>Object (People)</span></div>
+                      <div class="pron-header">
+                        <span class="pron-badge text-indigo bg-indigo-light">WHOM</span>
+                        <span>Object (People)</span>
+                      </div>
                       <code class="pron-code">... N (people) + WHOM + S + V</code>
                     </div>
                     <div class="pron-item">
-                      <div class="pron-header"><span class="pron-badge text-indigo bg-indigo-light">WHICH</span> <span>Subject/Object (Things)</span></div>
+                      <div class="pron-header">
+                        <span class="pron-badge text-indigo bg-indigo-light">WHICH</span>
+                        <span>Subject/Object (Things)</span>
+                      </div>
                       <code class="pron-code">... N (thing) + WHICH + V or S+V</code>
                     </div>
                     <div class="pron-item border-amber-light bg-amber-light">
-                      <div class="pron-header"><span class="pron-badge text-amber bg-amber-light">THAT</span> <span class="text-amber">Special Case</span></div>
-                      <p class="pron-desc">Can replace who, whom, which in defining clauses. Mandatory after:</p>
+                      <div class="pron-header">
+                        <span class="pron-badge text-amber bg-amber-light">THAT</span>
+                        <span class="text-amber">Special Case</span>
+                      </div>
+                      <p class="pron-desc">
+                        Can replace who, whom, which in defining clauses. Mandatory after:
+                      </p>
                       <ul class="pron-sublist">
                         <li>Superlatives (the best, the tallest)</li>
                         <li>Adjectives: only, first, last</li>
@@ -708,7 +918,10 @@
                 <!-- Topic E: Comparisons -->
                 <div id="struct-comparison" class="topic-content" style="display: none">
                   <h3>Comparisons</h3>
-                  <p class="topic-desc">Formulas vary depending on syllable lengths of adjectives/adverbs (Short vs. Long).</p>
+                  <p class="topic-desc">
+                    Formulas vary depending on syllable lengths of adjectives/adverbs (Short vs.
+                    Long).
+                  </p>
 
                   <div class="comparison-grid">
                     <div class="comparison-col">
@@ -765,11 +978,17 @@
                 </div>
                 <div class="aux-card">
                   <h4>Concessions</h4>
-                  <p><code>Although / Even though / Though + Clause</code> &rarr; followed by main clause.</p>
+                  <p>
+                    <code>Although / Even though / Though + Clause</code> &rarr; followed by main
+                    clause.
+                  </p>
                 </div>
                 <div class="aux-card">
                   <h4>Gerund (V-ing) Followers</h4>
-                  <p>Gerunds are mandatory after verbs like: <em>avoid, enjoy, finish, keep, mind, suggest, can't help, look forward to.</em></p>
+                  <p>
+                    Gerunds are mandatory after verbs like:
+                    <em>avoid, enjoy, finish, keep, mind, suggest, can't help, look forward to.</em>
+                  </p>
                 </div>
               </div>
             </div>
@@ -782,7 +1001,9 @@
             <div class="page-intro">
               <div class="page-intro-text">
                 <h2 class="page-title">Video Vault</h2>
-                <p class="page-subtitle">Curated English listening practice and real-world conversations.</p>
+                <p class="page-subtitle">
+                  Curated English listening practice and real-world conversations.
+                </p>
               </div>
               <span class="results-indicator" id="video-results-count">Showing 0 videos</span>
             </div>
@@ -790,8 +1011,19 @@
             <header class="header video-toolbar-header">
               <div class="search-wrapper">
                 <i data-lucide="search" class="search-icon"></i>
-                <sakuga-input id="video-search-input" class="sk-search-input" type="text" label="Search videos" placeholder="Search videos by title or description..."></sakuga-input>
-                <button id="video-clear-search" class="clear-btn" style="display: none" aria-label="Clear search">
+                <sakuga-input
+                  id="video-search-input"
+                  class="sk-search-input"
+                  type="text"
+                  label="Search videos"
+                  placeholder="Search videos by title or description..."
+                ></sakuga-input>
+                <button
+                  id="video-clear-search"
+                  class="clear-btn"
+                  style="display: none"
+                  aria-label="Clear search"
+                >
                   <i data-lucide="x"></i>
                 </button>
               </div>
@@ -807,13 +1039,30 @@
                     <i data-lucide="play"></i>
                     <span>Now Playing</span>
                   </span>
-                  <sakuga-button id="close-video-player-btn" variant="secondary" class="sk-btn-compact">
+                  <sakuga-button
+                    id="close-video-player-btn"
+                    variant="secondary"
+                    class="sk-btn-compact"
+                  >
                     <i data-lucide="x"></i>
                     <span>Close Player</span>
                   </sakuga-button>
                 </div>
                 <div class="iframe-container">
-                  <iframe id="main-youtube-player" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                  <iframe
+                    id="main-youtube-player"
+                    src=""
+                    frameborder="0"
+                    allow="
+                      accelerometer;
+                      autoplay;
+                      clipboard-write;
+                      encrypted-media;
+                      gyroscope;
+                      picture-in-picture;
+                    "
+                    allowfullscreen
+                  ></iframe>
                 </div>
                 <div class="player-info-meta">
                   <h3 class="player-video-title" id="player-video-title">Video Title</h3>
@@ -849,7 +1098,10 @@
             <div class="page-intro">
               <div class="page-intro-text">
                 <h2 class="page-title" id="ipa-section-heading">IPA Phonetic Symbols</h2>
-                <p class="page-subtitle">Click any phoneme card to hear its example word pronounced aloud, or switch to the visual chart.</p>
+                <p class="page-subtitle">
+                  Click any phoneme card to hear its example word pronounced aloud, or switch to the
+                  visual chart.
+                </p>
               </div>
               <sakuga-tabs id="ipa-mode-toggle" class="sk-tabs-compact" label="IPA display mode">
                 <option value="interactive">Interactive Grid</option>
@@ -860,16 +1112,35 @@
             <div class="ipa-toolbar" id="ipa-toolbar">
               <div class="search-wrapper">
                 <i data-lucide="search" class="search-icon"></i>
-                <sakuga-input id="ipa-search-input" class="sk-search-input" type="text" label="Search IPA symbols" placeholder="Search IPA or example..."></sakuga-input>
-                <button id="ipa-clear-search" class="clear-btn" style="display: none" aria-label="Clear search">
+                <sakuga-input
+                  id="ipa-search-input"
+                  class="sk-search-input"
+                  type="text"
+                  label="Search IPA symbols"
+                  placeholder="Search IPA or example..."
+                ></sakuga-input>
+                <button
+                  id="ipa-clear-search"
+                  class="clear-btn"
+                  style="display: none"
+                  aria-label="Clear search"
+                >
                   <i data-lucide="x"></i>
                 </button>
               </div>
               <div class="ipa-filter-pills" id="ipa-filter-pills">
-                <button type="button" class="filter-pill active" data-ipa-cat="all">All (<span id="ipa-stat-total">44</span>)</button>
-                <button type="button" class="filter-pill" data-ipa-cat="vowels">Vowels (<span id="ipa-stat-vowels">12</span>)</button>
-                <button type="button" class="filter-pill" data-ipa-cat="diphthongs">Diphthongs (<span id="ipa-stat-diphthongs">8</span>)</button>
-                <button type="button" class="filter-pill" data-ipa-cat="consonants">Consonants (<span id="ipa-stat-consonants">24</span>)</button>
+                <button type="button" class="filter-pill active" data-ipa-cat="all">
+                  All (<span id="ipa-stat-total">44</span>)
+                </button>
+                <button type="button" class="filter-pill" data-ipa-cat="vowels">
+                  Vowels (<span id="ipa-stat-vowels">12</span>)
+                </button>
+                <button type="button" class="filter-pill" data-ipa-cat="diphthongs">
+                  Diphthongs (<span id="ipa-stat-diphthongs">8</span>)
+                </button>
+                <button type="button" class="filter-pill" data-ipa-cat="consonants">
+                  Consonants (<span id="ipa-stat-consonants">24</span>)
+                </button>
               </div>
               <span class="results-indicator" id="ipa-results-count">Showing 44 symbols</span>
             </div>
@@ -883,7 +1154,12 @@
 
           <div class="ipa-display-wrapper" id="ipa-chart-pane" style="display: none">
             <div class="ipa-img-viewport">
-              <img src="IPA.jpg" alt="International Phonetic Alphabet (IPA) Chart" class="ipa-full-image" id="ipa-chart-image" />
+              <img
+                src="IPA.jpg"
+                alt="International Phonetic Alphabet (IPA) Chart"
+                class="ipa-full-image"
+                id="ipa-chart-image"
+              />
             </div>
           </div>
         </div>
@@ -896,18 +1172,31 @@
               <div class="page-intro">
                 <div class="page-intro-text">
                   <h2 class="page-title">Sentence Survival Game</h2>
-                  <p class="page-subtitle">Translate Vietnamese sentences into English before monsters reach your gate — a wrong answer or timeout costs 1 heart!</p>
+                  <p class="page-subtitle">
+                    Translate Vietnamese sentences into English before monsters reach your gate — a
+                    wrong answer or timeout costs 1 heart!
+                  </p>
                 </div>
                 <div class="game-header-meta">
                   <div class="game-highscore-pill" title="Best Score">
                     <i data-lucide="trophy"></i>
                     <span>Best: <strong id="game-lobby-highscore">0</strong></span>
                   </div>
-                  <button type="button" id="game-bestiary-jump-btn" class="btn btn-secondary game-sfx-btn" title="View Monster Catalog">
+                  <button
+                    type="button"
+                    id="game-bestiary-jump-btn"
+                    class="btn btn-secondary game-sfx-btn"
+                    title="View Monster Catalog"
+                  >
                     <i data-lucide="book-marked"></i>
                     <span>Monsters (<strong id="game-bestiary-total-pill">13</strong>)</span>
                   </button>
-                  <button type="button" id="game-lobby-sfx-toggle" class="btn btn-secondary game-sfx-btn" title="Toggle Sound Effects">
+                  <button
+                    type="button"
+                    id="game-lobby-sfx-toggle"
+                    class="btn btn-secondary game-sfx-btn"
+                    title="Toggle Sound Effects"
+                  >
                     <i data-lucide="volume-2"></i>
                     <span>Sound</span>
                   </button>
@@ -924,17 +1213,27 @@
                       <i data-lucide="layers"></i>
                       <span>Topic Sentence Bank</span>
                     </h3>
-                    <p class="game-panel-desc">Choose one or more topics from your Topic Hub to practice.</p>
+                    <p class="game-panel-desc">
+                      Choose one or more topics from your Topic Hub to practice.
+                    </p>
                   </div>
                   <div class="game-select-actions">
-                    <button type="button" id="game-select-all-topics" class="game-text-btn">Select all</button>
+                    <button type="button" id="game-select-all-topics" class="game-text-btn">
+                      Select all
+                    </button>
                     <span class="game-action-sep">·</span>
-                    <button type="button" id="game-clear-topics" class="game-text-btn">Clear</button>
+                    <button type="button" id="game-clear-topics" class="game-text-btn">
+                      Clear
+                    </button>
                   </div>
                 </div>
 
                 <!-- Sentence status filter -->
-                <sakuga-tabs id="game-status-filter" class="sk-tabs-compact" label="Filter sentences by status">
+                <sakuga-tabs
+                  id="game-status-filter"
+                  class="sk-tabs-compact"
+                  label="Filter sentences by status"
+                >
                   <option value="all">All Sentences</option>
                   <option value="unlearned">Unlearned</option>
                   <option value="learned">Mastered</option>
@@ -944,9 +1243,14 @@
                 <div class="game-demo-banner" id="game-demo-banner" style="display: none">
                   <div class="game-demo-banner-info">
                     <i data-lucide="sparkles"></i>
-                    <span>Using <strong>Sample Sentence Pack</strong> (your Topic Hub has no sentences yet).</span>
+                    <span
+                      >Using <strong>Sample Sentence Pack</strong> (your Topic Hub has no sentences
+                      yet).</span
+                    >
                   </div>
-                  <button type="button" id="game-exit-demo-btn" class="game-text-btn">Exit Demo</button>
+                  <button type="button" id="game-exit-demo-btn" class="game-text-btn">
+                    Exit Demo
+                  </button>
                 </div>
 
                 <!-- Topic Cards Grid -->
@@ -960,7 +1264,10 @@
                     <i data-lucide="book-open"></i>
                   </div>
                   <h4>No sentences in your Topic Hub yet</h4>
-                  <p>Add sentences to your topics in Topic Hub, or jump right in with our built-in sample pack.</p>
+                  <p>
+                    Add sentences to your topics in Topic Hub, or jump right in with our built-in
+                    sample pack.
+                  </p>
                   <div class="game-empty-actions">
                     <sakuga-button id="game-goto-topics-btn" variant="secondary">
                       <i data-lucide="layers"></i>
@@ -984,7 +1291,11 @@
                 <!-- Game Mode (2-Way Direction & Audio-Only Listen Mode) -->
                 <div class="game-setting-group">
                   <label class="game-setting-label">Game Mode</label>
-                  <sakuga-tabs id="game-mode-pills" class="sk-tabs-compact sk-tabs-full" label="Game mode">
+                  <sakuga-tabs
+                    id="game-mode-pills"
+                    class="sk-tabs-compact sk-tabs-full"
+                    label="Game mode"
+                  >
                     <option value="mixed">Mixed</option>
                     <option value="vi-en">VI → EN</option>
                     <option value="en-vi">EN → VI</option>
@@ -993,9 +1304,19 @@
                 </div>
 
                 <!-- Conditional Listen Mode Format -->
-                <div class="game-setting-group" id="game-listen-submode-group" style="display: none">
-                  <label class="game-setting-label">Listen Mode Style <span class="game-setting-subhint">(Audio only)</span></label>
-                  <sakuga-tabs id="game-listen-submode-pills" class="sk-tabs-compact sk-tabs-full" label="Listen mode style">
+                <div
+                  class="game-setting-group"
+                  id="game-listen-submode-group"
+                  style="display: none"
+                >
+                  <label class="game-setting-label"
+                    >Listen Mode Style <span class="game-setting-subhint">(Audio only)</span></label
+                  >
+                  <sakuga-tabs
+                    id="game-listen-submode-pills"
+                    class="sk-tabs-compact sk-tabs-full"
+                    label="Listen mode style"
+                  >
                     <option value="listen-mixed">Mixed</option>
                     <option value="listen-vi">EN → VI</option>
                     <option value="listen-en">EN → EN</option>
@@ -1005,7 +1326,12 @@
                 <!-- Difficulty / Time per sentence -->
                 <div class="game-setting-group">
                   <label class="game-setting-label">Time per Wave</label>
-                  <sakuga-tabs id="game-difficulty-pills" class="sk-tabs-compact sk-tabs-full" label="Time per wave" selected="1">
+                  <sakuga-tabs
+                    id="game-difficulty-pills"
+                    class="sk-tabs-compact sk-tabs-full"
+                    label="Time per wave"
+                    selected="1"
+                  >
                     <option value="35">35s</option>
                     <option value="25">25s</option>
                     <option value="15">15s</option>
@@ -1016,7 +1342,12 @@
                 <!-- Question count -->
                 <div class="game-setting-group">
                   <label class="game-setting-label">Sentences per Run</label>
-                  <sakuga-tabs id="game-count-pills" class="sk-tabs-compact sk-tabs-full" label="Sentences per run" selected="3">
+                  <sakuga-tabs
+                    id="game-count-pills"
+                    class="sk-tabs-compact sk-tabs-full"
+                    label="Sentences per run"
+                    selected="3"
+                  >
                     <option value="5">5</option>
                     <option value="10">10</option>
                     <option value="15">15</option>
@@ -1026,8 +1357,12 @@
 
                 <!-- Smart options -->
                 <div class="game-setting-group game-toggles-group">
-                  <sakuga-checkbox id="game-ignore-punct" class="sk-checkbox-compact" checked>Ignore punctuation (. , ? !) when grading</sakuga-checkbox>
-                  <sakuga-checkbox id="game-auto-tts" class="sk-checkbox-compact" checked>Auto-pronounce English answer after each wave</sakuga-checkbox>
+                  <sakuga-checkbox id="game-ignore-punct" class="sk-checkbox-compact" checked
+                    >Ignore punctuation (. , ? !) when grading</sakuga-checkbox
+                  >
+                  <sakuga-checkbox id="game-auto-tts" class="sk-checkbox-compact" checked
+                    >Auto-pronounce English answer after each wave</sakuga-checkbox
+                  >
                 </div>
 
                 <!-- Selection Summary -->
@@ -1058,11 +1393,23 @@
                 <div class="game-rules-box">
                   <div class="game-rule-item">
                     <i data-lucide="heart" class="rule-icon-red"></i>
-                    <span>You have <strong>3 hearts</strong>. A wrong answer or timeout gets you hit for <strong>-1 heart</strong>.</span>
+                    <span
+                      >You have <strong>3 hearts</strong>. A wrong answer or timeout gets you hit
+                      for <strong>-1 heart</strong>.</span
+                    >
                   </div>
                   <div class="game-rule-item">
                     <i data-lucide="flame" class="rule-icon-amber"></i>
-                    <span>Build a <strong>Combo Streak</strong> to unlock <strong>Shield 🛡️</strong> (3x) and <strong>Freeze ❄️</strong> (4x). <sakuga-tooltip class="sk-tooltip-inline" label="Combo power-ups" text="3x Combo unlocks Energy Shield (blocks 1 hit). 4x Combo unlocks Freeze (pauses timer 6s)."></sakuga-tooltip></span>
+                    <span
+                      >Build a <strong>Combo Streak</strong> to unlock
+                      <strong>Shield 🛡️</strong> (3x), <strong>Freeze ❄️</strong> (4x), and
+                      <strong>Skill Up ⚡</strong> (every 5x, up to 5 times).
+                      <sakuga-tooltip
+                        class="sk-tooltip-inline"
+                        label="Combo power-ups"
+                        text="3x Combo unlocks Energy Shield. 4x Combo unlocks Freeze. Every 5x streak upgrades Hero Skill (up to Lv.5 Celestial Nova)."
+                      ></sakuga-tooltip
+                    ></span>
                   </div>
                 </div>
               </aside>
@@ -1076,9 +1423,16 @@
                     <i data-lucide="book-marked"></i>
                     <span>Monster Catalog</span>
                   </h3>
-                  <p class="game-panel-desc">Danh mục toàn bộ 10 quái thường và 3 Boss Yokai xuất hiện theo vòng trong trận đấu.</p>
+                  <p class="game-panel-desc">
+                    Danh mục toàn bộ 10 quái thường và 3 Boss Yokai xuất hiện theo vòng trong trận
+                    đấu.
+                  </p>
                 </div>
-                <sakuga-tabs id="game-bestiary-filter" class="sk-tabs-compact" label="Filter monster catalog">
+                <sakuga-tabs
+                  id="game-bestiary-filter"
+                  class="sk-tabs-compact"
+                  label="Filter monster catalog"
+                >
                   <option value="all">All (13)</option>
                   <option value="regular">Regular (10)</option>
                   <option value="boss">Bosses (3)</option>
@@ -1098,7 +1452,12 @@
             <!-- Compact Top HUD -->
             <div class="game-hud">
               <div class="game-hud-left">
-                <sakuga-button id="game-quit-btn" variant="secondary" class="sk-btn-compact game-hud-back" title="Back to Lobby">
+                <sakuga-button
+                  id="game-quit-btn"
+                  variant="secondary"
+                  class="sk-btn-compact game-hud-back"
+                  title="Back to Lobby"
+                >
                   <i data-lucide="arrow-left"></i>
                   <span>Exit</span>
                 </sakuga-button>
@@ -1110,16 +1469,32 @@
               </div>
 
               <!-- Center: Compact 3-Heart Health Bar -->
-              <div class="game-health-widget" id="game-health-widget" aria-label="3-Heart Health Bar">
+              <div
+                class="game-health-widget"
+                id="game-health-widget"
+                aria-label="3-Heart Health Bar"
+              >
                 <div class="game-hearts-row" id="game-hearts-row">
                   <span class="game-heart alive" data-heart="1" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <svg viewBox="0 0 24 24" class="heart-svg">
+                      <path
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                      />
+                    </svg>
                   </span>
                   <span class="game-heart alive" data-heart="2" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <svg viewBox="0 0 24 24" class="heart-svg">
+                      <path
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                      />
+                    </svg>
                   </span>
                   <span class="game-heart alive" data-heart="3" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="heart-svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <svg viewBox="0 0 24 24" class="heart-svg">
+                      <path
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                      />
+                    </svg>
                   </span>
                 </div>
                 <div class="game-hp-meta">
@@ -1131,11 +1506,19 @@
               </div>
 
               <div class="game-hud-right">
-                <div class="game-stat-chip game-shield-chip" id="game-shield-chip" title="Energy Shield (earned at 3x Combo — blocks 1 hit)">
+                <div
+                  class="game-stat-chip game-shield-chip"
+                  id="game-shield-chip"
+                  title="Energy Shield (earned at 3x Combo — blocks 1 hit)"
+                >
                   <i data-lucide="shield"></i>
                   <span id="game-shield-val">0</span>
                 </div>
-                <div class="game-stat-chip game-streak-chip" id="game-streak-chip" title="Combo Streak">
+                <div
+                  class="game-stat-chip game-streak-chip"
+                  id="game-streak-chip"
+                  title="Combo Streak"
+                >
                   <i data-lucide="flame"></i>
                   <span id="game-streak-val">0</span>
                 </div>
@@ -1143,7 +1526,13 @@
                   <i data-lucide="star"></i>
                   <span id="game-score-val">0</span>
                 </div>
-                <button type="button" id="game-play-sfx-toggle" class="game-icon-btn" title="Toggle Sound Effects" aria-label="Toggle sound">
+                <button
+                  type="button"
+                  id="game-play-sfx-toggle"
+                  class="game-icon-btn"
+                  title="Toggle Sound Effects"
+                  aria-label="Toggle sound"
+                >
                   <i data-lucide="volume-2"></i>
                 </button>
               </div>
@@ -1157,7 +1546,13 @@
               </div>
 
               <!-- 60fps Monster Wave Canvas -->
-              <canvas id="game-canvas" class="game-canvas" width="960" height="440" aria-label="Monster Wave Survival Arena"></canvas>
+              <canvas
+                id="game-canvas"
+                class="game-canvas"
+                width="960"
+                height="440"
+                aria-label="Monster Wave Survival Arena"
+              ></canvas>
               <div class="game-hit-flash" id="game-hit-flash" aria-hidden="true"></div>
               <div class="game-arena-banner" id="game-arena-banner" aria-hidden="true"></div>
 
@@ -1173,7 +1568,7 @@
                 </div>
                 <span class="canvas-weapon-badge" id="canvas-weapon-badge">
                   <i data-lucide="zap"></i>
-                  <span id="canvas-weapon-name">Sakura Bolt</span>
+                  <span id="canvas-weapon-name">Lv.1 Sakura Bolt</span>
                 </span>
               </div>
 
@@ -1182,11 +1577,21 @@
                 <div class="target-card-header">
                   <span class="target-card-eyebrow" id="target-card-eyebrow">TARGET · VI → EN</span>
                   <div class="target-card-tools">
-                    <button type="button" id="target-cloud-listen-btn" class="cloud-listen-btn" style="display: none" title="Listen to English sentence">
+                    <button
+                      type="button"
+                      id="target-cloud-listen-btn"
+                      class="cloud-listen-btn"
+                      style="display: none"
+                      title="Listen to English sentence"
+                    >
                       <i data-lucide="volume-2"></i>
                       <span>Listen</span>
                     </button>
-                    <div class="game-charge-meter" id="game-charge-meter" title="Weapon charge progress per matched word">
+                    <div
+                      class="game-charge-meter"
+                      id="game-charge-meter"
+                      title="Weapon charge progress per matched word"
+                    >
                       <i data-lucide="zap"></i>
                       <span class="charge-label" id="game-charge-label">0%</span>
                       <div class="charge-bar-track">
@@ -1198,12 +1603,21 @@
                 <div class="game-vi-sentence" id="game-vi-sentence">...</div>
                 <!-- Audio-only Listen prompt (shown in Listen modes while text stays hidden) -->
                 <div class="game-listen-prompt" id="game-listen-prompt" style="display: none">
-                  <button type="button" id="game-listen-prompt-btn" class="game-listen-replay-btn" title="Replay English audio">
+                  <button
+                    type="button"
+                    id="game-listen-prompt-btn"
+                    class="game-listen-replay-btn"
+                    title="Replay English audio"
+                  >
                     <span class="listen-btn-icon"><i data-lucide="volume-2"></i></span>
                     <span class="listen-btn-label">Replay Audio</span>
-                    <span class="listen-wave-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="listen-wave-bars" aria-hidden="true"
+                      ><span></span><span></span><span></span
+                    ></span>
                   </button>
-                  <span class="game-listen-prompt-hint" id="game-listen-prompt-hint">Listen carefully and choose the right meaning</span>
+                  <span class="game-listen-prompt-hint" id="game-listen-prompt-hint"
+                    >Listen carefully and choose the right meaning</span
+                  >
                 </div>
                 <!-- Live color-coded typed words inside the cloud -->
                 <div class="monster-live-typed" id="monster-live-typed" aria-live="polite"></div>
@@ -1234,21 +1648,40 @@
                         placeholder="Type the English sentence to fire... (Press Enter)"
                       ></sakuga-input>
                     </div>
-                    <sakuga-button type="submit" id="game-submit-btn" class="sk-btn-compact glass-fire-btn">
+                    <sakuga-button
+                      type="submit"
+                      id="game-submit-btn"
+                      class="sk-btn-compact glass-fire-btn"
+                    >
                       <i data-lucide="crosshair"></i>
                       <span>Fire!</span>
                     </sakuga-button>
                   </div>
                   <div class="glass-actions-row">
-                    <button type="button" id="game-freeze-btn" class="glass-skill-btn glass-freeze-btn" title="Freeze monster & timer for 6 seconds">
+                    <button
+                      type="button"
+                      id="game-freeze-btn"
+                      class="glass-skill-btn glass-freeze-btn"
+                      title="Freeze monster & timer for 6 seconds"
+                    >
                       <i data-lucide="snowflake"></i>
                       <span>Freeze (<strong id="game-freeze-count">1</strong>)</span>
                     </button>
-                    <button type="button" id="game-hint-btn" class="glass-skill-btn" title="Reveal first-letter hint (1 per wave)">
+                    <button
+                      type="button"
+                      id="game-hint-btn"
+                      class="glass-skill-btn"
+                      title="Reveal first-letter hint (1 per wave)"
+                    >
                       <i data-lucide="lightbulb"></i>
                       <span>Hint</span>
                     </button>
-                    <button type="button" id="game-skip-btn" class="glass-skill-btn glass-skip-btn" title="Skipping triggers a monster attack (-1 heart)">
+                    <button
+                      type="button"
+                      id="game-skip-btn"
+                      class="glass-skill-btn glass-skip-btn"
+                      title="Skipping triggers a monster attack (-1 heart)"
+                    >
                       <i data-lucide="skip-forward"></i>
                       <span>Skip (-1 ❤️)</span>
                     </button>
@@ -1257,24 +1690,45 @@
 
                 <!-- 3-Choice Vietnamese Selection Panel (Used for EN -> VI waves) -->
                 <div class="glass-choice-panel" id="game-choice-panel" style="display: none">
-                  <div class="glass-choice-grid" id="game-choice-grid" role="group" aria-label="Choose the matching Vietnamese sentence">
+                  <div
+                    class="glass-choice-grid"
+                    id="game-choice-grid"
+                    role="group"
+                    aria-label="Choose the matching Vietnamese sentence"
+                  >
                     <!-- Populated dynamically with 3 choice buttons -->
                   </div>
                   <div class="glass-actions-row glass-choice-footer">
-                    <button type="button" id="game-choice-freeze-btn" class="glass-skill-btn glass-freeze-btn" title="Freeze monster & timer for 6 seconds">
+                    <button
+                      type="button"
+                      id="game-choice-freeze-btn"
+                      class="glass-skill-btn glass-freeze-btn"
+                      title="Freeze monster & timer for 6 seconds"
+                    >
                       <i data-lucide="snowflake"></i>
                       <span>Freeze (<strong id="game-choice-freeze-count">1</strong>)</span>
                     </button>
-                    <button type="button" id="game-choice-skip-btn" class="glass-skill-btn glass-skip-btn" title="Skipping triggers a monster attack (-1 heart)">
+                    <button
+                      type="button"
+                      id="game-choice-skip-btn"
+                      class="glass-skill-btn glass-skip-btn"
+                      title="Skipping triggers a monster attack (-1 heart)"
+                    >
                       <i data-lucide="skip-forward"></i>
                       <span>Skip (-1 ❤️)</span>
                     </button>
-                    <span class="glass-hotkey-hint">Tip: Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to fire!</span>
+                    <span class="glass-hotkey-hint"
+                      >Tip: Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to fire!</span
+                    >
                   </div>
                 </div>
 
                 <!-- Compact Glass Feedback Overlay (replaces form inside stage on wrong/timeout) -->
-                <div class="game-feedback-panel glass-feedback-panel" id="game-feedback-panel" style="display: none">
+                <div
+                  class="game-feedback-panel glass-feedback-panel"
+                  id="game-feedback-panel"
+                  style="display: none"
+                >
                   <div class="game-feedback-banner" id="game-feedback-banner">
                     <span class="game-feedback-icon-wrap" id="game-feedback-icon-wrap">
                       <i data-lucide="check-circle"></i>
@@ -1293,9 +1747,18 @@
                       <div class="game-correct-content">
                         <span class="game-correct-label">Correct Answer:</span>
                         <p class="game-correct-text" id="game-correct-text"></p>
-                        <p class="game-correct-linking" id="game-correct-linking" style="display: none"></p>
+                        <p
+                          class="game-correct-linking"
+                          id="game-correct-linking"
+                          style="display: none"
+                        ></p>
                       </div>
-                      <button type="button" id="game-listen-btn" class="glass-skill-btn" title="Listen to pronunciation">
+                      <button
+                        type="button"
+                        id="game-listen-btn"
+                        class="glass-skill-btn"
+                        title="Listen to pronunciation"
+                      >
                         <i data-lucide="volume-2"></i>
                         <span>Listen</span>
                       </button>
@@ -1394,12 +1857,21 @@
 
           <div class="form-group">
             <label for="input-topic-name">Topic Name *</label>
-            <sakuga-input id="input-topic-name" class="sk-modal-input" label="Topic Name" placeholder="e.g. At the Airport, Job Interview..."></sakuga-input>
+            <sakuga-input
+              id="input-topic-name"
+              class="sk-modal-input"
+              label="Topic Name"
+              placeholder="e.g. At the Airport, Job Interview..."
+            ></sakuga-input>
           </div>
 
           <div class="form-group">
             <label for="input-topic-desc">Topic Description</label>
-            <textarea id="input-topic-desc" rows="2" placeholder="Brief summary of this topic..."></textarea>
+            <textarea
+              id="input-topic-desc"
+              rows="2"
+              placeholder="Brief summary of this topic..."
+            ></textarea>
           </div>
 
           <div class="form-row-2">
@@ -1455,8 +1927,12 @@
           </div>
 
           <div class="custom-modal-footer">
-            <sakuga-button variant="secondary" id="topic-modal-cancel-btn" class="sk-btn-compact">Cancel</sakuga-button>
-            <sakuga-button type="submit" id="topic-modal-submit-btn" class="sk-btn-compact">Save Topic</sakuga-button>
+            <sakuga-button variant="secondary" id="topic-modal-cancel-btn" class="sk-btn-compact"
+              >Cancel</sakuga-button
+            >
+            <sakuga-button type="submit" id="topic-modal-submit-btn" class="sk-btn-compact"
+              >Save Topic</sakuga-button
+            >
           </div>
         </form>
       </div>
@@ -1469,10 +1945,17 @@
           <i data-lucide="trash-2"></i>
         </div>
         <h3>Delete Topic</h3>
-        <p>Are you sure you want to delete topic "<strong id="delete-topic-name"></strong>"? All sentences and vocabulary within this topic will also be permanently deleted.</p>
+        <p>
+          Are you sure you want to delete topic "<strong id="delete-topic-name"></strong>"? All
+          sentences and vocabulary within this topic will also be permanently deleted.
+        </p>
         <div class="custom-dialog-footer">
-          <sakuga-button variant="secondary" id="topic-delete-cancel-btn" class="sk-btn-compact">Cancel</sakuga-button>
-          <sakuga-button id="topic-delete-confirm-btn" class="sk-btn-compact sk-btn-danger">Yes, Delete Topic</sakuga-button>
+          <sakuga-button variant="secondary" id="topic-delete-cancel-btn" class="sk-btn-compact"
+            >Cancel</sakuga-button
+          >
+          <sakuga-button id="topic-delete-confirm-btn" class="sk-btn-compact sk-btn-danger"
+            >Yes, Delete Topic</sakuga-button
+          >
         </div>
       </div>
     </div>
@@ -1494,29 +1977,60 @@
             <select id="input-sent-topic" required>
               <!-- Filled dynamically with topics -->
             </select>
-            <small id="sent-topic-lock-hint" class="topic-lock-hint" style="display: none;">
-              <i data-lucide="lock" style="width: 12px; height: 12px;"></i>
+            <small id="sent-topic-lock-hint" class="topic-lock-hint" style="display: none">
+              <i data-lucide="lock" style="width: 12px; height: 12px"></i>
               Locked to current topic
             </small>
           </div>
 
           <div class="form-group">
-            <label for="input-sentence">English Sentence * <span class="label-hint">(use | to mark pauses)</span> <sakuga-tooltip class="sk-tooltip-inline" label="Pause marker help" text="Use | to mark natural speech pauses, e.g. But I still don't | understand."></sakuga-tooltip></label>
-            <textarea id="input-sentence" rows="3" placeholder="Enter the English sentence here... (e.g. But I still don't | understand.)" required></textarea>
+            <label for="input-sentence"
+              >English Sentence * <span class="label-hint">(use | to mark pauses)</span>
+              <sakuga-tooltip
+                class="sk-tooltip-inline"
+                label="Pause marker help"
+                text="Use | to mark natural speech pauses, e.g. But I still don't | understand."
+              ></sakuga-tooltip
+            ></label>
+            <textarea
+              id="input-sentence"
+              rows="3"
+              placeholder="Enter the English sentence here... (e.g. But I still don't | understand.)"
+              required
+            ></textarea>
           </div>
 
           <div class="form-group">
             <label for="input-translation">Translation *</label>
-            <textarea id="input-translation" rows="2" placeholder="Enter translation or meaning of the sentence..." required></textarea>
+            <textarea
+              id="input-translation"
+              rows="2"
+              placeholder="Enter translation or meaning of the sentence..."
+              required
+            ></textarea>
           </div>
 
           <div class="form-group">
-            <label for="input-sent-linking">Connected Speech Note <span class="label-hint">(supports line breaks)</span> <sakuga-tooltip class="sk-tooltip-inline" label="Connected speech note help" text="Write one linking or reduction rule per line; line breaks are preserved on the card."></sakuga-tooltip></label>
-            <textarea id="input-sent-linking" rows="3" placeholder="Notes on connected speech, linking, reductions (press Enter for each rule)&#10;e.g.:&#10;&quot;having a&quot;: /v/ links to /ə/ -&gt; /ˈhæv.ɪŋ.ŋə/&#10;&quot;just a&quot;: Flap T -&gt; /ˈdʒʌs.t̬ə/"></textarea>
+            <label for="input-sent-linking"
+              >Connected Speech Note <span class="label-hint">(supports line breaks)</span>
+              <sakuga-tooltip
+                class="sk-tooltip-inline"
+                label="Connected speech note help"
+                text="Write one linking or reduction rule per line; line breaks are preserved on the card."
+              ></sakuga-tooltip
+            ></label>
+            <textarea
+              id="input-sent-linking"
+              rows="3"
+              placeholder='Notes on connected speech, linking, reductions (press Enter for each rule)&#10;e.g.:&#10;"having a": /v/ links to /ə/ -&gt; /ˈhæv.ɪŋ.ŋə/&#10;"just a": Flap T -&gt; /ˈdʒʌs.t̬ə/'
+            ></textarea>
           </div>
 
           <div class="form-group mb-2">
-            <div class="custom-checkbox-wrapper sk-toggle-card" data-toggle-target="input-sent-learned">
+            <div
+              class="custom-checkbox-wrapper sk-toggle-card"
+              data-toggle-target="input-sent-learned"
+            >
               <span class="checkbox-icon-badge">
                 <i data-lucide="bookmark-check" class="checkbox-icon"></i>
               </span>
@@ -1524,13 +2038,21 @@
                 <span class="checkbox-title">Mark as Mastered</span>
                 <span class="checkbox-desc">Bookmark this sentence to your mastered list</span>
               </span>
-              <sakuga-toggle id="input-sent-learned" class="sk-modal-toggle" label="Mark as Mastered"></sakuga-toggle>
+              <sakuga-toggle
+                id="input-sent-learned"
+                class="sk-modal-toggle"
+                label="Mark as Mastered"
+              ></sakuga-toggle>
             </div>
           </div>
 
           <div class="custom-modal-footer">
-            <sakuga-button variant="secondary" id="sent-modal-cancel-btn" class="sk-btn-compact">Cancel</sakuga-button>
-            <sakuga-button type="submit" id="sent-modal-submit-btn" class="sk-btn-compact">Save Sentence</sakuga-button>
+            <sakuga-button variant="secondary" id="sent-modal-cancel-btn" class="sk-btn-compact"
+              >Cancel</sakuga-button
+            >
+            <sakuga-button type="submit" id="sent-modal-submit-btn" class="sk-btn-compact"
+              >Save Sentence</sakuga-button
+            >
           </div>
         </form>
       </div>
@@ -1553,8 +2075,8 @@
             <select id="input-word-topic" required>
               <!-- Filled dynamically with topics -->
             </select>
-            <small id="word-topic-lock-hint" class="topic-lock-hint" style="display: none;">
-              <i data-lucide="lock" style="width: 12px; height: 12px;"></i>
+            <small id="word-topic-lock-hint" class="topic-lock-hint" style="display: none">
+              <i data-lucide="lock" style="width: 12px; height: 12px"></i>
               Locked to current topic
             </small>
           </div>
@@ -1562,12 +2084,22 @@
           <div class="form-row-2">
             <div class="form-group">
               <label for="input-word">Word *</label>
-              <sakuga-input id="input-word" class="sk-modal-input" label="Word" placeholder="e.g. Boarding pass"></sakuga-input>
+              <sakuga-input
+                id="input-word"
+                class="sk-modal-input"
+                label="Word"
+                placeholder="e.g. Boarding pass"
+              ></sakuga-input>
             </div>
 
             <div class="form-group">
               <label for="input-pronunciation">Pronunciation</label>
-              <sakuga-input id="input-pronunciation" class="sk-modal-input" label="Pronunciation" placeholder="e.g. /ˈbɔːdɪŋ pɑːs/"></sakuga-input>
+              <sakuga-input
+                id="input-pronunciation"
+                class="sk-modal-input"
+                label="Pronunciation"
+                placeholder="e.g. /ˈbɔːdɪŋ pɑːs/"
+              ></sakuga-input>
             </div>
           </div>
 
@@ -1589,7 +2121,9 @@
             </div>
 
             <div class="form-group">
-              <label for="input-type-2">Part of Speech 2 <span class="label-hint">(optional)</span></label>
+              <label for="input-type-2"
+                >Part of Speech 2 <span class="label-hint">(optional)</span></label
+              >
               <select id="input-type-2">
                 <option value="">— None —</option>
                 <option value="noun">Noun</option>
@@ -1608,16 +2142,28 @@
 
           <div class="form-group">
             <label for="input-definition">Definition *</label>
-            <textarea id="input-definition" rows="3" placeholder="Explain the meaning of the word..." required></textarea>
+            <textarea
+              id="input-definition"
+              rows="3"
+              placeholder="Explain the meaning of the word..."
+              required
+            ></textarea>
           </div>
 
           <div class="form-group">
             <label for="input-word-note">Note</label>
-            <textarea id="input-word-note" rows="2" placeholder="Notes on usage, context, collocations or tips..."></textarea>
+            <textarea
+              id="input-word-note"
+              rows="2"
+              placeholder="Notes on usage, context, collocations or tips..."
+            ></textarea>
           </div>
 
           <div class="form-group mb-2">
-            <div class="custom-checkbox-wrapper sk-toggle-card" data-toggle-target="input-word-learned">
+            <div
+              class="custom-checkbox-wrapper sk-toggle-card"
+              data-toggle-target="input-word-learned"
+            >
               <span class="checkbox-icon-badge">
                 <i data-lucide="bookmark-check" class="checkbox-icon"></i>
               </span>
@@ -1625,13 +2171,21 @@
                 <span class="checkbox-title">Mark as Mastered</span>
                 <span class="checkbox-desc">Bookmark this word to your mastered list</span>
               </span>
-              <sakuga-toggle id="input-word-learned" class="sk-modal-toggle" label="Mark as Mastered"></sakuga-toggle>
+              <sakuga-toggle
+                id="input-word-learned"
+                class="sk-modal-toggle"
+                label="Mark as Mastered"
+              ></sakuga-toggle>
             </div>
           </div>
 
           <div class="custom-modal-footer">
-            <sakuga-button variant="secondary" id="modal-cancel-btn" class="sk-btn-compact">Cancel</sakuga-button>
-            <sakuga-button type="submit" id="modal-submit-btn" class="sk-btn-compact">Save Word</sakuga-button>
+            <sakuga-button variant="secondary" id="modal-cancel-btn" class="sk-btn-compact"
+              >Cancel</sakuga-button
+            >
+            <sakuga-button type="submit" id="modal-submit-btn" class="sk-btn-compact"
+              >Save Word</sakuga-button
+            >
           </div>
         </form>
       </div>

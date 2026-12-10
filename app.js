@@ -3725,6 +3725,14 @@ function filterAndRenderIpa() {
   const REGULAR_MONSTER_TIERS = MONSTER_TIERS.filter((t) => !t.isBoss);
   const BOSS_MONSTER_TIERS = MONSTER_TIERS.filter((t) => t.isBoss);
 
+  const HERO_SKILLS = [
+    { level: 1, name: "Sakura Bolt", shortLabel: "Lv.1 Sakura Bolt", color: "#7368f7", accent: "#ff5fa8", badgeClass: "skill-lv-1" },
+    { level: 2, name: "Twin Crescent", shortLabel: "Lv.2 Twin Crescent", color: "#ff5fa8", accent: "#fef08a", badgeClass: "skill-lv-2" },
+    { level: 3, name: "Thunder Spear", shortLabel: "Lv.3 Thunder Spear", color: "#38bdf8", accent: "#facc15", badgeClass: "skill-lv-3" },
+    { level: 4, name: "Sakura Meteor", shortLabel: "Lv.4 Sakura Meteor", color: "#fb923c", accent: "#ff5fa8", badgeClass: "skill-lv-4" },
+    { level: 5, name: "Celestial Nova", shortLabel: "Lv.5 Celestial Nova", color: "#facc15", accent: "#ff5fa8", badgeClass: "skill-lv-5" },
+  ];
+
   // --------------------------------------------------------------------------
   // WEB AUDIO API SOUND EFFECTS ENGINE
   // --------------------------------------------------------------------------
@@ -3994,6 +4002,7 @@ function filterAndRenderIpa() {
     projectiles: [],
     shockwaves: [],
     floatTexts: [],
+    skillEffects: [],
 
     // Dynamic battle state
     monsterTier: MONSTER_TIERS[0],
@@ -4008,6 +4017,7 @@ function filterAndRenderIpa() {
     weaponLevel: 1,
     weaponColor: "#7368f7",
     weaponGlow: "#ff5fa8",
+    weaponSkill: HERO_SKILLS[0],
     hasShield: false,
     isFrozen: false,
     isDanger: false,
@@ -4085,6 +4095,7 @@ function filterAndRenderIpa() {
 
     stopLoop() {
       this.running = false;
+      this.skillEffects = [];
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
@@ -4108,22 +4119,86 @@ function filterAndRenderIpa() {
     },
 
     updateWeaponByStreak(streak) {
-      if (streak >= 4) {
-        this.weaponLevel = 3;
-        this.weaponColor = SK_PAL.gold;
-        this.weaponGlow = SK_PAL.sakura;
-        return "Starlight Beam";
+      const level = Math.min(HERO_SKILLS.length, Math.floor(Math.max(0, streak) / 5) + 1);
+      const skill = HERO_SKILLS[level - 1] || HERO_SKILLS[0];
+      this.weaponLevel = skill.level;
+      this.weaponColor = skill.color;
+      this.weaponGlow = skill.accent;
+      this.weaponSkill = skill;
+      return skill.shortLabel;
+    },
+
+    triggerSkillUpgrade(skill = this.weaponSkill) {
+      if (!this.ctx || !skill) return;
+      const def = this.getDefenderPos();
+      const calm = this.isCalm();
+      this.skillEffects.push({
+        type: "upgrade-ring",
+        x: def.x + 2,
+        y: def.y - 14,
+        color: skill.color,
+        accent: skill.accent,
+        maxR: 58 * this.sizeK,
+        life: 0.56,
+        maxLife: 0.56,
+      });
+      if (!calm) {
+        this.spawnParticles(def.x + 4, def.y - 16, skill.color, 10, 175, "shard");
+        this.spawnParticles(def.x + 4, def.y - 16, skill.accent, 6, 145, "puff");
       }
-      if (streak >= 2) {
-        this.weaponLevel = 2;
-        this.weaponColor = SK_PAL.sakura;
-        this.weaponGlow = SK_PAL.periwinkle;
-        return "Crescent Slash";
+      this.spawnFloatText(def.x + 18, def.y - 54, `SKILL UP! Lv.${skill.level}`, skill.color);
+    },
+
+    triggerMonsterKillImpact(tx, ty, points, isCrit, skillLevel, primaryColor, accentColor) {
+      const calm = this.isCalm();
+      this.monsterAlive = false;
+      this.impactFlash = calm ? 0 : skillLevel >= 5 ? 0.14 : skillLevel >= 3 ? 0.11 : 0.08;
+      this.shakePower = calm ? 0 : Math.min(14, (isCrit ? 8 : 5) + (skillLevel - 1) * 1.6);
+
+      const basePuffs = 14 + skillLevel * 3;
+      const baseShards = 6 + skillLevel * 3;
+      this.spawnParticles(tx, ty, this.monsterTier.body || SK_PAL.sakura, basePuffs, 220 + skillLevel * 18, "puff");
+      this.spawnParticles(tx, ty, accentColor || "#ffffff", baseShards, 185 + skillLevel * 20, "shard");
+      this.spawnShockwave(tx, ty, primaryColor, (isCrit ? 84 : 64) + (skillLevel - 1) * 10);
+
+      if (skillLevel === 2) {
+        this.skillEffects.push({
+          type: "x-slash",
+          x: tx,
+          y: ty,
+          color: primaryColor,
+          accent: accentColor,
+          size: 48 * this.sizeK,
+          life: 0.34,
+          maxLife: 0.34,
+        });
+      } else if (skillLevel === 3) {
+        this.spawnShockwave(tx, ty, accentColor, 94);
+        this.spawnParticles(tx, ty, primaryColor, 10, 250, "shard");
+      } else if (skillLevel === 4) {
+        this.spawnShockwave(tx, ty, accentColor, 98);
+      } else if (skillLevel >= 5) {
+        this.spawnShockwave(tx, ty, accentColor, 108);
+        this.spawnShockwave(tx, ty, "#7368f7", 136);
+        this.spawnParticles(tx, ty, "#fef08a", 16, 290, "shard");
+        this.skillEffects.push({
+          type: "nova-burst",
+          x: tx,
+          y: ty,
+          color: primaryColor,
+          accent: accentColor,
+          maxR: 82 * this.sizeK,
+          life: 0.46,
+          maxLife: 0.46,
+        });
       }
-      this.weaponLevel = 1;
-      this.weaponColor = SK_PAL.periwinkle;
-      this.weaponGlow = SK_PAL.sakura;
-      return "Sakura Bolt";
+
+      this.spawnFloatText(
+        tx,
+        ty - 24,
+        isCrit ? `CRIT +${points}!` : `+${points}`,
+        isCrit || skillLevel >= 5 ? SK_PAL.gold : "#34d399"
+      );
     },
 
     getDefenderPos() {
@@ -4197,24 +4272,139 @@ function filterAndRenderIpa() {
       });
     },
 
-    // Full kill shot on correct answer
+    // Full kill shot on correct answer (scales across 5 Hero Skill levels!)
     fireKillShot(points, isCrit = false) {
       if (!this.ctx) return;
       const def = this.getDefenderPos();
       const mon = this.getMonsterPos();
-      this.defenderRecoil = -10;
-      this.projectiles.push({
-        x: def.x + 24,
-        y: def.y - 6,
-        tx: mon.x,
-        ty: mon.y,
-        color: isCrit ? SK_PAL.gold : this.weaponColor,
-        radius: isCrit ? 11 : 8,
-        speed: 1320,
-        kind: "kill",
-        points,
-        isCrit,
-      });
+      const lvl = this.weaponLevel || 1;
+      const primary = this.weaponColor || SK_PAL.periwinkle;
+      const accent = this.weaponGlow || SK_PAL.sakura;
+      const startX = def.x + 24;
+      const startY = def.y - 6;
+
+      this.defenderRecoil = -8 - lvl * 2;
+
+      if (lvl === 1) {
+        // Lv.1: Sakura Bolt — crisp single cel star bolt
+        this.projectiles.push({
+          x: startX,
+          y: startY,
+          sx: startX,
+          sy: startY,
+          tx: mon.x,
+          ty: mon.y,
+          color: isCrit ? SK_PAL.gold : primary,
+          accent,
+          radius: isCrit ? 11 : 8.5,
+          speed: 1320,
+          kind: "kill",
+          skillLevel: 1,
+          points,
+          isCrit,
+        });
+      } else if (lvl === 2) {
+        // Lv.2: Twin Crescent — 2 curved crescent moon blades converging on monster
+        [-40, 40].forEach((arcOffset, idx) => {
+          this.projectiles.push({
+            x: startX,
+            y: startY,
+            sx: startX,
+            sy: startY,
+            tx: mon.x,
+            ty: mon.y,
+            arcOffset,
+            progress: 0,
+            color: idx === 0 ? primary : accent,
+            accent: idx === 0 ? accent : primary,
+            radius: 10.5,
+            speed: 1340,
+            kind: idx === 0 ? "kill" : "skill-sub",
+            skillLevel: 2,
+            points,
+            isCrit,
+          });
+        });
+      } else if (lvl === 3) {
+        // Lv.3: Thunder Spear — instant jagged lightning spear + vertical sky thunderstrike
+        this.skillEffects.push({
+          type: "lightning",
+          x1: startX,
+          y1: startY,
+          x2: mon.x,
+          y2: mon.y,
+          color: primary,
+          accent,
+          seed: Math.random() * 100,
+          life: 0.36,
+          maxLife: 0.36,
+        });
+        this.skillEffects.push({
+          type: "lightning",
+          x1: mon.x + 14,
+          y1: -10,
+          x2: mon.x,
+          y2: mon.y,
+          color: accent,
+          accent: primary,
+          seed: Math.random() * 100 + 37,
+          life: 0.42,
+          maxLife: 0.42,
+        });
+        this.triggerMonsterKillImpact(mon.x, mon.y, points, isCrit, 3, primary, accent);
+      } else if (lvl === 4) {
+        // Lv.4: Sakura Meteor — lock-on magic circle + 3 giant cel meteors raining from sky
+        this.skillEffects.push({
+          type: "target-ring",
+          x: mon.x,
+          y: mon.y + 8,
+          color: primary,
+          accent,
+          r: 44 * this.sizeK,
+          life: 0.48,
+          maxLife: 0.48,
+        });
+        [
+          { dx: -135, dy: -220, spd: 1380, r: 14, main: true },
+          { dx: -70, dy: -255, spd: 1120, r: 12, main: false },
+          { dx: -190, dy: -245, spd: 960, r: 11, main: false },
+        ].forEach((m, idx) => {
+          const mx = mon.x + m.dx;
+          const my = Math.min(-18, mon.y + m.dy);
+          this.projectiles.push({
+            x: mx,
+            y: my,
+            sx: mx,
+            sy: my,
+            tx: mon.x + (idx - 1) * 10,
+            ty: mon.y + (idx === 0 ? 0 : 6),
+            color: idx === 1 ? accent : primary,
+            accent: "#fef08a",
+            radius: m.r,
+            speed: m.spd,
+            kind: m.main ? "kill" : "skill-sub",
+            skillLevel: 4,
+            points,
+            isCrit,
+          });
+        });
+      } else {
+        // Lv.5 MAX: Celestial Nova — full-width multi-layer Sakuga Hyper-Beam + Nova Starburst
+        this.skillEffects.push({
+          type: "nova-beam",
+          x1: startX + 2,
+          y1: startY,
+          x2: Math.max(this.width + 30, mon.x + 180),
+          y2: mon.y,
+          tx: mon.x,
+          ty: mon.y,
+          color: primary,
+          accent,
+          life: 0.48,
+          maxLife: 0.48,
+        });
+        this.triggerMonsterKillImpact(mon.x, mon.y, points, isCrit, 5, primary, accent);
+      }
     },
 
     // Monster counter-attack on wrong answer or timeout
@@ -4253,46 +4443,70 @@ function filterAndRenderIpa() {
       // Update projectiles
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const p = this.projectiles[i];
-        const dx = p.tx - p.x;
-        const dy = p.ty - p.y;
-        const dist = Math.hypot(dx, dy);
         const step = p.speed * dt;
+        let arrived = false;
+
+        if (typeof p.arcOffset === "number") {
+          const totalDist = Math.max(1, Math.hypot(p.tx - p.sx, p.ty - p.sy));
+          p.progress = Math.min(1, (p.progress || 0) + step / totalDist);
+          const t = p.progress;
+          const prevX = p.x;
+          const prevY = p.y;
+          const mx = (p.sx + p.tx) * 0.5;
+          const my = (p.sy + p.ty) * 0.5 + p.arcOffset;
+          const u = 1 - t;
+          p.x = u * u * p.sx + 2 * u * t * mx + t * t * p.tx;
+          p.y = u * u * p.sy + 2 * u * t * my + t * t * p.ty;
+          p.angle = Math.atan2(p.y - prevY, p.x - prevX);
+          arrived = t >= 0.98;
+        } else {
+          const dx = p.tx - p.x;
+          const dy = p.ty - p.y;
+          const dist = Math.hypot(dx, dy);
+          p.angle = Math.atan2(dy, dx);
+          if (dist <= step + 6) {
+            arrived = true;
+          } else {
+            p.x += (dx / dist) * step;
+            p.y += (dy / dist) * step;
+          }
+        }
 
         // Crisp shrinking speed trail sparks
-        if (!calm && Math.random() < 0.75) {
+        if (!calm && Math.random() < 0.78) {
           this.particles.push({
             x: p.x,
             y: p.y,
-            vx: (Math.random() - 0.5) * 24,
-            vy: (Math.random() - 0.5) * 24,
-            life: 0.14,
-            maxLife: 0.14,
-            r: p.radius * 0.6,
+            vx: (Math.random() - 0.5) * 28,
+            vy: (Math.random() - 0.5) * 28,
+            life: p.skillLevel === 4 ? 0.2 : 0.14,
+            maxLife: p.skillLevel === 4 ? 0.2 : 0.14,
+            r: p.radius * (p.skillLevel === 4 ? 0.72 : 0.6),
             color: p.color,
-            kind: "puff",
-            rot: 0,
-            vrot: 0,
+            kind: p.skillLevel === 4 ? "shard" : "puff",
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8,
           });
         }
 
-        if (dist <= step + 6) {
+        if (arrived) {
           if (p.kind === "chip") {
             this.monsterRecoil = 9;
             this.monsterHitFlash = 0.75;
             this.spawnParticles(p.tx, p.ty, p.color, 6, 120, "shard");
           } else if (p.kind === "kill") {
-            this.monsterAlive = false;
-            this.impactFlash = calm ? 0 : 0.08;
-            this.shakePower = calm ? 0 : p.isCrit ? 8 : 5;
-            this.spawnParticles(p.tx, p.ty, this.monsterTier.body || SK_PAL.sakura, 16, 230, "puff");
-            this.spawnParticles(p.tx, p.ty, "#ffffff", 8, 180, "shard");
-            this.spawnShockwave(p.tx, p.ty, p.color, p.isCrit ? 86 : 64);
-            this.spawnFloatText(
+            this.triggerMonsterKillImpact(
               p.tx,
-              p.ty - 22,
-              p.isCrit ? `CRIT +${p.points}!` : `+${p.points}`,
-              p.isCrit ? SK_PAL.gold : "#34d399"
+              p.ty,
+              p.points,
+              p.isCrit,
+              p.skillLevel || 1,
+              p.color,
+              p.accent || "#ffffff"
             );
+          } else if (p.kind === "skill-sub") {
+            this.spawnParticles(p.tx, p.ty, p.color, 8, 195, "shard");
+            this.spawnShockwave(p.tx, p.ty, p.color, p.skillLevel === 4 ? 76 : 56);
           } else if (p.kind === "shield-block") {
             this.hasShield = false;
             this.monsterRecoil = 28;
@@ -4313,10 +4527,14 @@ function filterAndRenderIpa() {
             if (p.onImpact) p.onImpact();
           }
           this.projectiles.splice(i, 1);
-        } else {
-          p.x += (dx / dist) * step;
-          p.y += (dy / dist) * step;
         }
+      }
+
+      // Update Hero skill effects
+      for (let i = this.skillEffects.length - 1; i >= 0; i--) {
+        const fx = this.skillEffects[i];
+        fx.life -= dt;
+        if (fx.life <= 0) this.skillEffects.splice(i, 1);
       }
 
       // Update shrinking particles
@@ -4894,6 +5112,52 @@ function filterAndRenderIpa() {
       ctx.translate(dx, dy);
       ctx.rotate(tilt);
 
+      // 6a. Sakuga Hero Skill Tier Aura (Lv.3–Lv.5 cel halo behind Hero, zero blur)
+      if (this.weaponLevel >= 3) {
+        ctx.save();
+        ctx.translate(0, -18 + bob * 0.5);
+        const auraRot = calm ? 0 : this.time * (this.weaponLevel >= 5 ? 1.8 : 1.1);
+        ctx.rotate(auraRot);
+        if (this.weaponLevel === 3) {
+          ctx.strokeStyle = this.weaponColor;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (this.weaponLevel === 4) {
+          ctx.strokeStyle = this.weaponColor;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let n = 0; n < 4; n++) {
+            const na = (n * Math.PI) / 2;
+            this.drawKira(ctx, Math.cos(na) * 28, Math.sin(na) * 28, 4.5, this.weaponGlow, SK_PAL.ink);
+          }
+        } else {
+          // Lv.5 Celestial Nova: Dual counter-rotating geometric halos + 3 orbiting gold stars
+          ctx.strokeStyle = this.weaponColor;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 31, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = this.weaponGlow;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let n = 0; n < 3; n++) {
+            const na = (n * Math.PI * 2) / 3;
+            this.drawKira(ctx, Math.cos(na) * 31, Math.sin(na) * 31, 5.5, SK_PAL.gold, SK_PAL.ink);
+          }
+        }
+        ctx.restore();
+      }
+
       // Flowing Sakura Headband Twin Ribbons (behind body)
       const ribWave1 = calm ? 0 : Math.sin(this.time * 7.2) * 4;
       const ribWave2 = calm ? 0 : Math.cos(this.time * 6.4) * 3.2;
@@ -5175,13 +5439,27 @@ function filterAndRenderIpa() {
       ctx.fill();
       ctx.stroke();
 
-      // Ornate Sakuga Star-Crest Tip (grows & spins when charging, zero blur)
+      // Ornate Sakuga Star-Crest Tip (grows & spins when charging, escalates by skill level)
       ctx.save();
       ctx.translate(25.5, wandY);
       const hasCharge = this.chargeRatio > 0.01 && this.monsterAlive;
+      const lvlBonus = (this.weaponLevel - 1) * 1.1;
       const tipR = hasCharge
-        ? 6.5 + this.chargeRatio * 9.5 + (calm ? 0 : Math.sin(this.time * 16) * 1.4)
-        : 5.5;
+        ? 6.5 + lvlBonus + this.chargeRatio * 9.5 + (calm ? 0 : Math.sin(this.time * 16) * 1.4)
+        : 5.5 + lvlBonus;
+      if (this.weaponLevel >= 2 && !calm) {
+        const orbitCount = this.weaponLevel >= 5 ? 3 : 2;
+        for (let oi = 0; oi < orbitCount; oi++) {
+          const oa = this.time * 4.2 + (oi * Math.PI * 2) / orbitCount;
+          ctx.fillStyle = this.weaponGlow;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(oa) * (tipR + 5), Math.sin(oa) * (tipR + 5), 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
       if (hasCharge) {
         ctx.rotate(calm ? 0 : this.time * 4.5);
         ctx.strokeStyle = SK_PAL.ink;
@@ -5234,36 +5512,208 @@ function filterAndRenderIpa() {
         this.drawMonster(ctx, mon.x, mon.y, this.monsterTier);
       }
 
-      // 8. Cel Crescent / Star Projectiles (no blur!)
+      // 8. Cel Crescent / Meteor / Star Projectiles (no blur!)
       this.projectiles.forEach((p) => {
         ctx.save();
         ctx.translate(p.x, p.y);
-        const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
+        const ang = typeof p.angle === "number" ? p.angle : Math.atan2(p.ty - p.y, p.tx - p.x);
         ctx.rotate(ang);
-        // Trailing speed lines
-        ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-p.radius * 2.8, -p.radius * 0.55);
-        ctx.lineTo(-p.radius * 1.1, -p.radius * 0.55);
-        ctx.moveTo(-p.radius * 2.4, p.radius * 0.55);
-        ctx.lineTo(-p.radius * 1.0, p.radius * 0.55);
-        ctx.stroke();
 
-        // Crescent outer shell
-        ctx.fillStyle = p.color;
-        ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.radius * 1.35, p.radius * 0.95, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        if (p.skillLevel === 2) {
+          // Lv.2 Twin Crescent Blade
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius * 1.35, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.quadraticCurveTo(p.radius * 0.35, 0, 0, -p.radius * 1.35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(p.radius * 0.55, 0, p.radius * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.skillLevel === 4) {
+          // Lv.4 Sakura Meteor — fiery comet tail + cel star core
+          ctx.fillStyle = p.accent || "#fef08a";
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(p.radius * 0.8, 0);
+          ctx.lineTo(-p.radius * 3.1, -p.radius * 0.85);
+          ctx.lineTo(-p.radius * 2.1, 0);
+          ctx.lineTo(-p.radius * 3.1, p.radius * 0.85);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-        // Crisp white inner core
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(p.radius * 0.25, 0, p.radius * 0.5, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          this.drawKira(ctx, 0, 0, p.radius * 0.72, "#ffffff", SK_PAL.ink);
+        } else {
+          // Trailing speed lines
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-p.radius * 2.8, -p.radius * 0.55);
+          ctx.lineTo(-p.radius * 1.1, -p.radius * 0.55);
+          ctx.moveTo(-p.radius * 2.4, p.radius * 0.55);
+          ctx.lineTo(-p.radius * 1.0, p.radius * 0.55);
+          ctx.stroke();
+
+          // Crescent outer shell
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.radius * 1.35, p.radius * 0.95, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Crisp white inner core
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(p.radius * 0.25, 0, p.radius * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // 8b. Hero Skill Special Effects (X-Slash, Thunder Spear, Meteor Target, Celestial Nova Beam, Skill-Up Ring)
+      this.skillEffects.forEach((fx) => {
+        const frac = Math.max(0, fx.life / fx.maxLife);
+        if (frac <= 0.02) return;
+        ctx.save();
+        if (fx.type === "x-slash") {
+          ctx.translate(fx.x, fx.y);
+          [-0.65, 0.65].forEach((rot, idx) => {
+            ctx.save();
+            ctx.rotate(rot);
+            const len = fx.size * (1.15 - frac * 0.2);
+            const thick = 9 * frac;
+            ctx.fillStyle = idx === 0 ? fx.color : fx.accent;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = Math.max(1.2, 2.2 * frac);
+            ctx.beginPath();
+            ctx.moveTo(-len, 0);
+            ctx.quadraticCurveTo(0, -thick, len, 0);
+            ctx.quadraticCurveTo(0, thick, -len, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+        } else if (fx.type === "lightning") {
+          const segs = 7;
+          const dx = fx.x2 - fx.x1;
+          const dy = fx.y2 - fx.y1;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const nx = -dy / len;
+          const ny = dx / len;
+          const pts = [];
+          for (let k = 0; k <= segs; k++) {
+            const t = k / segs;
+            const jitter = k === 0 || k === segs ? 0 : Math.sin(fx.seed + k * 2.9) * 16 * frac;
+            pts.push({ x: fx.x1 + dx * t + nx * jitter, y: fx.y1 + dy * t + ny * jitter });
+          }
+          const traceBolt = () => {
+            ctx.beginPath();
+            pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          };
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          traceBolt();
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 11 * frac;
+          ctx.stroke();
+          traceBolt();
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 7 * frac;
+          ctx.stroke();
+          traceBolt();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3 * frac;
+          ctx.stroke();
+        } else if (fx.type === "target-ring") {
+          ctx.translate(fx.x, fx.y);
+          ctx.rotate((1 - frac) * 2.2);
+          const rad = fx.r * (0.75 + (1 - frac) * 0.35);
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 3.2 * frac;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rad, rad * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 1.8 * frac;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rad + 3, (rad + 3) * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (fx.type === "nova-beam") {
+          const ang = Math.atan2(fx.y2 - fx.y1, fx.x2 - fx.x1);
+          const len = Math.hypot(fx.x2 - fx.x1, fx.y2 - fx.y1);
+          const halfH = 26 * frac;
+          ctx.translate(fx.x1, fx.y1);
+          ctx.rotate(ang);
+          // 4 flat cel layers: ink border -> gold -> sakura -> white core
+          [
+            { h: halfH + 4, col: SK_PAL.ink },
+            { h: halfH, col: fx.color },
+            { h: halfH * 0.62, col: fx.accent },
+            { h: halfH * 0.28, col: "#ffffff" },
+          ].forEach((layer) => {
+            if (layer.h <= 0.6) return;
+            ctx.fillStyle = layer.col;
+            ctx.fillRect(0, -layer.h, len, layer.h * 2);
+          });
+          // Anime focus rings along the beam shaft
+          [0.18, 0.46, 0.74].forEach((pos) => {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.6 * frac;
+            ctx.beginPath();
+            ctx.ellipse(len * pos, 0, 7 * frac, halfH * 1.25, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+        } else if (fx.type === "nova-burst") {
+          ctx.translate(fx.x, fx.y);
+          ctx.rotate((1 - frac) * 1.4);
+          const rOut = fx.maxR * (0.45 + (1 - frac) * 0.75);
+          const rIn = rOut * 0.36;
+          const spikes = 8;
+          ctx.fillStyle = fx.color;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = Math.max(1.5, 3 * frac);
+          ctx.beginPath();
+          for (let k = 0; k < spikes * 2; k++) {
+            const r = k % 2 === 0 ? rOut : rIn;
+            const a = (k * Math.PI) / spikes;
+            if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          this.drawKira(ctx, 0, 0, rIn * 0.9, "#ffffff", SK_PAL.ink);
+        } else if (fx.type === "upgrade-ring") {
+          const rad = 14 + (fx.maxR - 14) * (1 - frac);
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 5 * frac;
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2.2 * frac;
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, rad + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          this.drawKira(ctx, fx.x - rad * 0.7, fx.y - rad * 0.7, 7 * frac, fx.accent, SK_PAL.ink);
+          this.drawKira(ctx, fx.x + rad * 0.75, fx.y - rad * 0.55, 6 * frac, "#ffffff", SK_PAL.ink);
+        }
         ctx.restore();
       });
 
@@ -7317,6 +7767,7 @@ function filterAndRenderIpa() {
       arenaBanner: document.getElementById("game-arena-banner"),
       screenVignette: document.getElementById("game-screen-vignette"),
       monsterName: document.getElementById("canvas-monster-name"),
+      weaponBadge: document.getElementById("canvas-weapon-badge"),
       weaponName: document.getElementById("canvas-weapon-name"),
 
       // Timer
@@ -7953,6 +8404,10 @@ function filterAndRenderIpa() {
     WaveCanvas.hasShield = state.shieldCount > 0;
     const weaponTitle = WaveCanvas.updateWeaponByStreak(state.streak);
     if (el.weaponName) el.weaponName.textContent = weaponTitle;
+    if (el.weaponBadge) {
+      el.weaponBadge.classList.remove("skill-lv-1", "skill-lv-2", "skill-lv-3", "skill-lv-4", "skill-lv-5");
+      el.weaponBadge.classList.add(`skill-lv-${WaveCanvas.weaponLevel || 1}`);
+    }
   }
 
   function updateChargeMeter(ratio) {
@@ -8367,34 +8822,52 @@ function filterAndRenderIpa() {
       const isCrit = state.streak >= 2 && state.hintLevel === 0;
       const earned = Math.max(50, Math.round((100 + speedBonus + streakBonus - hintPenalty) * (isCrit ? 1.25 : 1)));
 
+      const prevSkillLevel = WaveCanvas.weaponLevel;
       state.score += earned;
       state.streak += 1;
       if (state.streak > state.maxStreak) state.maxStreak = state.streak;
 
       // Combo Power-Up Rewards!
       let rewardText = "";
+      let playedPowerUpSfx = false;
       if (state.streak % 3 === 0 && state.shieldCount < 1) {
         state.shieldCount = 1;
         rewardText = " · +1 Shield 🛡️";
         scheduleAnim(() => GameSFX.playPowerUp(), 260);
+        playedPowerUpSfx = true;
       } else if (state.streak % 4 === 0 && state.freezeCharges < 3) {
         state.freezeCharges += 1;
         rewardText = " · +1 Freeze ❄️";
         scheduleAnim(() => GameSFX.playPowerUp(), 260);
+        playedPowerUpSfx = true;
       }
 
       state.results.push({ item, direction: item.direction, userAnswer: userInput, status: "correct", points: earned, elapsedSeconds });
 
       updateHudStats();
+      const upgradedSkill = WaveCanvas.weaponLevel > prevSkillLevel;
+      if (upgradedSkill) {
+        rewardText += ` · ⚡ SKILL UP! Lv.${WaveCanvas.weaponLevel}`;
+        WaveCanvas.triggerSkillUpgrade(WaveCanvas.weaponSkill);
+        if (!playedPowerUpSfx) scheduleAnim(() => GameSFX.playPowerUp(), 200);
+        if (window.SakugaAppFX && window.SakugaAppFX.gameSkillUp) {
+          window.SakugaAppFX.gameSkillUp(el.arena);
+        }
+        if (el.weaponBadge) {
+          el.weaponBadge.classList.remove("skill-up-pop");
+          void el.weaponBadge.offsetWidth;
+          el.weaponBadge.classList.add("skill-up-pop");
+        }
+      }
       if (el.streakChip) {
         el.streakChip.classList.remove("on-fire");
         void el.streakChip.offsetWidth;
         el.streakChip.classList.add("on-fire");
       }
 
-      GameSFX.playLaserKill(isCrit);
+      GameSFX.playLaserKill(isCrit || WaveCanvas.weaponLevel >= 4);
       WaveCanvas.fireKillShot(earned, isCrit);
-      if (window.SakugaAppFX) window.SakugaAppFX.gameHit(el.arena, state.streak, isCrit);
+      if (window.SakugaAppFX) window.SakugaAppFX.gameHit(el.arena, state.streak, isCrit, WaveCanvas.weaponLevel);
       showArenaBanner(
         rewardText
           ? `COMBO x${state.streak}!${rewardText}`

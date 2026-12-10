@@ -1510,6 +1510,48 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
   background: #f2f0ff;
   color: #5a4fd8;
   box-shadow: 3px 3px 0 #b8b3ff;
+  transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.canvas-weapon-badge.skill-lv-1 {
+  background: #f2f0ff;
+  color: #5a4fd8;
+  box-shadow: 3px 3px 0 #b8b3ff;
+}
+
+.canvas-weapon-badge.skill-lv-2 {
+  background: #fff0f7;
+  color: #db2777;
+  box-shadow: 3px 3px 0 #ff85bd;
+}
+
+.canvas-weapon-badge.skill-lv-3 {
+  background: #e0f2fe;
+  color: #0369a1;
+  box-shadow: 3px 3px 0 #38bdf8;
+}
+
+.canvas-weapon-badge.skill-lv-4 {
+  background: #fff7ed;
+  color: #c2410c;
+  box-shadow: 3px 3px 0 #fb923c;
+}
+
+.canvas-weapon-badge.skill-lv-5 {
+  background: #fef9c3;
+  color: #a16207;
+  border-color: #1d1a4a;
+  box-shadow: 3px 3px 0 #facc15;
+}
+
+.canvas-weapon-badge.skill-up-pop {
+  animation: skSkillUpPop 0.42s cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+
+@keyframes skSkillUpPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 /* Manga Speech-Bubble Target Card */

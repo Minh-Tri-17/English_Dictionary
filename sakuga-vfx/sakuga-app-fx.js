@@ -69,24 +69,44 @@
     fx.kira(c.x - 8, c.y, { r: 8, life: 0.48 });
   }
 
-  function gameHit(arenaEl, streak = 1, isCrit = false) {
+  function gameHit(arenaEl, streak = 1, isCrit = false, skillLevel = 1) {
     const fx = getFx();
     if (!fx || !arenaEl) return;
     const c = fx.at(arenaEl, 0.72, 0.46);
     const sfxY = c.y < 105 ? c.y + 44 : c.y - 44;
-    fx.kira(c.x, c.y - 16, { r: 13, life: 0.52 });
-    fx.ticks(c.x, c.y, { n: 5, r: 22, len: 18, dir: -0.9, fan: 0.55, life: 0.42 });
-    fx.slash(c.x, c.y, { len: 78, ang: -0.42, thick: 11, life: 0.34 });
-    if (isCrit || streak >= 2) {
-      fx.burst(c.x, c.y, { r: 58, spikes: 12, life: 0.34 });
-      fx.shards(c.x, c.y, { n: 8, speed: 220, size: 7, life: 0.65, arc: Math.PI * 1.4, grav: 280 });
+    fx.kira(c.x, c.y - 16, { r: 12 + skillLevel * 1.5, life: 0.52 });
+    fx.ticks(c.x, c.y, { n: 5 + Math.min(4, skillLevel - 1), r: 22, len: 18, dir: -0.9, fan: 0.6, life: 0.42 });
+    fx.slash(c.x, c.y, { len: 74 + skillLevel * 8, ang: -0.42, thick: 10 + skillLevel, life: 0.34 });
+    if (skillLevel >= 2) {
+      fx.slash(c.x, c.y, { len: 70 + skillLevel * 7, ang: 0.48, thick: 9 + skillLevel, life: 0.34 });
+    }
+    if (skillLevel >= 4) {
+      fx.later(80, () => fx.kira(c.x - 36, c.y - 30, { r: 13, life: 0.55 }));
+      fx.later(140, () => fx.kira(c.x + 34, c.y + 18, { r: 12, life: 0.55 }));
+    }
+    if (skillLevel >= 5) {
+      fx.ring(c.x, c.y, { rx: 64, ry: 64, life: 0.46, w: 5 });
+    }
+    if (isCrit || streak >= 2 || skillLevel >= 2) {
+      fx.burst(c.x, c.y, { r: 54 + skillLevel * 6, spikes: 11 + skillLevel, life: 0.36 });
+      fx.shards(c.x, c.y, { n: 7 + skillLevel * 2, speed: 220 + skillLevel * 15, size: 7, life: 0.65, arc: Math.PI * 1.5, grav: 280 });
       fx.puff(c.x, c.y + 8, { n: 4, size: 9, vx: -28, vy: -18, life: 0.44 });
-      fx.sfx(streak >= 3 ? 'zuza' : 'don', c.x - 10, sfxY, {
-        size: isCrit ? 112 : 96,
+      fx.sfx(skillLevel >= 4 || streak >= 3 ? 'zuza' : 'don', c.x - 10, sfxY, {
+        size: skillLevel >= 5 ? 128 : isCrit ? 112 : 96,
         rot: -0.08,
         life: 0.78,
       });
     }
+  }
+
+  function gameSkillUp(arenaEl) {
+    const fx = getFx();
+    if (!fx || !arenaEl) return;
+    const c = fx.at(arenaEl, 0.16, 0.44);
+    fx.ring(c.x, c.y, { rx: 36, ry: 36, life: 0.46, w: 4 });
+    fx.kira(c.x - 22, c.y - 26, { r: 12, life: 0.62 });
+    fx.later(90, () => fx.kira(c.x + 26, c.y - 18, { r: 13, life: 0.62 }));
+    fx.sfx('pon', c.x + 24, Math.max(88, c.y - 44), { size: 88, rot: -0.06, life: 0.72, ...fx.hollow() });
   }
 
   function gameBossIntro(arenaEl) {
@@ -228,6 +248,7 @@
     soundPulse,
     formulaHighlight,
     gameHit,
+    gameSkillUp,
     gameBossIntro,
     gameFreeze,
     gameHint,
