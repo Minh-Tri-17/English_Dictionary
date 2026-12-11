@@ -1544,6 +1544,12 @@ sakuga-tabs#voice-accent-toggle::part(tabs) {
   box-shadow: 3px 3px 0 #facc15;
 }
 
+.canvas-weapon-badge.skill-lv-6 {
+  background: #d1fae5;
+  color: #047857;
+  box-shadow: 3px 3px 0 #34d399;
+}
+
 .canvas-weapon-badge.skill-up-pop {
   animation: skSkillUpPop 0.42s cubic-bezier(0.22, 1.5, 0.36, 1);
 }

@@ -1,4 +1,4 @@
-// ==========================================================================
+﻿// ==========================================================================
 // 0. TOPIC HUB STATE & DATA
 // ==========================================================================
 let topics = [];
@@ -3726,11 +3726,12 @@ function filterAndRenderIpa() {
   const BOSS_MONSTER_TIERS = MONSTER_TIERS.filter((t) => t.isBoss);
 
   const HERO_SKILLS = [
-    { level: 1, name: "Sakura Bolt", shortLabel: "Lv.1 Sakura Bolt", color: "#7368f7", accent: "#ff5fa8", badgeClass: "skill-lv-1" },
+    { level: 1, name: "Spirit Blade", shortLabel: "Lv.1 Spirit Blade", color: "#7368f7", accent: "#fef08a", badgeClass: "skill-lv-1" },
     { level: 2, name: "Twin Crescent", shortLabel: "Lv.2 Twin Crescent", color: "#ff5fa8", accent: "#fef08a", badgeClass: "skill-lv-2" },
     { level: 3, name: "Thunder Spear", shortLabel: "Lv.3 Thunder Spear", color: "#38bdf8", accent: "#facc15", badgeClass: "skill-lv-3" },
     { level: 4, name: "Sakura Meteor", shortLabel: "Lv.4 Sakura Meteor", color: "#fb923c", accent: "#ff5fa8", badgeClass: "skill-lv-4" },
     { level: 5, name: "Celestial Nova", shortLabel: "Lv.5 Celestial Nova", color: "#facc15", accent: "#ff5fa8", badgeClass: "skill-lv-5" },
+    { level: 6, name: "Jade Dragon Roar", shortLabel: "Lv.6 Jade Dragon Roar", color: "#34d399", accent: "#facc15", badgeClass: "skill-lv-6" },
   ];
 
   // --------------------------------------------------------------------------
@@ -4161,7 +4162,19 @@ function filterAndRenderIpa() {
       this.spawnParticles(tx, ty, accentColor || "#ffffff", baseShards, 185 + skillLevel * 20, "shard");
       this.spawnShockwave(tx, ty, primaryColor, (isCrit ? 84 : 64) + (skillLevel - 1) * 10);
 
-      if (skillLevel === 2) {
+      if (skillLevel === 1) {
+        this.skillEffects.push({
+          type: "slash-combo",
+          x: tx,
+          y: ty,
+          color: primaryColor,
+          accent: accentColor,
+          size: 54 * this.sizeK,
+          life: 0.5,
+          maxLife: 0.5,
+        });
+        this.spawnParticles(tx, ty, "#ffffff", 8, 240, "shard");
+      } else if (skillLevel === 2) {
         this.skillEffects.push({
           type: "x-slash",
           x: tx,
@@ -4177,6 +4190,15 @@ function filterAndRenderIpa() {
         this.spawnParticles(tx, ty, primaryColor, 10, 250, "shard");
       } else if (skillLevel === 4) {
         this.spawnShockwave(tx, ty, accentColor, 98);
+        this.skillEffects.push({
+          type: "fire-pillar",
+          x: tx,
+          y: ty,
+          color: primaryColor,
+          accent: "#fef08a",
+          life: 0.6,
+          maxLife: 0.6,
+        });
       } else if (skillLevel >= 5) {
         this.spawnShockwave(tx, ty, accentColor, 108);
         this.spawnShockwave(tx, ty, "#7368f7", 136);
@@ -4190,6 +4212,19 @@ function filterAndRenderIpa() {
           maxR: 82 * this.sizeK,
           life: 0.46,
           maxLife: 0.46,
+        });
+      }
+
+      if (skillLevel < 5) {
+        this.skillEffects.push({
+          type: "nova-burst",
+          x: tx,
+          y: ty,
+          color: primaryColor,
+          accent: accentColor,
+          maxR: (30 + skillLevel * 9) * this.sizeK,
+          life: 0.3,
+          maxLife: 0.3,
         });
       }
 
@@ -4285,8 +4320,32 @@ function filterAndRenderIpa() {
 
       this.defenderRecoil = -8 - lvl * 2;
 
+      // Unified muzzle flare at the weapon tip (all 6 skills)
+      if (lvl <= 4) {
+        this.skillEffects.push({
+          type: "flare",
+          x: startX + 8,
+          y: startY,
+          r: 12 + lvl * 3,
+          color: primary,
+          accent,
+          life: 0.28,
+          maxLife: 0.28,
+        });
+      }
+
       if (lvl === 1) {
-        // Lv.1: Sakura Bolt — crisp single cel star bolt
+        // Lv.1: Spirit Blade — sword swing + forward blade wave + triple-slash on impact
+        this.skillEffects.push({
+          type: "swing",
+          x: def.x + 12,
+          y: def.y - 10,
+          color: primary,
+          accent,
+          r: 32,
+          life: 0.24,
+          maxLife: 0.24,
+        });
         this.projectiles.push({
           x: startX,
           y: startY,
@@ -4388,8 +4447,9 @@ function filterAndRenderIpa() {
             isCrit,
           });
         });
-      } else {
-        // Lv.5 MAX: Celestial Nova — full-width multi-layer Sakuga Hyper-Beam + Nova Starburst
+      } else if (lvl === 5) {
+        // Lv.5: Celestial Nova
+        this.skillEffects.push({ type: "flare", x: startX + 4, y: startY, r: 30, color: primary, accent: "#fef08a", life: 0.4, maxLife: 0.4 });
         this.skillEffects.push({
           type: "nova-beam",
           x1: startX + 2,
@@ -4404,6 +4464,32 @@ function filterAndRenderIpa() {
           maxLife: 0.48,
         });
         this.triggerMonsterKillImpact(mon.x, mon.y, points, isCrit, 5, primary, accent);
+      } else {
+        // Lv.6 MAX: Twin Dragon Ascension — jade + gold dragons spiral to the monster, then burst
+        this.skillEffects.push({ type: "flare", x: startX + 6, y: startY, r: 28, color: primary, accent, life: 0.4, maxLife: 0.4 });
+        this.skillEffects.push({
+          type: "dragon",
+          x1: startX,
+          y1: startY,
+          x2: mon.x,
+          y2: mon.y,
+          color: primary,
+          accent,
+          life: 0.95,
+          maxLife: 0.95,
+          hitDelay: 0.36,
+          pending: { tx: mon.x, ty: mon.y, points, isCrit, primary, accent },
+        });
+        this.skillEffects.push({
+          type: "target-ring",
+          x: mon.x,
+          y: mon.y + 8,
+          color: accent,
+          accent: primary,
+          r: 52 * this.sizeK,
+          life: 0.5,
+          maxLife: 0.5,
+        });
       }
     },
 
@@ -4534,6 +4620,16 @@ function filterAndRenderIpa() {
       for (let i = this.skillEffects.length - 1; i >= 0; i--) {
         const fx = this.skillEffects[i];
         fx.life -= dt;
+        if (fx.pending && fx.maxLife - fx.life >= (fx.hitDelay || 0)) {
+          const pd = fx.pending;
+          fx.pending = null;
+          this.triggerMonsterKillImpact(pd.tx, pd.ty, pd.points, pd.isCrit, 6, pd.primary, pd.accent);
+          this.spawnShockwave(pd.tx, pd.ty, "#ffffff", 150);
+          this.spawnParticles(pd.tx, pd.ty, "#facc15", 22, 340, "shard");
+          this.spawnParticles(pd.tx, pd.ty, pd.primary, 14, 280, "shard");
+          this.skillEffects.push({ type: "roar", x: pd.tx, y: pd.ty, color: pd.primary, accent: pd.accent, life: 0.75, maxLife: 0.75 });
+          this.skillEffects.push({ type: "dragon-ring", x: pd.tx, y: pd.ty, color: pd.primary, accent: pd.accent, life: 0.6, maxLife: 0.6 });
+        }
         if (fx.life <= 0) this.skillEffects.splice(i, 1);
       }
 
@@ -5112,73 +5208,31 @@ function filterAndRenderIpa() {
       ctx.translate(dx, dy);
       ctx.rotate(tilt);
 
-      // 6a. Sakuga Hero Skill Tier Aura (Lv.3–Lv.5 cel halo behind Hero, zero blur)
-      if (this.weaponLevel >= 3) {
-        ctx.save();
-        ctx.translate(0, -18 + bob * 0.5);
-        const auraRot = calm ? 0 : this.time * (this.weaponLevel >= 5 ? 1.8 : 1.1);
-        ctx.rotate(auraRot);
-        if (this.weaponLevel === 3) {
-          ctx.strokeStyle = this.weaponColor;
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([7, 5]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 26, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        } else if (this.weaponLevel === 4) {
-          ctx.strokeStyle = this.weaponColor;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, 28, 0, Math.PI * 2);
-          ctx.stroke();
-          for (let n = 0; n < 4; n++) {
-            const na = (n * Math.PI) / 2;
-            this.drawKira(ctx, Math.cos(na) * 28, Math.sin(na) * 28, 4.5, this.weaponGlow, SK_PAL.ink);
-          }
-        } else {
-          // Lv.5 Celestial Nova: Dual counter-rotating geometric halos + 3 orbiting gold stars
-          ctx.strokeStyle = this.weaponColor;
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, 31, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = this.weaponGlow;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([8, 6]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 24, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          for (let n = 0; n < 3; n++) {
-            const na = (n * Math.PI * 2) / 3;
-            this.drawKira(ctx, Math.cos(na) * 31, Math.sin(na) * 31, 5.5, SK_PAL.gold, SK_PAL.ink);
-          }
-        }
-        ctx.restore();
-      }
+      // 6a. Sakuga Hero Skill Aura (6 distinct cel effects)
+      this.drawHeroAura(ctx, bob, calm);
 
-      // Flowing Sakura Headband Twin Ribbons (behind body)
-      const ribWave1 = calm ? 0 : Math.sin(this.time * 7.2) * 4;
-      const ribWave2 = calm ? 0 : Math.cos(this.time * 6.4) * 3.2;
-      ctx.fillStyle = SK_PAL.sakura;
+      // Crimson Hachimaki Headband Tails (behind head)
+      const ribWave1 = calm ? 0 : Math.sin(this.time * 7.2) * 3;
+      const ribWave2 = calm ? 0 : Math.cos(this.time * 6.4) * 2.4;
+      ctx.fillStyle = "#e11d48";
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(-6, -29 + bob);
-      ctx.quadraticCurveTo(-20, -30 + bob + ribWave1, -32, -23 + bob - ribWave1 * 0.6);
-      ctx.lineTo(-27, -18 + bob - ribWave1 * 0.4);
-      ctx.quadraticCurveTo(-16, -24 + bob + ribWave1 * 0.8, -5, -24 + bob);
+      ctx.moveTo(-8, -33 + bob);
+      ctx.lineTo(-22, -32 + bob + ribWave1);
+      ctx.lineTo(-27, -27 + bob - ribWave1 * 0.5);
+      ctx.lineTo(-19, -28 + bob + ribWave1 * 0.4);
+      ctx.lineTo(-7, -29 + bob);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
-      ctx.fillStyle = "#ff85bd";
+      ctx.fillStyle = "#9f1239";
       ctx.beginPath();
-      ctx.moveTo(-7, -27 + bob);
-      ctx.quadraticCurveTo(-19, -21 + bob + ribWave2, -28, -14 + bob - ribWave2 * 0.5);
-      ctx.lineTo(-22, -11 + bob - ribWave2 * 0.4);
-      ctx.quadraticCurveTo(-14, -17 + bob + ribWave2 * 0.7, -5, -22 + bob);
+      ctx.moveTo(-8, -31 + bob);
+      ctx.lineTo(-20, -26 + bob + ribWave2);
+      ctx.lineTo(-24, -21 + bob - ribWave2 * 0.5);
+      ctx.lineTo(-16, -23 + bob + ribWave2 * 0.4);
+      ctx.lineTo(-6, -28 + bob);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -5193,12 +5247,12 @@ function filterAndRenderIpa() {
         ctx.closePath();
       };
       capePath();
-      ctx.fillStyle = SK_PAL.periwinkle;
+      ctx.fillStyle = "#e11d48";
       ctx.fill();
       ctx.save();
       capePath();
       ctx.clip();
-      ctx.fillStyle = "#5a4fd8";
+      ctx.fillStyle = "#9f1239";
       ctx.fillRect(-22, -10, 18, 12);
       ctx.restore();
       capePath();
@@ -5215,41 +5269,51 @@ function filterAndRenderIpa() {
         ctx.roundRect(bx, -6.5, 5.2, 6.5, 2.6);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = SK_PAL.sakura;
+        ctx.fillStyle = SK_PAL.gold;
         ctx.fillRect(bx + 0.6, -6.2, 4, 1.8);
       });
 
-      // Chibi Flared Battle Tunic (two-tone white + lavender shadow, belt + buckle)
+      // Broad-Shouldered Indigo Battle Gi (two-tone) + white collar + dark belt with gold buckle
       const tunicPath = () => {
         ctx.beginPath();
-        ctx.moveTo(-6, -18 + bob);
-        ctx.lineTo(6.5, -18 + bob);
-        ctx.lineTo(9, -5 + bob * 0.4);
-        ctx.lineTo(-8.5, -5 + bob * 0.4);
+        ctx.moveTo(-8, -18 + bob);
+        ctx.lineTo(8.5, -18 + bob);
+        ctx.lineTo(9.5, -5 + bob * 0.4);
+        ctx.lineTo(-9, -5 + bob * 0.4);
         ctx.closePath();
       };
       tunicPath();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#5a4fd8";
       ctx.fill();
       ctx.save();
       tunicPath();
       ctx.clip();
-      ctx.fillStyle = SK_PAL.cloudShade;
-      ctx.fillRect(-10, -18 + bob, 7.5, 16);
+      ctx.fillStyle = "#3b3a8f";
+      ctx.fillRect(-10, -18 + bob, 8.5, 16);
       ctx.restore();
       tunicPath();
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // Belt Sash + Gold Buckle
-      ctx.fillStyle = SK_PAL.periwinkle;
+      // White V-collar
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-5, -18 + bob);
+      ctx.lineTo(6, -18 + bob);
+      ctx.lineTo(0.5, -11.5 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dark belt + Gold buckle
+      ctx.fillStyle = SK_PAL.ink;
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 1.6;
-      ctx.fillRect(-7.2, -11.5 + bob * 0.7, 14.8, 3.2);
-      ctx.strokeRect(-7.2, -11.5 + bob * 0.7, 14.8, 3.2);
+      ctx.fillRect(-8.2, -11 + bob * 0.7, 17.4, 3.4);
       ctx.fillStyle = SK_PAL.gold;
-      ctx.fillRect(-0.8, -11.8 + bob * 0.7, 3.4, 3.8);
+      ctx.fillRect(-1.2, -11.4 + bob * 0.7, 4, 4.2);
+      ctx.strokeRect(-1.2, -11.4 + bob * 0.7, 4, 4.2);
 
       // Cute Back Arm tucked near waist
       ctx.fillStyle = "#ffffff";
@@ -5264,12 +5328,24 @@ function filterAndRenderIpa() {
       const hx = 1;
       const hy = -29 + bob;
 
-      // Back Hair Volume (deep indigo-violet framing back & sides)
+      // Spiky Back Hair (deep indigo-violet)
       ctx.fillStyle = "#2c2463";
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 2.3;
       ctx.beginPath();
-      ctx.ellipse(hx - 2.2, hy - 0.5, 14.5, 13.5, 0, 0, Math.PI * 2);
+      ctx.moveTo(hx - 13, hy - 6);
+      ctx.lineTo(hx - 18.5, hy - 9);
+      ctx.lineTo(hx - 14.5, hy - 1);
+      ctx.lineTo(hx - 20, hy + 3);
+      ctx.lineTo(hx - 13, hy + 5);
+      ctx.lineTo(hx - 12, hy + 11);
+      ctx.lineTo(hx + 8, hy + 8);
+      ctx.lineTo(hx + 8, hy - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(hx - 2.2, hy - 1.5, 14.3, 13, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
@@ -5294,13 +5370,6 @@ function filterAndRenderIpa() {
       ctx.lineWidth = 2.3;
       ctx.stroke();
 
-      // Sakura Cheek Blushes
-      ctx.fillStyle = "#ff9ec9";
-      ctx.beginPath();
-      ctx.ellipse(hx - 1.5, hy + 4.8, 2.4, 1.3, 0, 0, Math.PI * 2);
-      ctx.ellipse(hx + 10.6, hy + 4.8, 2.1, 1.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-
       // Expressive Chibi Eyes (3/4 right-facing toward monster)
       if (isHurt) {
         // Hurt anime > < eyes
@@ -5315,10 +5384,10 @@ function filterAndRenderIpa() {
         ctx.lineTo(hx + 11.2, hy + 3.6);
         ctx.stroke();
       } else {
-        const irisColor = this.chargeRatio > 0.45 ? SK_PAL.sakura : SK_PAL.periwinkle;
+        const irisColor = this.chargeRatio > 0.45 ? "#f59e0b" : SK_PAL.periwinkle;
         [
-          { ex: hx + 1.8, rx: 3.1, ry: 3.9 },
-          { ex: hx + 9.4, rx: 2.7, ry: 3.7 },
+          { ex: hx + 1.8, rx: 2.9, ry: 3.3 },
+          { ex: hx + 9.4, rx: 2.6, ry: 3.2 },
         ].forEach((eye) => {
           // White sclera
           ctx.fillStyle = "#ffffff";
@@ -5350,7 +5419,17 @@ function filterAndRenderIpa() {
         });
       }
 
-      // Cute Chibi Mouth
+      // Bold determined brows
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(hx - 2.4, hy - (isHurt ? 4.4 : 3.6));
+      ctx.lineTo(hx + 4.6, hy - (isHurt ? 2.6 : 2.2));
+      ctx.moveTo(hx + 13, hy - (isHurt ? 4.4 : 3.6));
+      ctx.lineTo(hx + 7.6, hy - (isHurt ? 2.6 : 2.2));
+      ctx.stroke();
+
+      // Chibi Mouth (confident smirk)
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 1.8;
       if (isHurt) {
@@ -5366,7 +5445,8 @@ function filterAndRenderIpa() {
         ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(hx + 5.8, hy + 5.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.moveTo(hx + 3.4, hy + 6.4);
+        ctx.quadraticCurveTo(hx + 6, hy + 8, hx + 9, hy + 5.6);
         ctx.stroke();
       }
 
@@ -5377,14 +5457,15 @@ function filterAndRenderIpa() {
       ctx.beginPath();
       ctx.arc(hx - 0.6, hy - 2.6, 13.6, Math.PI * 0.96, Math.PI * 2.04);
       // Spiky-cute chibi fringe tips
-      ctx.lineTo(hx + 12.2, hy - 1.5);
-      ctx.lineTo(hx + 8.6, hy - 5.2);
-      ctx.lineTo(hx + 5.8, hy - 1.2);
-      ctx.lineTo(hx + 2.2, hy - 5.8);
-      ctx.lineTo(hx - 2.2, hy - 1.4);
-      ctx.lineTo(hx - 6.8, hy - 5.5);
-      ctx.lineTo(hx - 10.6, hy + 2.5);
-      ctx.lineTo(hx - 13.8, hy - 1.5);
+      ctx.lineTo(hx + 13.4, hy - 0.5);
+      ctx.lineTo(hx + 9, hy - 6.2);
+      ctx.lineTo(hx + 7, hy - 0.2);
+      ctx.lineTo(hx + 2.4, hy - 7.4);
+      ctx.lineTo(hx - 1.2, hy - 0.8);
+      ctx.lineTo(hx - 6.8, hy - 7);
+      ctx.lineTo(hx - 9, hy + 0.2);
+      ctx.lineTo(hx - 12.4, hy + 4);
+      ctx.lineTo(hx - 14.2, hy - 1.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -5396,82 +5477,37 @@ function filterAndRenderIpa() {
       ctx.arc(hx - 0.6, hy - 3.6, 9.8, Math.PI * 1.18, Math.PI * 1.72);
       ctx.stroke();
 
-      // Sakura Headband + Tiny Gold Star Emblem
-      ctx.fillStyle = SK_PAL.sakura;
+      // Crimson Hachimaki Headband + Gold Metal Plate
+      ctx.fillStyle = "#e11d48";
       ctx.strokeStyle = SK_PAL.ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(hx - 12.2, hy - 10.8, 24.4, 4.2, 2.1);
+      ctx.roundRect(hx - 12.4, hy - 10.8, 24.8, 4.2, 2.1);
       ctx.fill();
       ctx.stroke();
-      this.drawKira(ctx, hx - 7.5, hy - 8.7, 3.6, "#fef08a", SK_PAL.ink);
-
-      // Signature Bouncing Ahoge strand on top of head
-      const ahogeSway = calm ? 0 : Math.sin(this.time * 5.2) * 2.2;
-      ctx.strokeStyle = SK_PAL.ink;
-      ctx.lineWidth = 2.4;
+      ctx.fillStyle = SK_PAL.gold;
       ctx.beginPath();
-      ctx.moveTo(hx - 1.5, hy - 15.8);
-      ctx.quadraticCurveTo(hx - 4.5 + ahogeSway, hy - 24, hx + 4 + ahogeSway, hy - 22.5);
-      ctx.stroke();
-
-      // Spirit Wand / Magical Staff + Cute Gloved Front Hand
-      const wandY = -14 + bob * 0.5;
-      ctx.strokeStyle = SK_PAL.ink;
-      ctx.lineWidth = 4.2;
-      ctx.beginPath();
-      ctx.moveTo(3, wandY);
-      ctx.lineTo(24.5, wandY);
-      ctx.stroke();
-      ctx.strokeStyle = this.weaponColor;
-      ctx.lineWidth = 2.1;
-      ctx.beginPath();
-      ctx.moveTo(5, wandY);
-      ctx.lineTo(23.5, wandY);
-      ctx.stroke();
-
-      // Cute Chibi Gloved Hand gripping wand
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = SK_PAL.ink;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(6.5, wandY, 3.2, 0, Math.PI * 2);
+      ctx.roundRect(hx + 1.6, hy - 11.4, 8, 5.4, 1.2);
       ctx.fill();
       ctx.stroke();
 
-      // Ornate Sakuga Star-Crest Tip (grows & spins when charging, escalates by skill level)
-      ctx.save();
-      ctx.translate(25.5, wandY);
-      const hasCharge = this.chargeRatio > 0.01 && this.monsterAlive;
-      const lvlBonus = (this.weaponLevel - 1) * 1.1;
-      const tipR = hasCharge
-        ? 6.5 + lvlBonus + this.chargeRatio * 9.5 + (calm ? 0 : Math.sin(this.time * 16) * 1.4)
-        : 5.5 + lvlBonus;
-      if (this.weaponLevel >= 2 && !calm) {
-        const orbitCount = this.weaponLevel >= 5 ? 3 : 2;
-        for (let oi = 0; oi < orbitCount; oi++) {
-          const oa = this.time * 4.2 + (oi * Math.PI * 2) / orbitCount;
-          ctx.fillStyle = this.weaponGlow;
-          ctx.strokeStyle = SK_PAL.ink;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(Math.cos(oa) * (tipR + 5), Math.sin(oa) * (tipR + 5), 2.3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-      if (hasCharge) {
-        ctx.rotate(calm ? 0 : this.time * 4.5);
-        ctx.strokeStyle = SK_PAL.ink;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(0, 0, tipR * 0.76, 0, Math.PI * 1.4);
-        ctx.stroke();
-      } else if (!calm) {
-        ctx.rotate(this.time * 1.2);
-      }
-      this.drawKira(ctx, 0, 0, tipR, this.weaponColor, SK_PAL.ink);
-      ctx.restore();
+      // Spiky Cowlick tuft on top of head
+      const tuftSway = calm ? 0 : Math.sin(this.time * 5.2) * 1.2;
+      ctx.fillStyle = "#2c2463";
+      ctx.strokeStyle = SK_PAL.ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(hx - 6, hy - 12);
+      ctx.lineTo(hx - 3 + tuftSway, hy - 21);
+      ctx.lineTo(hx + 0.5, hy - 14);
+      ctx.lineTo(hx + 5 + tuftSway, hy - 20);
+      ctx.lineTo(hx + 5, hy - 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 6 distinct skill weapons + gloved hand
+      this.drawHeroWeapon(ctx, -14 + bob * 0.5, calm);
 
       ctx.restore(); // end chibi hero transform
 
@@ -5520,7 +5556,23 @@ function filterAndRenderIpa() {
         ctx.rotate(ang);
 
         if (p.skillLevel === 2) {
-          // Lv.2 Twin Crescent Blade
+          // Lv.2 Twin Crescent Blade (with 2 fading echo blades)
+          [2.4, 1.2].forEach((k, ei) => {
+            ctx.save();
+            ctx.translate(-p.radius * k, 0);
+            ctx.globalAlpha = ei === 0 ? 0.35 : 0.6;
+            ctx.fillStyle = p.accent || p.color;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius * 1.1, -Math.PI * 0.48, Math.PI * 0.48);
+            ctx.quadraticCurveTo(p.radius * 0.3, 0, 0, -p.radius * 1.1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+          ctx.globalAlpha = 1;
           ctx.fillStyle = p.color;
           ctx.strokeStyle = SK_PAL.ink;
           ctx.lineWidth = 2.2;
@@ -5554,6 +5606,31 @@ function filterAndRenderIpa() {
           ctx.fill();
           ctx.stroke();
           this.drawKira(ctx, 0, 0, p.radius * 0.72, "#ffffff", SK_PAL.ink);
+        } else if (p.skillLevel === 1) {
+          // Lv.1 Spirit Blade Wave — forward-arcing crescent sword slash
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2;
+          [-0.7, 0, 0.7].forEach((o) => {
+            ctx.beginPath();
+            ctx.moveTo(-p.radius * 3.6, o * p.radius * 1.2);
+            ctx.lineTo(-p.radius * 1.6, o * p.radius * 1.2);
+            ctx.stroke();
+          });
+          const sr = p.radius * 1.8;
+          const sa = Math.PI * 0.42;
+          ctx.fillStyle = p.color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, sr, -sa, sa);
+          ctx.quadraticCurveTo(sr * 0.25, 0, Math.cos(-sa) * sr, Math.sin(-sa) * sr);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, sr * 0.86, -sa * 0.7, sa * 0.7);
+          ctx.stroke();
         } else {
           // Trailing speed lines
           ctx.strokeStyle = SK_PAL.ink;
@@ -5626,6 +5703,22 @@ function filterAndRenderIpa() {
           };
           ctx.lineJoin = "round";
           ctx.lineCap = "round";
+          // Branching forks off the main bolt
+          [2, 4].forEach((bi, fi) => {
+            const bp = pts[bi];
+            if (!bp) return;
+            const sgn = fi % 2 ? -1 : 1;
+            ctx.beginPath();
+            ctx.moveTo(bp.x, bp.y);
+            ctx.lineTo(bp.x + nx * sgn * 14 * frac + dx / len * 10, bp.y + ny * sgn * 14 * frac + dy / len * 10);
+            ctx.lineTo(bp.x + nx * sgn * 9 * frac + dx / len * 22, bp.y + ny * sgn * 9 * frac + dy / len * 22);
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 6 * frac;
+            ctx.stroke();
+            ctx.strokeStyle = fx.accent;
+            ctx.lineWidth = 2.6 * frac;
+            ctx.stroke();
+          });
           traceBolt();
           ctx.strokeStyle = SK_PAL.ink;
           ctx.lineWidth = 11 * frac;
@@ -5679,6 +5772,309 @@ function filterAndRenderIpa() {
             ctx.ellipse(len * pos, 0, 7 * frac, halfH * 1.25, 0, 0, Math.PI * 2);
             ctx.stroke();
           });
+        } else if (fx.type === "swing") {
+          const prog = 1 - frac;
+          const a0 = -1.25;
+          const a1 = a0 + 2.3 * Math.min(1, prog * 1.7);
+          const aStart = a0 + 2.3 * Math.max(0, prog * 1.7 - 0.6);
+          const thick = 9 * frac + 2;
+          ctx.translate(fx.x, fx.y);
+          ctx.beginPath();
+          ctx.arc(0, 0, fx.r, aStart, a1);
+          ctx.arc(0, 0, fx.r - thick, a1, aStart, true);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, fx.r - thick * 0.45, aStart, a1);
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 2.4 * frac + 0.6;
+          ctx.stroke();
+        } else if (fx.type === "slash-combo") {
+          const t = fx.maxLife - fx.life;
+          ctx.translate(fx.x, fx.y);
+          [
+            { ang: -0.82, delay: 0, len: 1.0, off: 0 },
+            { ang: 0.5, delay: 0.07, len: 1.0, off: 4 },
+            { ang: -0.12, delay: 0.14, len: 1.25, off: -3 },
+          ].forEach((sl, idx) => {
+            const local = t - sl.delay;
+            if (local <= 0) return;
+            const g = Math.min(1, local / 0.09);
+            const fd = local > 0.14 ? Math.max(0, 1 - (local - 0.14) / 0.26) : 1;
+            if (fd <= 0.02) return;
+            ctx.save();
+            ctx.rotate(sl.ang);
+            const L = fx.size * 1.5 * sl.len * g;
+            const th = 6.5 * fd;
+            ctx.beginPath();
+            ctx.moveTo(-L, sl.off);
+            ctx.lineTo(0, sl.off - th);
+            ctx.lineTo(L, sl.off);
+            ctx.lineTo(0, sl.off + th);
+            ctx.closePath();
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-L * 0.8, sl.off);
+            ctx.lineTo(0, sl.off - th * 0.4);
+            ctx.lineTo(L * 0.8, sl.off);
+            ctx.lineTo(0, sl.off + th * 0.4);
+            ctx.closePath();
+            ctx.fillStyle = idx === 1 ? fx.accent : fx.color;
+            ctx.fill();
+            ctx.restore();
+          });
+        } else if (fx.type === "dragon") {
+          const elapsed = fx.maxLife - fx.life;
+          const prog = Math.min(1, elapsed / 0.4);
+          const fade = frac < 0.3 ? frac / 0.3 : 1;
+          const dx = fx.x2 - fx.x1;
+          const dy = fx.y2 - fx.y1;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const nx = -dy / len;
+          const ny = dx / len;
+          const phase = elapsed * 9;
+          const strandPos = (u, st) => {
+            const uu = Math.max(0, Math.min(1, u));
+            const amp = 30 * Math.sin(Math.PI * uu) * (0.35 + 0.65 * Math.min(1, uu * 2.2));
+            const w = Math.sin(uu * Math.PI * 3.4 - phase + st * Math.PI) * amp;
+            return { x: fx.x1 + dx * uu + nx * w, y: fx.y1 + dy * uu + ny * w };
+          };
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          const heads = [];
+          [0, 1].forEach((st) => {
+            const bodyCol = st === 0 ? fx.color : fx.accent;
+            const bellyCol = st === 0 ? "#bbf7d0" : "#fef9c3";
+            const spikeCol = st === 0 ? fx.accent : fx.color;
+            const segs = 24;
+            for (let i = segs; i >= 1; i--) {
+              const u = prog - i * 0.026;
+              if (u < 0) continue;
+              const pp = strandPos(u, st);
+              const r = (3.2 + (segs - i) * 0.2) * fade;
+              if (r < 0.9) continue;
+              if (i % 3 === 0 && r > 3.4) {
+                ctx.beginPath();
+                ctx.moveTo(pp.x - r * 0.7, pp.y - r * 0.6);
+                ctx.lineTo(pp.x, pp.y - r * 2.1);
+                ctx.lineTo(pp.x + r * 0.7, pp.y - r * 0.6);
+                ctx.closePath();
+                ctx.fillStyle = spikeCol;
+                ctx.strokeStyle = SK_PAL.ink;
+                ctx.lineWidth = 1.6;
+                ctx.fill();
+                ctx.stroke();
+              }
+              ctx.beginPath();
+              ctx.arc(pp.x, pp.y, r, 0, Math.PI * 2);
+              ctx.fillStyle = bodyCol;
+              ctx.strokeStyle = SK_PAL.ink;
+              ctx.lineWidth = 2;
+              ctx.fill();
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(pp.x + r * 0.15, pp.y + r * 0.35, r * 0.5, 0, Math.PI * 2);
+              ctx.fillStyle = bellyCol;
+              ctx.fill();
+            }
+            const hp = strandPos(prog, st);
+            const bp = strandPos(prog - 0.03, st);
+            heads.push({ x: hp.x, y: hp.y, ang: Math.atan2(hp.y - bp.y, hp.x - bp.x), st, bodyCol, bellyCol });
+          });
+          heads.forEach((h) => {
+            const hr = 12 * fade;
+            if (hr < 1.5) return;
+            ctx.save();
+            ctx.translate(h.x, h.y);
+            ctx.rotate(h.ang);
+            const wv = Math.sin(phase * 1.3 + h.st) * hr * 0.5;
+            // Flowing whiskers
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 4.4;
+            [-1, 1].forEach((sd) => {
+              ctx.beginPath();
+              ctx.moveTo(hr * 0.9, sd * hr * 0.25);
+              ctx.quadraticCurveTo(-hr * 0.2, sd * hr * 1.5 + wv, -hr * 1.8, sd * hr * 1.0 - wv);
+              ctx.stroke();
+            });
+            ctx.strokeStyle = SK_PAL.gold;
+            ctx.lineWidth = 2;
+            [-1, 1].forEach((sd) => {
+              ctx.beginPath();
+              ctx.moveTo(hr * 0.9, sd * hr * 0.25);
+              ctx.quadraticCurveTo(-hr * 0.2, sd * hr * 1.5 + wv, -hr * 1.8, sd * hr * 1.0 - wv);
+              ctx.stroke();
+            });
+            // Horns
+            ctx.fillStyle = SK_PAL.gold;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 2;
+            [-1, 1].forEach((sd) => {
+              ctx.beginPath();
+              ctx.moveTo(-hr * 0.1, sd * hr * 0.5);
+              ctx.lineTo(-hr * 1.1, sd * hr * 1.3);
+              ctx.lineTo(hr * 0.3, sd * hr * 0.8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            });
+            // Open mouth: lower jaw, dark interior, tongue
+            ctx.fillStyle = h.bellyCol;
+            ctx.beginPath();
+            ctx.moveTo(hr * 0.1, hr * 0.15);
+            ctx.lineTo(hr * 1.75, hr * 0.85);
+            ctx.lineTo(hr * 0.2, hr * 0.95);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = SK_PAL.ink;
+            ctx.beginPath();
+            ctx.moveTo(hr * 0.25, hr * 0.05);
+            ctx.lineTo(hr * 1.6, hr * 0.7);
+            ctx.lineTo(hr * 0.3, hr * 0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = SK_PAL.sakura;
+            ctx.beginPath();
+            ctx.ellipse(hr * 0.9, hr * 0.62, hr * 0.5, hr * 0.14, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            // Head + snout
+            ctx.fillStyle = h.bodyCol;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, hr * 1.2, hr * 0.85, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(hr * 1.0, -hr * 0.12, hr * 0.8, hr * 0.46, 0.12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Fangs
+            ctx.fillStyle = "#ffffff";
+            ctx.lineWidth = 1.4;
+            [0.8, 1.35].forEach((fxp) => {
+              ctx.beginPath();
+              ctx.moveTo(hr * (fxp - 0.14), hr * 0.2);
+              ctx.lineTo(hr * fxp, hr * 0.62);
+              ctx.lineTo(hr * (fxp + 0.14), hr * 0.2);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            });
+            // Eye
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(hr * 0.25, -hr * 0.38, hr * 0.3, hr * 0.24, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = SK_PAL.ink;
+            ctx.fillRect(hr * 0.27, -hr * 0.56, hr * 0.1, hr * 0.36);
+            ctx.restore();
+          });
+        } else if (fx.type === "dragon-ring") {
+          const prog = 1 - frac;
+          const rr = 12 + prog * 96;
+          ctx.translate(fx.x, fx.y);
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 9 * frac + 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, rr + 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 5.5 * frac;
+          ctx.beginPath();
+          ctx.arc(0, 0, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let k = 0; k < 12; k++) {
+            const a = (k * Math.PI * 2) / 12 + prog * 0.9;
+            ctx.save();
+            ctx.translate(Math.cos(a) * rr, Math.sin(a) * rr);
+            ctx.rotate(a + Math.PI / 2);
+            ctx.fillStyle = k % 2 ? SK_PAL.gold : fx.accent;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 1.6;
+            const sz = 8 * frac + 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -sz * 1.5);
+            ctx.lineTo(sz, sz * 0.6);
+            ctx.lineTo(-sz, sz * 0.6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (prog < 0.25) {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(0, 0, 38 * (1 - prog * 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (fx.type === "fire-pillar") {
+          ctx.translate(fx.x, fx.y + 18);
+          for (let k = -2; k <= 2; k++) {
+            const h = (58 - Math.abs(k) * 11) * (0.45 + (1 - frac) * 0.55) * frac * 1.3;
+            const w = 8 * frac + 2;
+            ctx.fillStyle = k % 2 === 0 ? fx.color : fx.accent;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(k * 11 - w, 0);
+            ctx.quadraticCurveTo(k * 11 - w * 0.4, -h * 0.55, k * 11, -h);
+            ctx.quadraticCurveTo(k * 11 + w * 0.4, -h * 0.55, k * 11 + w, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (fx.type === "flare") {
+          ctx.translate(fx.x, fx.y);
+          ctx.rotate((1 - frac) * 2);
+          const fr = fx.r * (0.5 + (1 - frac) * 0.7) * frac * 1.4;
+          ctx.fillStyle = fx.accent;
+          ctx.strokeStyle = SK_PAL.ink;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const a = (k * Math.PI) / 4;
+            const r = k % 2 ? fr * 0.4 : fr;
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            const a2 = a + Math.PI / 8;
+            ctx.lineTo(Math.cos(a2) * fr * 0.22, Math.sin(a2) * fr * 0.22);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(0, 0, fr * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (fx.type === "roar") {
+          for (let k = 0; k < 3; k++) {
+            const prog = Math.min(1, Math.max(0, (1 - frac) * 1.5 - k * 0.2));
+            if (prog <= 0 || prog >= 1) continue;
+            const rr = 16 + prog * 78;
+            ctx.strokeStyle = SK_PAL.ink;
+            ctx.lineWidth = 6 * (1 - prog);
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, rr + 2, Math.PI * 0.65, Math.PI * 1.35);
+            ctx.stroke();
+            ctx.strokeStyle = k % 2 ? fx.accent : fx.color;
+            ctx.lineWidth = 3.4 * (1 - prog);
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, rr, Math.PI * 0.65, Math.PI * 1.35);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, rr, -Math.PI * 0.35, Math.PI * 0.35);
+            ctx.stroke();
+          }
         } else if (fx.type === "nova-burst") {
           ctx.translate(fx.x, fx.y);
           ctx.rotate((1 - frac) * 1.4);
@@ -5939,6 +6335,494 @@ function filterAndRenderIpa() {
       ctx.fillRect(-rs * 0.5, -rs * 0.5, rs, rs);
       ctx.strokeRect(-rs * 0.5, -rs * 0.5, rs, rs);
       ctx.restore();
+      ctx.restore();
+    },
+
+    // ------------------------------------------------------------------------
+    // HERO SKILL AURAS (6 distinct flat-cel orbit effects, drawn behind Hero)
+    // ------------------------------------------------------------------------
+    drawHeroAura(ctx, bob, calm) {
+      // Unified aura grammar: dashed rotating ring (+ inner ring from Lv.4) + orbiting elemental motifs.
+      // Lv.5+ add a sunburst; Lv.6 adds a halo. Motif = Lv1 diamond, Lv2 crescent, Lv3 bolt, Lv4 flame, Lv5 star, Lv6 scale.
+      const lvl = this.weaponLevel || 1;
+      const t = this.time;
+      const ink = SK_PAL.ink;
+      const col = this.weaponColor;
+      const glow = this.weaponGlow;
+      const ringR = 24 + lvl * 1.8;
+      const motifCount = lvl <= 2 ? 3 : lvl <= 4 ? 4 : lvl === 5 ? 5 : 6;
+
+      ctx.save();
+      ctx.translate(0, -18 + bob * 0.5);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // Sunburst (Lv.5+)
+      if (lvl >= 5) {
+        ctx.save();
+        ctx.rotate(calm ? 0 : t * 0.7);
+        const rays = 12;
+        for (let i = 0; i < rays; i++) {
+          const a = (i * Math.PI * 2) / rays;
+          const long = i % 2 === 0;
+          ctx.fillStyle = long ? col : glow;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a - 0.1) * (ringR - 2), Math.sin(a - 0.1) * (ringR - 2));
+          ctx.lineTo(Math.cos(a) * (ringR + (long ? 12 : 7)), Math.sin(a) * (ringR + (long ? 12 : 7)));
+          ctx.lineTo(Math.cos(a + 0.1) * (ringR - 2), Math.sin(a + 0.1) * (ringR - 2));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Main dashed ring (ink-outlined) + inner solid ring (Lv.4+)
+      ctx.save();
+      ctx.rotate(calm ? 0 : t * (0.9 + lvl * 0.12));
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      if (lvl >= 4) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR - 6.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Orbiting elemental motifs
+      const spin = calm ? 0.4 : t * 1.6;
+      for (let i = 0; i < motifCount; i++) {
+        const a = spin + (i * Math.PI * 2) / motifCount;
+        const mx = Math.cos(a) * ringR;
+        const my = Math.sin(a) * ringR * 0.92;
+        const fill = i % 2 ? glow : col;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
+        if (lvl === 1) {
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-3, -3, 6, 6);
+          ctx.strokeRect(-3, -3, 6, 6);
+        } else if (lvl === 2) {
+          ctx.rotate(a + Math.PI / 2);
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.2, Math.PI * 0.15, Math.PI * 1.85);
+          ctx.arc(1.7, 0, 4, Math.PI * 1.8, Math.PI * 0.2, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (lvl === 3) {
+          ctx.fillStyle = i % 2 ? "#ffffff" : SK_PAL.gold;
+          ctx.beginPath();
+          ctx.moveTo(1.5, -6);
+          ctx.lineTo(-3.5, 0.5);
+          ctx.lineTo(0, 0.5);
+          ctx.lineTo(-1.5, 6);
+          ctx.lineTo(3.8, -1);
+          ctx.lineTo(0.2, -1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (lvl === 4) {
+          ctx.rotate(a + Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, -6.4);
+          ctx.quadraticCurveTo(5, -1, 3.4, 3);
+          ctx.quadraticCurveTo(0, 6, -3.4, 3);
+          ctx.quadraticCurveTo(-5, -1, 0, -6.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (lvl === 5) {
+          this.drawKira(ctx, 0, 0, 5, i % 2 ? "#ffffff" : SK_PAL.gold, ink);
+        } else {
+          ctx.rotate(a + Math.PI / 2);
+          ctx.fillStyle = i % 2 ? SK_PAL.gold : col;
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          ctx.lineTo(4.8, 3.6);
+          ctx.lineTo(-4.8, 3.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Halo above head (Lv.6 crown flourish)
+      if (lvl >= 6) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 5.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -35, 11, 3.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = SK_PAL.gold;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -35, 11, 3.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    // ------------------------------------------------------------------------
+    // 6 UNIFIED HERO WEAPONS — shared grip/pommel/gold-fittings grammar, element-specific head
+    // ------------------------------------------------------------------------
+    drawHeroWeapon(ctx, wandY, calm) {
+      const lvl = this.weaponLevel || 1;
+      const t = this.time;
+      const ink = SK_PAL.ink;
+      const col = this.weaponColor;
+      const glow = this.weaponGlow;
+      const hasCharge = this.chargeRatio > 0.01 && this.monsterAlive;
+      const tips = [34, 33, 34, 32, 36, 36];
+      const tipX = tips[Math.min(5, Math.max(0, lvl - 1))];
+      const WOOD = "#8b5a2b";
+
+      const bar = (x1, x2, fill, w = 4.4) => {
+        ctx.lineCap = "round";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(x1, 0);
+        ctx.lineTo(x2, 0);
+        ctx.stroke();
+        ctx.strokeStyle = fill;
+        ctx.lineWidth = w - 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1 + 0.5, 0);
+        ctx.lineTo(x2 - 0.5, 0);
+        ctx.stroke();
+      };
+      const goldRing = (x) => {
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x, -3.2, 3, 6.4, 1.2);
+        ctx.fill();
+        ctx.stroke();
+      };
+      // Shared grip: crimson wrap + gold pommel
+      const grip = () => {
+        bar(1, 10, "#9f1239", 4.8);
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(-0.5, 0, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      };
+      // Shared two-tone blade fill: light body + lower-half shade, ink outline
+      const bladeFill = (pathFn, light, shade) => {
+        pathFn();
+        ctx.fillStyle = light;
+        ctx.fill();
+        ctx.save();
+        pathFn();
+        ctx.clip();
+        ctx.fillStyle = shade;
+        ctx.fillRect(-4, 0.4, 60, 16);
+        ctx.restore();
+        pathFn();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      };
+
+      ctx.save();
+      ctx.translate(0, wandY);
+      ctx.lineJoin = "round";
+      grip();
+
+      if (lvl === 1) {
+        // Lv.1 — Spirit Blade: steel broadsword
+        const blade = () => {
+          ctx.beginPath();
+          ctx.moveTo(14, -3.4);
+          ctx.lineTo(30, -3.4);
+          ctx.lineTo(36, 0);
+          ctx.lineTo(30, 3.4);
+          ctx.lineTo(14, 3.4);
+          ctx.closePath();
+        };
+        bladeFill(blade, "#f1f5f9", "#a5b4fc");
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(31, 0);
+        ctx.stroke();
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.roundRect(10.6, -6.6, 4, 13.2, 1.6);
+        ctx.fill();
+        ctx.stroke();
+        if (!calm) {
+          const gp = (t * 1.4) % 1;
+          this.drawKira(ctx, 17 + gp * 16, -1.2, 2.4 * (1 - Math.abs(gp - 0.5)), "#ffffff", ink);
+        }
+      } else if (lvl === 2) {
+        // Lv.2 — Twin Crescent Glaive: wood pole + double sickle blades (up & down)
+        bar(10, 20, WOOD);
+        goldRing(11);
+        [-1, 1].forEach((sd) => {
+          ctx.save();
+          ctx.scale(1, sd);
+          const blade = () => {
+            ctx.beginPath();
+            ctx.moveTo(18, -1.6);
+            ctx.quadraticCurveTo(24, -13, 35, -5);
+            ctx.quadraticCurveTo(27, -5.5, 24, -0.5);
+            ctx.lineTo(18, 0);
+            ctx.closePath();
+          };
+          bladeFill(blade, "#f1f5f9", "#e9d5ff");
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(23, -3.4);
+          ctx.quadraticCurveTo(27, -8, 32, -5.4);
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.fillStyle = col;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(20, 0, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(23, 0);
+        ctx.lineTo(33, 0);
+        ctx.stroke();
+      } else if (lvl === 3) {
+        // Lv.3 — Thunder Spear: wood pole + diamond blade + crackling spark
+        bar(10, 21, WOOD);
+        goldRing(11);
+        goldRing(16);
+        const blade = () => {
+          ctx.beginPath();
+          ctx.moveTo(20, 0);
+          ctx.lineTo(25, -5.6);
+          ctx.lineTo(34, 0);
+          ctx.lineTo(25, 5.6);
+          ctx.closePath();
+        };
+        bladeFill(blade, "#f1f5f9", "#7dd3fc");
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(23, 0);
+        ctx.lineTo(26, -2.6);
+        ctx.lineTo(31, 0);
+        ctx.lineTo(26, 2.6);
+        ctx.closePath();
+        ctx.fill();
+        if (!calm) {
+          const f = Math.floor(t * 14) % 3;
+          const zig = [
+            [-3, -1, 2, -6],
+            [3, 1, 2, 6],
+            [-2, -3, 6, -4],
+          ][f];
+          ctx.beginPath();
+          ctx.moveTo(34, 0);
+          ctx.lineTo(34 + 3, zig[0]);
+          ctx.lineTo(34 + zig[2], zig[3]);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 3.8;
+          ctx.stroke();
+          ctx.strokeStyle = SK_PAL.gold;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      } else if (lvl === 4) {
+        // Lv.4 — Meteor Warhammer: wood pole + iron hammer head with flame-star emblem + flame tongues
+        bar(10, 19, WOOD);
+        goldRing(11);
+        const fl = calm ? 0 : Math.sin(t * 13) * 2;
+        [
+          { y0: -6, y1: -13, c: col },
+          { y0: -3, y1: -9, c: "#fef08a" },
+        ].forEach((f, i) => {
+          ctx.fillStyle = f.c;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(30, f.y0);
+          ctx.quadraticCurveTo(24, f.y1 * 0.6 + fl * (i ? -1 : 1), 17 + fl, f.y1);
+          ctx.quadraticCurveTo(24, f.y0 * 0.4, 22, f.y0 * 0.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        const head = () => {
+          ctx.beginPath();
+          ctx.roundRect(19, -8.2, 14, 16.4, 3);
+        };
+        bladeFill(head, "#cbd5e1", "#64748b");
+        ctx.fillStyle = col;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(29, -8.2, 4.2, 16.4, 1.6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(25, 0);
+        ctx.rotate(calm ? 0 : t * 2.2);
+        this.drawKira(ctx, 0, 0, 4.4, "#ffffff", ink);
+        ctx.restore();
+      } else if (lvl === 5) {
+        // Lv.5 — Celestial Greatsword: winged gold crossguard + radiant long blade + star core
+        const blade = () => {
+          ctx.beginPath();
+          ctx.moveTo(15, -4);
+          ctx.lineTo(32, -4);
+          ctx.lineTo(39, 0);
+          ctx.lineTo(32, 4);
+          ctx.lineTo(15, 4);
+          ctx.closePath();
+        };
+        bladeFill(blade, "#fffbeb", "#fde047");
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.lineTo(34, 0);
+        ctx.stroke();
+        const wf = calm ? 0 : Math.sin(t * 6) * 1.4;
+        [-1, 1].forEach((sd) => {
+          ctx.fillStyle = SK_PAL.gold;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(12.5, sd * 1.5);
+          ctx.quadraticCurveTo(10, sd * (7 + wf), 14, sd * (11 + wf));
+          ctx.quadraticCurveTo(15.5, sd * 6, 16.5, sd * 4);
+          ctx.quadraticCurveTo(15, sd * 2, 12.5, sd * 1.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.roundRect(10.6, -3.2, 4, 6.4, 1.4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(22, 0);
+        ctx.rotate(calm ? 0 : t * 1.8);
+        this.drawKira(ctx, 0, 0, 3.6, "#ffffff", ink);
+        ctx.restore();
+      } else {
+        // Lv.6 — Jade Dragon Naginata: wood pole + gold rings + dragon-head blade holding a pearl
+        bar(10, 25, WOOD);
+        goldRing(11);
+        goldRing(17);
+        ctx.fillStyle = SK_PAL.gold;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        [-1, 1].forEach((sd) => {
+          ctx.beginPath();
+          ctx.moveTo(24, sd * 4);
+          ctx.lineTo(19, sd * 10);
+          ctx.lineTo(27, sd * 5.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        const headP = () => {
+          ctx.beginPath();
+          ctx.ellipse(28, 0, 7.4, 5.6, 0, 0, Math.PI * 2);
+        };
+        bladeFill(headP, col, "#059669");
+        ctx.fillStyle = "#6ee7b7";
+        ctx.beginPath();
+        ctx.ellipse(33, 1, 4, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(28.5, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.arc(29, -2, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = SK_PAL.gold;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(32, 3.5);
+        ctx.quadraticCurveTo(36, 9 + (calm ? 0 : Math.sin(t * 6) * 1.5), 31, 11);
+        ctx.stroke();
+        const pb = calm ? 0 : Math.sin(t * 4.5) * 1.8;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(39, -1 + pb, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(39, -1 + pb, 5.8, 0, Math.PI * 1.3);
+        ctx.stroke();
+      }
+
+      // Gloved hand gripping the weapon
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(6.5, 0, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Unified charge ring at the weapon tip
+      if (hasCharge) {
+        ctx.save();
+        ctx.translate(tipX, 0);
+        ctx.rotate(calm ? 0 : t * 4.5);
+        const cr = 9 + this.chargeRatio * 9 + (calm ? 0 : Math.sin(t * 16) * 1.2);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4.6;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, cr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, cr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (this.chargeRatio > 0.9) this.drawKira(ctx, cr, 0, 3.8, "#ffffff", ink);
+        ctx.restore();
+      }
       ctx.restore();
     },
 
